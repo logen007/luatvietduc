@@ -1,3 +1,5 @@
+import {mediaMimeTypes} from './media-formats';
+import {validateMediaUpload} from './validate-media-upload';
 import {compressMediaUpload} from './compress-upload';
 import {mediaMetadataGuard} from './metadata-guard';
 import {bundledURL} from './bundled';
@@ -25,7 +27,7 @@ export const Media: CollectionConfig = {
     update: ({req})=>req.user?.role==="owner"?true:req.user?.role==="support"?{uploadedBy:{equals:req.user.id}}:false,
     delete: ({req}):boolean|Where=>req.user?.role==="owner"?true:req.user?.role==="support"?{uploadedBy:{equals:req.user.id}}:false,
   },
-  hooks:{beforeOperation:[mediaRootEnumeration,mediaStorageCoordinates,compressMediaUpload],afterRead:[({doc})=>bundledURL(doc),originalMediaView],beforeChange:[mediaMetadataGuard],beforeDelete:[mediaWriteGuard,captureMediaOwnedFiles],afterDelete:[deleteMediaOwnedFiles]},
+  hooks:{beforeOperation:[mediaRootEnumeration,validateMediaUpload,mediaStorageCoordinates,compressMediaUpload],afterRead:[({doc})=>bundledURL(doc),originalMediaView],beforeChange:[mediaMetadataGuard],beforeDelete:[mediaWriteGuard,captureMediaOwnedFiles],afterDelete:[deleteMediaOwnedFiles]},
   upload: {
     disableLocalStorage: true,
     crop:false,
@@ -36,7 +38,7 @@ export const Media: CollectionConfig = {
       {name:'medium',width:600,height:600,fit:'inside',withoutEnlargement:true},
       {name:'large',width:1200,height:1200,fit:'inside',withoutEnlargement:true},
     ],
-    mimeTypes: ["image/jpeg", "image/png", "image/webp", "image/svg+xml", "application/pdf", "video/mp4", "video/webm", "audio/mpeg", "audio/wav", "audio/ogg"],
+    mimeTypes: mediaMimeTypes,
     staticDir: "private-media",
   },
   fields: [
