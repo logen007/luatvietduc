@@ -1388,11 +1388,11 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
   list-style: none;
   min-height: 44px;
   padding-block: 12px;
-  font-weight: 650;
+  font-weight: 700;
   cursor: pointer;
 }
 .live-article-toc summary::-webkit-details-marker { display: none; }
-.live-article-toc summary:is(:hover, :focus-visible) { color: #545454; }
+.live-article-toc summary:is(:hover, :focus-visible) { color: #285579; }
 @media (prefers-reduced-motion: no-preference) {
   .live-article-toc summary { transition: color 150ms ease; }
 }
