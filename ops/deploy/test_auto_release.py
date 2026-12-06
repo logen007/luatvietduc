@@ -327,6 +327,20 @@ class Queue(unittest.TestCase):
 
 
 class Presentation(unittest.TestCase):
+    def test_independent_presentation_runs_during_application_backoff(self):
+        with tempfile.TemporaryDirectory() as directory:
+            engine = release.Engine(dict(configuration(Path(directory)), independent_presentation=True))
+            state = {"current_sha": OLD, "current_release": OLD, "backend_sha": OLD}
+            release.atomic_json(engine.state_path, state)
+            fingerprint = release.digest(json.dumps(engine.c, sort_keys=True).encode())
+            release.atomic_json(engine.retry_path, {"config": fingerprint, "next_poll": 10**12})
+            engine.head = Mock(return_value=NEW)
+            engine.deploy_independent_presentation = Mock(return_value="activated independent presentation")
+            with patch.object(release, "ci_success") as application_check:
+                self.assertEqual(engine.once(), "activated independent presentation")
+            engine.deploy_independent_presentation.assert_called_once_with(NEW, state, False)
+            application_check.assert_not_called()
+
     def test_no_build_or_restart_and_failed_public_probe_rolls_back(self):
         for fail in [False,True]:
             with self.subTest(fail=fail),tempfile.TemporaryDirectory() as directory:
