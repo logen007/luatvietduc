@@ -30,7 +30,7 @@ export function FeaturedImageField({path,readOnly}:UploadFieldClientProps){
  return <div className="field-type lvd-featured-image" role="group" aria-label="Ảnh đại diện bài viết">
   {image&&<img src={image} alt={selected?.alt||''}/>}
   {editable&&<div className="lvd-featured-image-actions">
-   <button type="button" onClick={()=>{setError('');openDrawer();}}>{id?'Đổi ảnh':'Chọn hoặc tải ảnh'}</button>
+   <button type="button" onClick={()=>{setError('');openDrawer();}}>{id?'Đổi ảnh':'Chọn ảnh đại diện'}</button>
    {id&&<button type="button" onClick={()=>{setSelected(null);setValue(null);setError('');}}>Bỏ ảnh</button>}
   </div>}
   {(error||showError)&&<p role="alert">{error||errorMessage}</p>}
