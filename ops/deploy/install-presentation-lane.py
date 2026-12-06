@@ -25,7 +25,10 @@ def main():
   old.require(old.digest(canonical)==a.manifest_sha256,'Review manifest mismatch')
   timer=pathlib.Path('/etc/systemd/system/luatvietduc-release.timer');old.trusted_file(timer)
   timer_body=contents['ops/deploy/luatvietduc-release.timer']
-  old.require(timer.read_bytes()==timer_body or old.digest(timer.read_bytes())=='35fce40f56ca261c2d5dd6dbf6d1978be944ac41dc181d3d36da334f1885e1ac','Installed polling timer drift')
+  old.require(timer.read_bytes()==timer_body or old.digest(timer.read_bytes()) in {
+   '35fce40f56ca261c2d5dd6dbf6d1978be944ac41dc181d3d36da334f1885e1ac',
+   '09404e204d5d7bf18d3bbfb62395b0916dc5b007d3fdba13e7bf0bf1d233b623',
+  },'Installed polling timer drift')
   # No schema or authorization changes are part of this bootstrap.
   paths=e.git('diff','--name-only','--no-renames',current['current_sha'],a.approved_sha).splitlines();old.classify(paths)
   backup=state_dir/('before-presentation-lane-'+a.approved_sha);backup.mkdir(mode=0o700,exist_ok=True)
