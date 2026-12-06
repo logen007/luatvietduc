@@ -10,7 +10,8 @@ if os.environ.get('EVENT_NAME')=='push':
         with urllib.request.urlopen(req,timeout=10) as response:
             body=response.read(16385)
             if len(body)>16384:raise ValueError('Oversized release metadata')
-            base=json.loads(body)['commit']
+            manifest=json.loads(body)
+            base=manifest.get('application_commit',manifest['commit'])
         if not m.valid_sha(base):raise ValueError('Unknown base')
         subprocess.run(['git','merge-base','--is-ancestor',base,'HEAD'],check=True,capture_output=True)
         paths=subprocess.check_output(['git','diff','--name-only','--no-renames',base,'HEAD'],text=True).splitlines()

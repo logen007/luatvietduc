@@ -22,6 +22,8 @@ import urllib.request
 REPO = "logen007/luatvietduc"
 BRANCH = "feat/platform-cms-bootstrap"
 WORKFLOW = ".github/workflows/platform-foundation.yml"
+PRESENTATION_BRANCH = "release/presentation"
+PRESENTATION_WORKFLOW = ".github/workflows/presentation-release.yml"
 IMAGE = "luatvietduc-web:"
 CANDIDATE = "lvd-auto-check"
 NEXT_START = ["npx", "next", "start", "--hostname", "0.0.0.0"]
@@ -77,6 +79,9 @@ def config_checked(data):
     require(all(p in policies for p in [WORKFLOW, "ops/deploy/compose.yml", "ops/deploy/auto-release.py", "ops/deploy/Dockerfile"]), "Approved policy hashes required")
     for path, value in policies.items():
         require(not Path(path).is_absolute() and ".." not in Path(path).parts and re.fullmatch(r"[0-9a-f]{64}", value), "Invalid policy hash")
+    if data.get("independent_presentation"):
+        require(all(path in policies for path in (PRESENTATION_WORKFLOW, "ops/deploy/presentation_overlay.py")),
+                "Independent presentation policy hashes required")
     data["poll_seconds"] = max(5, int(data.get("poll_seconds", 5)))
     return data
 
@@ -122,9 +127,9 @@ def fetch(url):
         raise ReleaseError(f"HTTP response {error.code}") from error
 
 
-def ci_identity(item, sha):
+def ci_identity(item, sha, branch=BRANCH, workflow=WORKFLOW):
     return (item.get("repository", {}).get("full_name") == REPO and item.get("head_repository", {}).get("full_name") == REPO
-            and item.get("head_sha") == sha and item.get("head_branch") == BRANCH and item.get("event") == "push" and item.get("path") == WORKFLOW)
+            and item.get("head_sha") == sha and item.get("head_branch") == branch and item.get("event") == "push" and item.get("path") == workflow)
 
 
 def ci_success(sha, get=fetch, require_full=False, presentation=False):
@@ -154,6 +159,20 @@ def ci_success(sha, get=fetch, require_full=False, presentation=False):
         jobs = json.loads(get(f"{base}/runs/{int(selected['id'])}/jobs?per_page=100")).get('jobs',[])
         require(any(job.get('name')=='cms-checks' and job.get('conclusion')=='success' for job in jobs),'Full application checks required')
     return latest["id"], latest["run_attempt"]
+
+
+def presentation_ci_success(sha, get=fetch):
+    query = urllib.parse.urlencode({"branch": PRESENTATION_BRANCH, "event": "push",
+                                    "head_sha": sha, "per_page": 100})
+    base = f"https://api.github.com/repos/{REPO}/actions"
+    runs = json.loads(get(f"{base}/workflows/presentation-release.yml/runs?{query}"))["workflow_runs"]
+    matching = [run for run in runs if ci_identity(run, sha, PRESENTATION_BRANCH, PRESENTATION_WORKFLOW)]
+    if not matching:
+        raise APIBackoff("Independent presentation checks unavailable", 5)
+    latest = max(matching, key=lambda run: run["id"])
+    if latest["status"] != "completed":
+        raise APIBackoff("Independent presentation checks pending", 5)
+    require(latest["conclusion"] == "success", "Independent presentation checks failed")
 
 
 def load_json(path, default=None):
@@ -307,7 +326,7 @@ class Engine:
         self.run(['docker','cp',str(public) + '/.',container + ':' + target], env=self.env)
         return self.run(['docker','exec','--user','0',container,'node','scripts/activate-presentation.mjs','activate',target,sha], env=self.env)
 
-    def activate_presentation(self, sha, current):
+    def activate_presentation(self, sha, current, presentation_sha=None):
         container = self.web_container(current)
         backend = current.get('backend_sha',current['current_sha'])
         # Only images with the reviewed pointer-switch helper can take the fast path.
@@ -328,18 +347,31 @@ class Engine:
                 public = staging / 'apps/cms/public'
                 version = json.loads((staging/'apps/cms/src/modules/shared/site-version.json').read_text())['version']
                 require(re.fullmatch(r'\d{2}\.\d{2}\.\d{2}',version),'Invalid release version')
-                (public/'release.json').write_text(json.dumps({'commit':sha,'backend_commit':backend,'version':version,'lane':'presentation'}))
+                manifest = {'commit':sha,'backend_commit':backend,'version':version,'lane':'presentation'}
+                if presentation_sha:
+                    manifest.update(application_commit=current.get('application_sha', current['current_sha']), presentation_commit=presentation_sha)
+                (public/'release.json').write_text(json.dumps(manifest))
                 package.mkdir(parents=True,exist_ok=True)
                 for name in FAST_PUBLIC:
                     (package/name).parent.mkdir(parents=True,exist_ok=True)
                     shutil.copyfile(public/name,package/name)
-                self.verify_candidate_head(sha)
-                ci_success(sha,self.get,presentation=True)
+                if presentation_sha:
+                    require(self.presentation_head() == presentation_sha, "Presentation branch advanced")
+                    presentation_ci_success(presentation_sha, self.get)
+                else:
+                    self.verify_candidate_head(sha)
+                    ci_success(sha,self.get,presentation=True)
                 previous = self.install_presentation(container,package,sha)
                 revision = self.revision(sha)
                 self.probe('http://127.0.0.1:3049',sha,revision)
                 self.probe(self.c['app_url'],sha,revision)
-                atomic_json(self.state_path,dict(current,current_sha=sha,backend_sha=backend,revision=revision,lane='presentation'))
+                next_state = dict(current,current_sha=sha,backend_sha=backend,revision=revision,lane='presentation')
+                if presentation_sha:
+                    next_state.update(application_sha=current.get('application_sha', current['current_sha']), presentation_sha=presentation_sha)
+                else:
+                    next_state.pop('application_sha', None)
+                    next_state.pop('presentation_sha', None)
+                atomic_json(self.state_path,next_state)
         except Exception:
             if previous:
                 self.run(['docker','exec','--user','0',container,'node','scripts/activate-presentation.mjs','rollback',previous],env=self.env)
@@ -408,30 +440,68 @@ class Engine:
         atomic_json(self.state_path, next_state)
         self.cleanup_presentations()
 
+    def presentation_head(self):
+        ref = f"refs/heads/{PRESENTATION_BRANCH}"
+        advertised = self.git("ls-remote", "--heads", "origin", ref)
+        if not advertised:
+            return None
+        self.git("fetch", "origin", f"+{ref}:{ref}")
+        sha = self.git("rev-parse", ref)
+        require(valid_sha(sha), "Invalid presentation branch revision")
+        return sha
+
+    def deploy_independent_presentation(self, head, current, check):
+        from presentation_overlay import overlay_tree
+
+        candidate = self.presentation_head()
+        if not candidate or candidate == current.get("presentation_sha"):
+            return None
+        self.policies(candidate)
+        # Compare against the actually applied application snapshot, even if
+        # the running container has previously received a same-branch overlay.
+        application = current.get("application_sha", current["current_sha"])
+        tree = overlay_tree(head, application, candidate, ("git", "--git-dir", str(self.mirror)))
+        if not tree or tree == current["current_sha"]:
+            return None
+        presentation_ci_success(candidate, self.get)
+        if check:
+            return f"approved independent presentation {candidate}"
+        self.git("update-ref", "refs/lvd/presentation-tree", tree)
+        self.activate_presentation(tree, current, candidate)
+        return f"activated independent presentation {candidate}"
+
     def once(self, check=False):
         bootstrap = not self.state_path.exists()
         current = load_json(self.state_path, {"current_sha": self.c["initial_sha"], "current_release": self.c["initial_release"]})
         require(valid_sha(current.get("current_sha")) and valid_tag(current.get("current_release")), "Invalid release state")
+        sha = self.head()
+        if not bootstrap and self.c.get("independent_presentation") and current.get("backend_sha"):
+            try:
+                result = self.deploy_independent_presentation(sha, current, check)
+                if result:
+                    return result
+            except (ReleaseError, subprocess.SubprocessError) as error:
+                print(f"Independent presentation waiting: {error}")
+        application_sha = current.get("application_sha", current["current_sha"])
         retry = load_json(self.retry_path, {})
         fingerprint = digest(json.dumps(self.c, sort_keys=True).encode())
         if retry.get("config") == fingerprint and time.time() < retry.get("next_poll", 0):
             return "pending/backoff"
-        sha = self.head()
-        if sha == current["current_sha"]:
+        if sha == application_sha:
             return "unchanged"
         if retry.get("config") == fingerprint and retry.get("failed_sha") == sha:
             raise ReleaseError("This SHA is quarantined; push a fix or refresh bootstrap approval")
         try:
-            self.git("merge-base", "--is-ancestor", current["current_sha"], sha)
+            self.git("merge-base", "--is-ancestor", application_sha, sha)
             self.policies(sha)
-            paths = self.git("diff", "--name-only", "--no-renames", current["current_sha"], sha).splitlines()
+            paths = self.git("diff", "--name-only", "--no-renames", application_sha, sha).splitlines()
             if not classify(paths) and not bootstrap:
                 return "no application changes"
             fast = not bootstrap and presentation_only(paths) and current.get('backend_sha')
             try:
                 ci_success(sha, self.get, require_full=not fast, presentation=bool(fast))
             except APIBackoff:
-                ready = self.ready_ancestor(sha,current) if not bootstrap else None
+                ready = self.ready_ancestor(sha,dict(current,current_sha=application_sha)) if not bootstrap else None
                 if not ready:raise
                 sha,fast = ready
             if check:

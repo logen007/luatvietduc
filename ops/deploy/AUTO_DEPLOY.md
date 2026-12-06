@@ -159,3 +159,20 @@ Docker reuses one locked BuildKit compiler cache with a 768 MiB/50,000-entry bou
 The project-only release timer checks every 5 seconds. Pending presentation gates and a not-yet-visible presentation workflow retry after 5 seconds; application builds retain the 30-second pending wait. Actual GitHub rate-limit responses retain their Retry-After/reset cooldown (180 seconds by default when no retry header is supplied). No API calls run while the repository revision is unchanged. The same deployment lock, exact-commit gates, quarantine, candidate checks and rollback remain.
 
 `install-presentation-lane.py` installs the pinned timer together with the reviewed policy. It accepts only the observed legacy timer hash or the exact new contents, validates the unit before promotion, keeps the original timer with the policy backup, and updates the polling configuration after candidate/public health succeeds. The maintenance caller resumes the timer after installation.
+
+## Independent presentation branch
+
+The reviewed presentation installer enables the optional `release/presentation`
+branch on the existing VPS timer. Create that branch from the deployed
+application revision that includes the installer, workflow and overlay validator.
+Send approved public CSS, copy JSON and packaged images on that branch. Commit
+their generated bundles as usual. The application branch keeps its existing CI
+and deployment behavior.
+
+GitHub Actions verifies the presentation commit against the application snapshot
+currently served by the website. The VPS independently validates the branch,
+the exact successful push run and the merged tree before switching the public
+snapshot. A file-level conflict, a commit outside the approved presentation scope
+or a branch point newer than the deployed application delays the independent
+update. Resolve conflicts in Git before releasing. The web container and database
+stay running during an independent update.

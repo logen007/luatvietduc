@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One reviewed bootstrap: install pinned release engine and public snapshot helper."""
 import argparse,fcntl,importlib.util,json,os,pathlib,subprocess,hashlib
-POLICIES=['.github/workflows/platform-foundation.yml','ops/deploy/compose.yml','ops/deploy/auto-release.py','ops/deploy/Dockerfile','ops/deploy/release-scope.py','ops/deploy/luatvietduc-release.timer','apps/cms/scripts/activate-presentation.mjs','apps/cms/scripts/prepare-fast-release.mjs','apps/cms/src/modules/shared/public-copy.mjs']
+POLICIES=['.github/workflows/platform-foundation.yml','ops/deploy/compose.yml','ops/deploy/auto-release.py','ops/deploy/Dockerfile','ops/deploy/release-scope.py','ops/deploy/luatvietduc-release.timer','apps/cms/scripts/activate-presentation.mjs','apps/cms/scripts/prepare-fast-release.mjs','apps/cms/src/modules/shared/public-copy.mjs','.github/workflows/presentation-release.yml','ops/deploy/presentation_overlay.py']
 def load(name,path):
  spec=importlib.util.spec_from_file_location(name,path);m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
 def main():
@@ -45,6 +45,13 @@ def main():
    new.Engine(config).activate(a.approved_sha,current)
   config['policy_hashes'].update(hashes)
   config['poll_seconds']=5
+  config['independent_presentation']=True
+  helper=installed.with_name('presentation_overlay.py')
+  if helper.exists():
+   old.trusted_file(helper)
+   saved=backup/helper.name
+   if not saved.exists():saved.write_bytes(helper.read_bytes());saved.chmod(0o600)
+  helper_next=helper.with_suffix('.next');helper_next.write_bytes(contents['ops/deploy/presentation_overlay.py']);helper_next.chmod(0o700);helper_next.replace(helper)
   temporary=installed.with_suffix('.next');temporary.write_bytes(contents['ops/deploy/auto-release.py']);temporary.chmod(0o700);temporary.replace(installed)
   timer_next=timer.with_suffix('.next');timer_next.write_bytes(timer_body);timer_next.chmod(0o644);timer_next.replace(timer)
   new.atomic_json(config_path,config);new.atomic_json(e.retry_path,{})
