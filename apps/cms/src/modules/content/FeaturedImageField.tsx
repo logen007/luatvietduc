@@ -27,14 +27,12 @@ export function FeaturedImageField({path,readOnly}:UploadFieldClientProps){
  },[id]);
  const image=selected?.id===id?mediaPreviewURL(selected):'';
  const editable=!readOnly&&!disabled;
- return <div className="field-type lvd-featured-image">
-  <strong>Ảnh đại diện bài viết</strong>
+ return <div className="field-type lvd-featured-image" role="group" aria-label="Ảnh đại diện bài viết">
   {image&&<img src={image} alt={selected?.alt||''}/>}
   {editable&&<div className="lvd-featured-image-actions">
    <button type="button" onClick={()=>{setError('');openDrawer();}}>{id?'Đổi ảnh':'Chọn hoặc tải ảnh'}</button>
    {id&&<button type="button" onClick={()=>{setSelected(null);setValue(null);setError('');}}>Bỏ ảnh</button>}
   </div>}
-  <small>Ảnh dùng trên thẻ bài viết và phần đầu bài.</small>
   {(error||showError)&&<p role="alert">{error||errorMessage}</p>}
   <Drawer allowCreate filterOptions={imageFilter} onSelect={({doc})=>{
    if(typeof doc.id!=='number'||!doc.mimeType?.startsWith('image/')||doc.visibility!=='public'){

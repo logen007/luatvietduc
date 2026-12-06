@@ -604,7 +604,6 @@ html.lvd-admin .collection-edit--articles .document-fields{--main-width:calc(100
 html.lvd-admin .collection-edit--articles .document-fields__main{min-width:0}
 html.lvd-admin .collection-edit--articles .document-fields__edit{padding-top:6px}
 html.lvd-admin .collection-edit--articles .document-fields__sidebar{padding-top:20px}
-html.lvd-admin .collection-edit--articles .document-fields__sidebar .field-label:not(.checkbox-input .field-label){position:static;display:block;width:auto;height:auto;padding:0;margin:0 0 8px;overflow:visible;clip-path:none;white-space:normal;border:0;font-size:13px;font-weight:600}
 html.lvd-admin .collection-edit--articles .document-fields__sidebar .field-type{min-width:0;margin-bottom:22px}
 html.lvd-admin .collection-edit--articles .document-fields__sidebar .field-description{font-size:12px;line-height:1.5}
 html.lvd-admin .collection-edit--articles .document-fields__sidebar .upload__dropzoneContent{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:110px;padding:16px;text-align:center}
@@ -681,10 +680,8 @@ html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationshi
 html.lvd-admin a.lvd-post-permalink__url:hover{text-decoration:underline;color:var(--admin-text)}
 
 html.lvd-admin .lvd-featured-image{display:grid;gap:8px;min-width:0}
-html.lvd-admin .lvd-featured-image>strong{font-size:13px;font-weight:600}
 html.lvd-admin .lvd-featured-image img{display:block;width:100%;max-height:180px;object-fit:contain;border:1px solid var(--admin-line);border-radius:4px}
 html.lvd-admin .lvd-featured-image-actions{display:flex;flex-wrap:wrap;gap:8px}
 html.lvd-admin .lvd-featured-image-actions button{min-height:44px;padding:8px 12px;border:1px solid var(--admin-line);border-radius:4px;background:var(--admin-panel);color:inherit;font:inherit;cursor:pointer}
-html.lvd-admin .lvd-featured-image small{color:var(--admin-muted)}
 
 html.lvd-admin .collection-edit--articles .doc-controls__wrapper>.lvd-post-permalink{order:2;flex:1 0 100%;min-width:0;margin:0;padding:0}
