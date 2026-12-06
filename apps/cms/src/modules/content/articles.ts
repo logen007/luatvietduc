@@ -1,3 +1,4 @@
+import {randomUUID} from "node:crypto";
 import type { CollectionConfig } from "payload";
 import {permalink} from "../taxonomy/slug";
 import {canWriteContent} from '../identity/permissions';
@@ -9,6 +10,7 @@ import {
 } from "../../access/articles";
 import { articleLock, auditArticle } from "./audit";
 import {articleLanguageGroup} from "./translation-group";
+import {isTemporaryArticleSlug, temporaryArticleSlugPrefix} from "./article-slug";
 export const Articles: CollectionConfig = {
   slug: "articles",labels:{singular:"Bài viết",plural:"Bài viết & hỏi đáp"},
   versions: { drafts: { autosave: { interval: 1200, showSaveDraftButton: false } } },
@@ -21,7 +23,16 @@ export const Articles: CollectionConfig = {
     readVersions: scopedStaff,
   },
   hooks: {
-    beforeValidate:[({data,originalDoc})=>{if(!data)return data;data.slug=permalink(String(data.slug||originalDoc?.slug||data.title||''));return data;}],
+    beforeValidate: [({data, originalDoc}) => {
+      if (!data) return data;
+      const titleSlug = permalink(String(data.title ?? originalDoc?.title ?? ''));
+      const slug = permalink(String(data.slug || originalDoc?.slug || titleSlug));
+      // Payload creates an empty draft before opening the autosave editor.
+      data.slug = isTemporaryArticleSlug(slug) && titleSlug
+        ? titleSlug
+        : slug || (data._status === 'draft' ? temporaryArticleSlugPrefix + randomUUID() : '');
+      return data;
+    }],
     beforeChange: [articleLock, articleWorkflow, articleLanguageGroup],
     afterChange: [auditArticle],
   },
