@@ -89,6 +89,13 @@ export const Articles: CollectionConfig = {
       },
     },
     {
+      name: "showTableOfContents",
+      label: "Mục lục",
+      type: "checkbox",
+      defaultValue: true,
+      admin: { position: "sidebar" },
+    },
+    {
       name: "aiAllowed", label:"Cho phép dùng cho AI",
       type: "checkbox",
       defaultValue: false,admin:{position:"sidebar",description:"RAG chỉ nhận bài đã xuất bản, được duyệt và đang bật tùy chọn này. Bỏ tick để ngừng dùng ngay."},

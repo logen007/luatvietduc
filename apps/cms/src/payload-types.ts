@@ -266,6 +266,7 @@ export interface Article {
   /**
    * RAG chỉ nhận bài đã xuất bản, được duyệt và đang bật tùy chọn này. Bỏ tick để ngừng dùng ngay.
    */
+  showTableOfContents?: boolean | null;
   aiAllowed?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -518,6 +519,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   language?: T;
   sourceUrl?: T;
   reviewState?: T;
+  showTableOfContents?: T;
   aiAllowed?: T;
   updatedAt?: T;
   createdAt?: T;

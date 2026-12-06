@@ -73,4 +73,7 @@ test('the article renders a collapsible table of contents only when headings exi
  assert.match(html,/<details class="live-article-toc" open=""/);
  assert.match(html,/<a href="#muc-mo-dau">Mở đầu<\/a>/);
  assert.match(html,/data-depth="2"><a href="#muc-chi-tiet"/);
+ const disabled={...article,showTableOfContents:false,body:'<h2>Mở đầu</h2>'};
+ assert.doesNotMatch(await render(disabled),/live-article-toc/);
+ assert.doesNotMatch(await render(disabled,{preview:'42',user:{role:'owner'}}),/live-article-toc/);
 });

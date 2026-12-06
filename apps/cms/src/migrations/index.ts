@@ -1,3 +1,4 @@
+import * as articleToc from './20261206_160000_article_toc';
 import * as articleFeaturedImage from './20261109_120000_article_featured_image';
 import * as guestAttachmentExpiry from './20261109_110000_guest_attachment_expiry';
 import * as articleAutosave from './20261109_100000_article_autosave';
@@ -70,4 +71,5 @@ export const migrations = [
  {up:articleAutosave.up,down:articleAutosave.down,name:'20261109_100000_article_autosave'},
  {up:guestAttachmentExpiry.up,down:guestAttachmentExpiry.down,name:'20261109_110000_guest_attachment_expiry'},
  {up:articleFeaturedImage.up,down:articleFeaturedImage.down,name:'20261109_120000_article_featured_image'},
+ {up:articleToc.up,down:articleToc.down,name:'20261206_160000_article_toc'},
 ];

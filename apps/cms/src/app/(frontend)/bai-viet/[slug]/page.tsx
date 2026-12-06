@@ -80,7 +80,7 @@ export default async function Page({params,searchParams}:PageProps) {
             </header>
             <div className="live-reading-content">
               {featuredArticleImage(a.featuredImage)&&<figure className="live-reading-cover"><ArticlePhoto image={featuredArticleImage(a.featuredImage)} name={photoForArticle(a)} alt={featuredArticleImage(a.featuredImage)?.alt||a.title} loading="eager" decoding="async"/></figure>}
-              {headings.length>0&&<details className="live-article-toc" open>
+              {a.showTableOfContents!==false&&headings.length>0&&<details className="live-article-toc" open>
                 <summary>{tocLabel}</summary>
                 <nav aria-label={tocLabel}>
                   <ul>{headings.map(heading=><li key={heading.id} data-depth={heading.level-topLevel}><a href={'#'+heading.id}>{heading.label}</a></li>)}</ul>
