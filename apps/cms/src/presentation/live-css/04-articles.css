@@ -441,7 +441,7 @@
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
-.live-article-toc a:is(:hover, :focus-visible) { color: #285579; }
+.live-article-toc a:is(:hover, :focus-visible) { color: #dd0000; }
 @media (max-width: 600px) { .live-article-toc a { min-height: 44px; } }
 @media (prefers-reduced-motion: no-preference) {
   .live-article-toc a { transition: color 150ms ease; }
