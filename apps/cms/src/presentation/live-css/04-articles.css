@@ -441,4 +441,3 @@
 @media (prefers-reduced-motion: no-preference) {
   html:has(.live-article-toc) { scroll-behavior: smooth; }
 }
-/* presentation deployment verification */
