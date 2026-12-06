@@ -9,6 +9,6 @@ export const adminI18n={
   general:{createNew:'Thêm mới',createNewLabel:'Thêm mới {{label}}',searchBy:'Tìm theo {{label}}'},
   fields:{chooseFromExisting:'Chọn tệp'},
   upload:{fileName:'Tên tệp',fileSize:'Dung lượng tệp'},
-  version:{publishChanges:'Xuất bản'},
+  version:{publishChanges:'Xuất bản',draftHasPublishedVersion:'Bản nháp'},
  }},
 };
