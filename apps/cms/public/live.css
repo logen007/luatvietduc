@@ -1260,6 +1260,9 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
   text-align: left;
   vertical-align: top;
 }
+.live-reading-page .live-body :is(th, td) > p:last-child {
+  margin-bottom: 0;
+}
 .live-reading-page .live-body th {
   background: #f6f6f5;
   font-weight: 600;
