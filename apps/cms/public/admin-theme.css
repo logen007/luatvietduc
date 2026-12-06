@@ -1083,7 +1083,10 @@ html.lvd-admin .collection-edit--articles .document-fields__edit{border-right:0}
 html.lvd-admin .collection-edit--articles #field-tags .relationship--multi-value-label__drawer-toggler{display:none}
 html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap{align-items:flex-start;gap:8px}
 html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap>div.react-select{flex:1;min-width:0}
-html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship--allow-create .rs__control{border-radius:4px}
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .rs__control{box-sizing:border-box;min-height:var(--lvd-action-height,44px);padding:0 10px;border-radius:4px}
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .rs__value-container{padding-block:0}
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .rs__input-container{margin-block:0;padding-block:0}
+html.lvd-admin .collection-edit--articles .document-fields__sidebar input.rs__input{min-height:0;padding:0;border:0;background:transparent}
 html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship-add-new{flex:0 0 44px;height:44px}
 html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship-add-new__add-button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;margin:0;padding:0;border:1px solid var(--admin-line);border-radius:4px;background:var(--admin-panel)}
 
