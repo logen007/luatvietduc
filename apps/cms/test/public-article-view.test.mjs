@@ -61,7 +61,7 @@ test('draft preview requires staff access and renders the saved draft with its a
  for(const user of [null,{role:'member'}])await assert.rejects(render(article,{preview:'42',user}),/Not found/);
  await assert.rejects(render(article,{preview:'invalid',user:{role:'owner'}}),/Not found/);
  const html=await render(article,{preview:'42',user:{role:'owner'}});
- assert.match(html,/Xem trước bài viết/);
+ assert.doesNotMatch(html,/Xem trước bài viết/);
  assert.match(html,/text-align:justify/);
  assert.doesNotMatch(html,/application\/ld\+json/);
 });

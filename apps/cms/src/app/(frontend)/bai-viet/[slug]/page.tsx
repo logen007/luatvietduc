@@ -40,7 +40,8 @@ function previewId(slug:string,value?:string|string[]){
 }
 export async function generateMetadata({params,searchParams}:PageProps){
  const {slug}=await params;
- if(previewId(slug,(await searchParams)?.preview)!==undefined)return {title:"Xem trước bài viết",robots:{index:false,follow:false}};
+ const id=previewId(slug,(await searchParams)?.preview);
+ if(id!==undefined)return {title:(await previewArticle(id)).title||"Bài viết chưa có tiêu đề",robots:{index:false,follow:false}};
  const a=await articleForPage(slug);
  const [settings,translated,summary]=await Promise.all([publicSiteSettings(),publicArticleTranslations(a.translationGroup),publicArticleSummary(slug)]);
  return publicMetadata({title:a.title,path:'/bai-viet/'+encodeURIComponent(a.slug),description:summary?.summary||'',enabled:settings.publicIndexingEnabled===true,indexable:Boolean(summary?.text),image:featuredArticleImage(a.featuredImage)?.url||photo(photoForArticle(a),1440).src,language:a.language||'vi',article:{published:a.createdAt,modified:a.updatedAt},...(translated.length>1?{translations:Object.fromEntries(translated.map(item=>[item.language||'vi','/bai-viet/'+encodeURIComponent(item.slug)]))}:{})});
@@ -73,7 +74,6 @@ export default async function Page({params,searchParams}:PageProps) {
                   <LocaleText text="Cập nhật"/> <LocaleDate value={a.updatedAt}/>
                 </time>
               </div>
-              {preview&&<p className="live-reading-meta">Xem trước bài viết</p>}
               <h1 id="article-title" lang={a.language==='de'?'de':'vi'}>{a.title||(preview?"Bài viết chưa có tiêu đề":"")}</h1>
               <div className="live-reading-taxonomy">{a.categories?.map(category=>typeof category==='object'&&category?<span key={'category-'+category.id}><LocaleText text={category.name}/></span>:null)}{a.tags?.map(tag=>typeof tag==='object'&&tag?<span key={'tag-'+tag.id}>#{tag.name}</span>:null)}</div>
               </div>
