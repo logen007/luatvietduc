@@ -1407,6 +1407,7 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
 @media (prefers-reduced-motion: no-preference) {
   html:has(.live-article-toc) { scroll-behavior: smooth; }
 }
+/* presentation deployment verification */
 /* Reference breakpoint: navigation collapses at 980px; real UI never scales. */
 @media (max-width: 1200px) {
   .live-header .live-header-inner {
