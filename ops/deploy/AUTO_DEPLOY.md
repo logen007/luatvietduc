@@ -6,6 +6,21 @@ This is a pull-based release service for the existing isolated Luật Việt Đ�
 
 The production branch remains `feat/platform-cms-bootstrap`. Nothing is merged into `main`. The server-owned engine, Compose file, Dockerfile and CI policy are frozen during the one-time installation; pushing a changed deployment policy does not silently replace them. Routine changes to public UI or application code can use the automatic path. Schema and migration changes require a separate reviewed release because the automatic service never runs migrations.
 
+## G2G Career VPS
+
+The current Docker installation uses the existing Luật Việt Đức Compose project
+and data volumes. Its systemd timer checks the release branch every 15 seconds
+and starts automatically after a reboot. The fixed deployment configuration is
+under `/etc/luatvietduc-deploy`; the release engine records the running revision
+in `/var/lib/luatvietduc-deploy/state.json`.
+
+For source changes, prepare the intended files and run `ops/deploy/publish.sh`
+once from a workspace with GitHub access. The script creates and pushes the
+release commit. GitHub Actions and the VPS handle later steps independently of
+that workspace. Changes committed directly to the release branch on GitHub also
+trigger this pipeline when they match the workflow paths. CMS content edits
+continue to save directly to PostgreSQL through the CMS.
+
 ## One-time preparation
 
 After the new deployment code has been reviewed and its CI has passed, use the existing authorized VPS session once. Fetch the branch and verify the full commit SHA. Execute that exact commit's installer:
