@@ -1,4 +1,3 @@
-import {MAX_ARTICLE_BODY_LENGTH} from './article-limits';
 import type {
   CollectionConfig,
   CollectionBeforeChangeHook,
@@ -34,7 +33,6 @@ export const articleLock: CollectionBeforeChangeHook = async ({
   if(collection.slug==='articles'&&typeof data.body==='string'){
     data.body=sanitizeArticleBody(data.body);
     if(isRichBody(data.body)&&!articleText(data.body).trim()&&!/<img\s/.test(data.body)&&(data._status??originalDoc?._status)==='published')throw new ValidationError({errors:[{path:'body',message:'Nhập nội dung trước khi xuất bản.'}]});
-    if(data.body.length>MAX_ARTICLE_BODY_LENGTH)throw new ValidationError({errors:[{path:'body',message:`Nội dung vượt giới hạn ${MAX_ARTICLE_BODY_LENGTH.toLocaleString('vi-VN')} ký tự. Hãy chia bài thành các phần.`}]});
   }
   if (originalDoc?.id) {
     if (!req.transactionID) throw new Error("Editorial transaction required");

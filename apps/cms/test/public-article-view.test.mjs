@@ -1,5 +1,6 @@
 import {ArticlePhoto} from '../src/modules/public-site/ArticlePhoto.tsx';
 import {featuredArticleImage} from '../src/modules/public-site/article-image.ts';
+import {articleOutline} from '../src/modules/content/article-body.ts';
 import {articleSummary} from '../src/modules/public-site/article-summary.ts';
 import {StructuredData} from '../src/modules/public-site/StructuredData.tsx';
 import {photo} from '../src/modules/public-site/photos.ts';
@@ -22,7 +23,7 @@ async function render(article, {preview, user} = {}){
  const exports={};
  vm.runInNewContext(compiled,{exports,process:{cwd:()=>'/synthetic'},require:name=>({
   '../../../../modules/public-site/ArticlePhoto':{ArticlePhoto},'../../../../modules/public-site/article-image':{featuredArticleImage},'react/jsx-runtime':jsxRuntime,'../../../../modules/shared/AppLink':{AppLink},'../../../../modules/public-site/search':{photoForArticle:()=> 'berlin'},
-  '../../../../modules/content/article-body':{articleHTML:body=>body,articleText:body=>body},
+  '../../../../modules/content/article-body':{articleOutline:body=>({html:body,headings:articleOutline('<div data-lvd-richtext="1">'+body+'</div>').headings})},
   '../../../../modules/shared/locale':{LocaleText:({text})=>text,LocaleDate:({value})=>value},
   'next/headers':{headers:async()=>new Headers()},react:{cache:fn=>fn},
   '../../../../modules/identity/permissions':{canEnterAdmin},
@@ -63,4 +64,13 @@ test('draft preview requires staff access and renders the saved draft with its a
  assert.match(html,/Xem trước bài viết/);
  assert.match(html,/text-align:justify/);
  assert.doesNotMatch(html,/application\/ld\+json/);
+});
+
+test('the article renders a collapsible table of contents only when headings exist',async()=>{
+ const article={slug:'synthetic',title:'Article',kind:'article',language:'vi'};
+ assert.doesNotMatch(await render({...article,body:'<p>Only prose</p>'}),/live-article-toc/);
+ const html=await render({...article,body:'<h2>Mở đầu</h2><h4>Chi tiết</h4>'});
+ assert.match(html,/<details class="live-article-toc" open=""/);
+ assert.match(html,/<a href="#muc-mo-dau">Mở đầu<\/a>/);
+ assert.match(html,/data-depth="2"><a href="#muc-chi-tiet"/);
 });

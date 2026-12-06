@@ -63,9 +63,9 @@ function Tool({label, active, disabled, children, onClick}: {label: string; acti
 }
 
 export function ArticleEditor({path, field, readOnly, validate}: TextareaFieldClientProps) {
-  const limit = field.maxLength || 16000, required = Boolean(field.required), uid = useId();
+  const limit = field.maxLength ?? 0, required = Boolean(field.required), uid = useId();
   const fieldValidate = useCallback<Validate>((input, options) => {
-    if (typeof input === 'string' && input.length > limit) return `Nội dung vượt giới hạn ${limit.toLocaleString('vi-VN')} ký tự.`;
+    if (typeof input === 'string' && limit > 0 && input.length > limit) return `Nội dung vượt giới hạn ${limit.toLocaleString('vi-VN')} ký tự.`;
     if (required && (!input || (/^\s*<div\s+data-lvd-richtext=["']1["']\s*>/.test(String(input)) && !String(input).replace(/<[^>]*>/g, '').replace(/&(?:nbsp|#160);/g, ' ').trim() && !/<(?:img|hr|table)\b/i.test(String(input))))) return 'Nhập nội dung bài viết.';
     return validate ? validate(input, {...options, ...field, type: 'textarea', required, maxLength: limit}) : true;
   }, [validate, field, required, limit]);
@@ -81,7 +81,7 @@ export function ArticleEditor({path, field, readOnly, validate}: TextareaFieldCl
     editable,
     content: editorHTML(raw),
     extensions: [
-      StarterKit.configure({heading: {levels: [2, 3, 4]}, link: {openOnClick: false, autolink: false, defaultProtocol: 'https', HTMLAttributes: {rel: 'noopener noreferrer', target: null}, isAllowedUri: href => Boolean(safeURL(href))}}),
+      StarterKit.configure({heading: {levels: [2, 3, 4, 5, 6]}, link: {openOnClick: false, autolink: false, defaultProtocol: 'https', HTMLAttributes: {rel: 'noopener noreferrer', target: null}, isAllowedUri: href => Boolean(safeURL(href))}}),
       Image.configure({allowBase64: false}),
       TextAlign.configure({types: ['heading', 'paragraph']}),
       TableKit.configure({table: false}), ArticleTable.configure({resizable: false}), TextStyle, Color,
@@ -106,7 +106,7 @@ export function ArticleEditor({path, field, readOnly, validate}: TextareaFieldCl
     document.addEventListener('keydown', close); document.addEventListener('pointerdown', outside);
     return () => {document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', outside);};
   }, [panel, editor]);
-  const overLimit = raw.length > limit, error = overLimit ? `Nội dung vượt giới hạn ${limit.toLocaleString('vi-VN')} ký tự.` : showError ? errorMessage : '';
+  const overLimit = limit > 0 && raw.length > limit, error = overLimit ? `Nội dung vượt giới hạn ${limit.toLocaleString('vi-VN')} ký tự.` : showError ? errorMessage : '';
   useEffect(() => {if (editor) editor.setOptions({editorProps: {attributes: {...editor.options.editorProps.attributes, 'aria-invalid': String(Boolean(error)), 'aria-describedby': error ? uid + '-error' : ''}}});}, [editor, error, uid]);
   const unavailable = !editor || !editable || mode === 'html' || mediaBusy;
   function switchMode(next: 'visual' | 'html') {
@@ -159,13 +159,13 @@ export function ArticleEditor({path, field, readOnly, validate}: TextareaFieldCl
     } catch (failure) {setLocalError(failure instanceof Error ? failure.message : 'Chưa chèn được tệp.'); closeDrawer();}
     finally {setMediaBusy(false);}
   }
-  const block = editor?.isActive('heading', {level: 2}) ? 'h2' : editor?.isActive('heading', {level: 3}) ? 'h3' : editor?.isActive('heading', {level: 4}) ? 'h4' : 'p';
+  const block = editor?.isActive('heading', {level: 2}) ? 'h2' : editor?.isActive('heading', {level: 3}) ? 'h3' : editor?.isActive('heading', {level: 4}) ? 'h4' : editor?.isActive('heading', {level: 5}) ? 'h5' : editor?.isActive('heading', {level: 6}) ? 'h6' : 'p';
   return <div ref={root} data-editor-loading={!editor||undefined} className={'field-type textarea lvd-article-editor' + (error ? ' has-error' : '')}>
     <input type="hidden" id="field-body" value={raw} readOnly aria-hidden="true" tabIndex={-1}/>
     <div className="lvd-editor-top"><div className="lvd-editor-modes" role="group" aria-label="Chế độ soạn thảo"><button type="button" aria-pressed={mode === 'visual'} onClick={() => switchMode('visual')}>Trực quan</button><button type="button" aria-pressed={mode === 'html'} onClick={() => switchMode('html')}>HTML</button></div><button type="button" className="lvd-editor-media" disabled={unavailable} onClick={() => {setLocalError(''); openDrawer();}}><Icon name="image"/>{mediaBusy ? 'Đang chèn…' : 'Thêm tệp'}</button></div>
     {mode === 'visual' && <>
       <div className="lvd-editor-toolbar" role="toolbar" aria-label="Định dạng nội dung">
-        <div className="lvd-editor-group"><select aria-label="Kiểu văn bản" value={block} disabled={unavailable} onChange={event => {if (!editor) return; if (event.target.value === 'p') editor.chain().focus().setParagraph().run(); else editor.chain().focus().toggleHeading({level: Number(event.target.value.slice(1)) as 2 | 3 | 4}).run();}}><option value="p">Đoạn văn</option><option value="h2">Tiêu đề 2</option><option value="h3">Tiêu đề 3</option><option value="h4">Tiêu đề 4</option></select></div>
+        <div className="lvd-editor-group"><select aria-label="Kiểu văn bản" value={block} disabled={unavailable} onChange={event => {if (!editor) return; if (event.target.value === 'p') editor.chain().focus().setParagraph().run(); else editor.chain().focus().toggleHeading({level: Number(event.target.value.slice(1)) as 2 | 3 | 4 | 5 | 6}).run();}}><option value="p">Đoạn văn</option><option value="h2">Tiêu đề 2</option><option value="h3">Tiêu đề 3</option><option value="h4">Tiêu đề 4</option><option value="h5">Tiêu đề 5</option><option value="h6">Tiêu đề 6</option></select></div>
         <div className="lvd-editor-group"><Tool label="Đậm" active={editor?.isActive('bold')} disabled={unavailable} onClick={() => editor?.chain().focus().toggleBold().run()}><b>B</b></Tool><Tool label="Nghiêng" active={editor?.isActive('italic')} disabled={unavailable} onClick={() => editor?.chain().focus().toggleItalic().run()}><i>I</i></Tool><Tool label="Gạch chân" active={editor?.isActive('underline')} disabled={unavailable} onClick={() => editor?.chain().focus().toggleUnderline().run()}><u>U</u></Tool><Tool label="Gạch ngang" active={editor?.isActive('strike')} disabled={unavailable} onClick={() => editor?.chain().focus().toggleStrike().run()}><s>S</s></Tool><select aria-label="Màu chữ" className="lvd-editor-color" value={editor?.getAttributes('textStyle').color || ''} disabled={unavailable} onChange={event => event.target.value ? editor?.chain().focus().setColor(event.target.value).run() : editor?.chain().focus().unsetColor().run()}><option value="">Màu chữ</option><option value="#888888">Xám</option><option value="#b7645b">Đỏ</option><option value="#587ca5">Xanh</option><option value="#9b8048">Vàng sẫm</option></select></div>
         <div className="lvd-editor-group"><Tool label="Danh sách" active={editor?.isActive('bulletList')} disabled={unavailable} onClick={() => editor?.chain().focus().toggleBulletList().run()}><Icon name="bullet"/></Tool><Tool label="Danh sách đánh số" active={editor?.isActive('orderedList')} disabled={unavailable} onClick={() => editor?.chain().focus().toggleOrderedList().run()}><Icon name="number"/></Tool><Tool label="Trích dẫn" active={editor?.isActive('blockquote')} disabled={unavailable} onClick={() => editor?.chain().focus().toggleBlockquote().run()}><Icon name="quote"/></Tool><Tool label="Đường phân cách" disabled={unavailable} onClick={() => editor?.chain().focus().setHorizontalRule().run()}><Icon name="rule"/></Tool></div>
         <div className="lvd-editor-group">{(['left', 'center', 'right', 'justify'] as const).map(alignment => <Tool key={alignment} label={alignment === 'left' ? 'Căn trái' : alignment === 'center' ? 'Căn giữa' : alignment === 'right' ? 'Căn phải' : 'Căn đều hai lề'} active={editor?.isActive({textAlign: alignment})} disabled={unavailable} onClick={() => editor?.chain().focus().setTextAlign(alignment).run()}><Icon name={alignment}/></Tool>)}</div>

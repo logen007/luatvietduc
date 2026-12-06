@@ -2,6 +2,7 @@
 // records remain literal legacy text, including text which happens to look like HTML.
 import sanitizeHtml from 'sanitize-html';
 import {compile} from 'html-to-text';
+import {permalink} from '../taxonomy/slug';
 
 const marker='<div data-lvd-richtext="1">';
 const richStart=/^\s*<div\s+data-lvd-richtext=(?:"1"|'1')\s*>/i;
@@ -32,9 +33,9 @@ function boundedInteger(value:unknown,max:number){
 }
 
 const options:sanitizeHtml.IOptions={
- allowedTags:['pre','code','h2','h3','h4','p','br','strong','b','em','i','u','s','blockquote','ul','ol','li','hr','a','img','table','tbody','thead','tr','th','td','span'],
+ allowedTags:['pre','code','h2','h3','h4','h5','h6','p','br','strong','b','em','i','u','s','blockquote','ul','ol','li','hr','a','img','table','tbody','thead','tr','th','td','span'],
  allowedAttributes:{
-  h2:['style'],h3:['style'],h4:['style'],p:['style'],span:['style'],
+  h2:['style'],h3:['style'],h4:['style'],h5:['style'],h6:['style'],p:['style'],span:['style'],
   a:['href','title','target','rel'],
   img:['src','alt','title','width','height','loading','decoding'],
   ol:['start'],th:['colspan','rowspan','style'],td:['colspan','rowspan','style'],
@@ -112,4 +113,21 @@ export function articleText(body:unknown){
 /** Safe HTML for the public renderer; unmarked markup is displayed literally. */
 export function articleHTML(body:unknown){
  return isRichBody(body)?sanitizeArticleBody(body):legacyHTML(text(body));
+}
+
+// Run after sanitization so only genuine headings can become navigation targets.
+export function articleOutline(body: unknown) {
+ const headings: {id:string; label:string; level:number}[]=[];
+ const used=new Set<string>();
+ const html=articleHTML(body).replace(/<h([2-6])([^>]*)>([\s\S]*?)<\/h\1>/g,(heading,level,attributes,content)=>{
+  const label=plainText(content).replace(/\s+/g,' ').trim();
+  if(!label)return heading;
+  const base='muc-'+(permalink(label)||'noi-dung');
+  let id=base;
+  for(let suffix=2;used.has(id);suffix++)id=base+'-'+suffix;
+  used.add(id);
+  headings.push({id,label,level:Number(level)});
+  return `<h${level}${attributes} id="${id}">${content}</h${level}>`;
+ });
+ return {html,headings};
 }

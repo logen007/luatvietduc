@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {isRichBody,editorHTML,sanitizeArticleBody,articleText,articleHTML} from '../src/modules/content/article-body.ts';
+import {isRichBody,editorHTML,sanitizeArticleBody,articleText,articleHTML,articleOutline} from '../src/modules/content/article-body.ts';
 
 const rich=html=>'<div data-lvd-richtext="1">'+html+'</div>';
 
@@ -69,4 +69,12 @@ test('AI projection preserves paragraph boundaries, sentence case, list items an
  for(const required of ['Chuẩn bị hồ sơ.','Gửi bản sao.','Giữ bản gốc.','Loại','Mức','25 euro','50 euro','Nguồn gốc'])assert.ok(plain.includes(required),required);
  assert.doesNotMatch(plain,/<\/?\w|&amp;|https:\/\/example\.invalid|ĐIỀU KIỆN/);
  assert.equal(articleText(sanitizeArticleBody(body)),plain,'Save and read use the same AI projection');
+});
+
+test('outline preserves H2–H6, decodes text and generates unique safe targets',()=>{
+ const {html,headings}=articleOutline('<div data-lvd-richtext="1"><h2>Tên &amp; Luật</h2><h3><strong>Chi tiết</strong></h3><h4>Tên &amp; Luật</h4><h5 id="injected">Mục nhỏ</h5><h6>Điều khoản</h6><h2> </h2></div>');
+ assert.deepEqual(headings.map(h=>[h.id,h.label,h.level]),[['muc-ten-luat','Tên & Luật',2],['muc-chi-tiet','Chi tiết',3],['muc-ten-luat-2','Tên & Luật',4],['muc-muc-nho','Mục nhỏ',5],['muc-dieu-khoan','Điều khoản',6]]);
+ assert.match(html,/<h4 id="muc-ten-luat-2">/);
+ assert.doesNotMatch(html,/injected/);
+ assert.deepEqual(articleOutline('Literal <h2>text</h2>').headings,[]);
 });

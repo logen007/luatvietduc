@@ -5,7 +5,7 @@ import {featuredArticleImage} from '../../../../modules/public-site/article-imag
 import {ArticlePhoto} from '../../../../modules/public-site/ArticlePhoto';
 import {AppLink} from '../../../../modules/shared/AppLink';
 import {photoForArticle} from '../../../../modules/public-site/search';
-import {articleHTML} from '../../../../modules/content/article-body';
+import {articleOutline} from '../../../../modules/content/article-body';
 import {LocaleText,LocaleDate} from "../../../../modules/shared/locale";
 import {notFound,permanentRedirect} from "next/navigation";
 import {articleParent} from '../../../../modules/content/navigation';
@@ -51,6 +51,9 @@ export default async function Page({params,searchParams}:PageProps) {
   const preview=id!==undefined;
   const a=preview ? await previewArticle(id) : await articleForPage(slug);
   const summary=preview ? null : await publicArticleSummary(slug);
+  const {html,headings}=articleOutline(a.body);
+  const tocLabel=a.language==='de'?'Inhaltsverzeichnis':'Mục lục';
+  const topLevel=Math.min(...headings.map(heading=>heading.level));
   const news=a.kind==='news'||content.newsSlugs.includes(a.slug),parent=articleParent(news?'news':a.kind,a.jurisdiction),revision=getPresentationVersion(path.join(process.cwd(),'public'),['editorial-ui.css']),scriptRevision=getPresentationVersion(path.join(process.cwd(),'public'),['editorial-ui.js']);
   const pathName='/bai-viet/'+encodeURIComponent(a.slug);
   return (<>{!preview&&<StructuredData value={articleSchema({title:a.title,path:pathName,description:summary?.summary||'',image:featuredArticleImage(a.featuredImage)?.url||photo(photoForArticle(a),1440).src,published:a.createdAt,modified:a.updatedAt,language:a.language||'vi',news,parent})}/>}
@@ -77,7 +80,13 @@ export default async function Page({params,searchParams}:PageProps) {
             </header>
             <div className="live-reading-content">
               {featuredArticleImage(a.featuredImage)&&<figure className="live-reading-cover"><ArticlePhoto image={featuredArticleImage(a.featuredImage)} name={photoForArticle(a)} alt={featuredArticleImage(a.featuredImage)?.alt||a.title} loading="eager" decoding="async"/></figure>}
-              <div id="noi-dung" className="live-body" lang={a.language==='de'?'de':'vi'} dangerouslySetInnerHTML={{__html:articleHTML(a.body)}}/>
+              {headings.length>0&&<details className="live-article-toc" open>
+                <summary>{tocLabel}</summary>
+                <nav aria-label={tocLabel}>
+                  <ul>{headings.map(heading=><li key={heading.id} data-depth={heading.level-topLevel}><a href={'#'+heading.id}>{heading.label}</a></li>)}</ul>
+                </nav>
+              </details>}
+              <div id="noi-dung" className="live-body" lang={a.language==='de'?'de':'vi'} dangerouslySetInnerHTML={{__html:html}}/>
               <footer className="live-reading-footer">
                 {a.sourceUrl && (
                   <AppLink id="nguon-tham-khao" className="live-reading-source" href={a.sourceUrl} rel="noopener noreferrer">
