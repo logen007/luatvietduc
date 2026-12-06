@@ -327,6 +327,21 @@ class Queue(unittest.TestCase):
 
 
 class Presentation(unittest.TestCase):
+    def test_independent_presentation_gate_requires_its_exact_workflow_and_push(self):
+        presentation = workflow(head_branch=release.PRESENTATION_BRANCH, path=release.PRESENTATION_WORKFLOW)
+        get = Mock(return_value=json.dumps({"workflow_runs": [presentation]}).encode())
+        release.presentation_ci_success(NEW, get)
+        get.assert_called_once()
+
+        for changes in ({"head_sha": OLD}, {"event": "pull_request"}, {"path": release.WORKFLOW}):
+            with self.subTest(changes=changes), self.assertRaises(release.APIBackoff):
+                run = dict(presentation, **changes)
+                release.presentation_ci_success(NEW, Mock(return_value=json.dumps({"workflow_runs": [run]}).encode()))
+
+        run = dict(presentation, conclusion="failure")
+        with self.assertRaises(release.ReleaseError):
+            release.presentation_ci_success(NEW, Mock(return_value=json.dumps({"workflow_runs": [run]}).encode()))
+
     def test_independent_presentation_runs_during_application_backoff(self):
         with tempfile.TemporaryDirectory() as directory:
             engine = release.Engine(dict(configuration(Path(directory)), independent_presentation=True))
