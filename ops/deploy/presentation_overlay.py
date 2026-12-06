@@ -45,7 +45,7 @@ def overlay_tree(application_head, backend, presentation_head, git_args=('git',)
 
     with tempfile.TemporaryDirectory(prefix='lvd-overlay-') as directory:
         env = dict(os.environ, GIT_INDEX_FILE=str(Path(directory) / 'index'))
-        git('read-tree', '-m', base, backend, presentation_head, env=env)
+        git('read-tree', '-i', '-m', base, backend, presentation_head, env=env)
         release.require(not git('ls-files', '--unmerged', '-z', env=env),
                         'Presentation changes overlap the deployed CMS files')
         return git('write-tree', env=env).strip().decode('ascii')

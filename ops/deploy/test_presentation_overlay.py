@@ -1,5 +1,6 @@
 import importlib.util
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -48,7 +49,10 @@ class PresentationOverlayTest(unittest.TestCase):
         changes = {path: b'new ' + contents for path, contents in self.files.items()}
         presentation = self.commit(changes)
 
-        tree = self.tree(application, self.base, presentation)
+        mirror = self.directory.parent / (self.directory.name + '-mirror.git')
+        subprocess.run(['git', 'clone', '--quiet', '--mirror', str(self.directory), str(mirror)], check=True)
+        self.addCleanup(shutil.rmtree, mirror)
+        tree = overlay.overlay_tree(application, self.base, presentation, ('git', '--git-dir', str(mirror)))
         for path, contents in changes.items():
             self.assertEqual(self.git('show', f'{tree}:{path}'), contents)
         self.assertNotIn(b'application.ts', self.git('ls-tree', '-r', tree))
