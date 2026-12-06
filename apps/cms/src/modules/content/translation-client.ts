@@ -1,3 +1,4 @@
+import {MAX_ARTICLE_BODY_LENGTH} from './article-limits';
 export type ArticleLanguage='vi'|'de';
 export type LanguageSibling={id:number;language:ArticleLanguage};
 const object=(value:unknown):value is Record<string,unknown>=>Boolean(value)&&typeof value==='object'&&!Array.isArray(value);
@@ -18,7 +19,7 @@ export function translationText(value:unknown,signal?:AbortSignal):{title:string
  signal?.throwIfAborted();
  if(!object(value)||!object(value.translation))throw invalid();
  const {title,body}=value.translation;
- if(typeof title!=='string'||typeof body!=='string'||!title.trim()||!body.trim()||title.length>240||body.length>16000||/[\u0000]/.test(title+body))throw invalid();
+ if(typeof title!=='string'||typeof body!=='string'||!title.trim()||!body.trim()||title.length>240||body.length>MAX_ARTICLE_BODY_LENGTH||/[\u0000]/.test(title+body))throw invalid();
  return {title,body};
 }
 export function translationTarget(value:unknown,signal?:AbortSignal):number{

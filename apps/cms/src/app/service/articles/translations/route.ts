@@ -1,3 +1,4 @@
+import {MAX_ARTICLE_BODY_LENGTH} from '../../../../modules/content/article-limits';
 import {getPayload} from 'payload';
 import config from '@payload-config';
 import {NextResponse} from 'next/server';
@@ -17,7 +18,7 @@ async function handle(req:Request){
    if(!/^[1-9]\d{0,9}$/.test(raw))throw new HttpError(400,'Lưu bài viết trước khi thêm bản dịch.');
    return json(await articleLanguages(payload,user,Number(raw)));
   }
-  const input=await readJsonRequest(req,80000);await rateLimit('article-translation:'+user.id,6);
+  const input=await readJsonRequest(req, 6 * (MAX_ARTICLE_BODY_LENGTH + 1024));await rateLimit('article-translation:'+user.id,6);
   return json(await articleTranslation(payload,user,input,req.signal));
  }catch(error){
   if(error instanceof HttpError)return json({error:error.message},error.status);

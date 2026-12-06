@@ -1,3 +1,4 @@
+import {MAX_ARTICLE_BODY_LENGTH} from './article-limits';
 import sanitizeHtml from 'sanitize-html';
 import {isRichBody,sanitizeArticleBody,articleText} from './article-body';
 import type {Values} from '../integrations/catalog';
@@ -8,9 +9,9 @@ export type TranslatedText={title:string;body:string};
 export function translatedText(value:unknown):TranslatedText{
  if(!value||typeof value!=='object'||Array.isArray(value))throw new HttpError(502,'Bản dịch chưa hợp lệ. Nội dung gốc được giữ nguyên.');
  const v=value as Record<string,unknown>;
- if(typeof v.title!=='string'||typeof v.body!=='string'||!v.title.trim()||!v.body.trim()||v.title.length>240||v.body.length>16000||/[\u0000]/.test(v.title+v.body))throw new HttpError(502,'Bản dịch chưa đầy đủ hoặc vượt độ dài bài viết. Nội dung gốc được giữ nguyên.');
+ if(typeof v.title!=='string'||typeof v.body!=='string'||!v.title.trim()||!v.body.trim()||v.title.length>240||v.body.length>MAX_ARTICLE_BODY_LENGTH||/[\u0000]/.test(v.title+v.body))throw new HttpError(502,'Bản dịch chưa đầy đủ hoặc vượt độ dài bài viết. Nội dung gốc được giữ nguyên.');
  const body=sanitizeArticleBody(v.body.trim());
- if(body.length>16000||!articleText(body).trim())throw new HttpError(502,'Bản dịch chưa đầy đủ. Nội dung gốc được giữ nguyên.');
+ if(body.length>MAX_ARTICLE_BODY_LENGTH||!articleText(body).trim())throw new HttpError(502,'Bản dịch chưa đầy đủ. Nội dung gốc được giữ nguyên.');
  return {title:v.title.trim(),body};
 }
 function structure(body:string){

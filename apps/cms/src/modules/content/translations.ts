@@ -1,3 +1,4 @@
+import {MAX_ARTICLE_BODY_LENGTH} from './article-limits';
 import {canEnterAdmin,canWriteContent} from '../identity/permissions';
 import {createLocalReq,type Payload} from 'payload';
 import {sql} from '@payloadcms/db-postgres';
@@ -27,7 +28,7 @@ export async function articleLanguages(payload:Payload,user:User|null,id:number)
 export async function articleTranslation(payload:Payload,user:User|null,input:Record<string,unknown>,signal?:AbortSignal){
  requireArticleEditor(user);
  if(input.mode==='draft'){
-  if(!['vi','de'].includes(String(input.language))||typeof input.title!=='string'||typeof input.body!=='string'||!input.title.trim()||!input.body.trim()||input.title.length>240||input.body.length>16000||/[\u0000]/.test(input.title+input.body))throw new HttpError(400,'Nhập tiêu đề và nội dung hợp lệ trước khi dịch.');
+  if(!['vi','de'].includes(String(input.language))||typeof input.title!=='string'||typeof input.body!=='string'||!input.title.trim()||!input.body.trim()||input.title.length>240||input.body.length>MAX_ARTICLE_BODY_LENGTH||/[\u0000]/.test(input.title+input.body))throw new HttpError(400,'Nhập tiêu đề và nội dung hợp lệ trước khi dịch.');
   const connection=await activeValues('translation');
   if(!connection)throw new HttpError(503,'Chưa bật AI dịch bài viết. Admin thêm khóa riêng tại Cài đặt → Kết nối dịch vụ → Dịch bài viết.');
   return {translation:await translateArticleText({title:input.title,body:input.body},input.language as ArticleLanguage,connection,signal)};

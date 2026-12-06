@@ -1,3 +1,4 @@
+import {MAX_ARTICLE_BODY_LENGTH} from './article-limits';
 import {permalink} from '../taxonomy/slug';
 export const CSV_COLUMNS=['title','slug','body','categories','tags','language','kind','status','ai_allowed','source_url','jurisdiction'] as const;
 export const MAX_IMPORT_ROWS=200,MAX_CSV_BYTES=2*1024*1024;
@@ -33,7 +34,7 @@ export function readArticleCSV(csv:string):ImportRow[]{
   if(line.length!==names.length)errors.push('Số cột không khớp.');
   const title=data.title||'',body=data.body||'',slug=permalink(data.slug||title);
   if(!title||title.length>240)errors.push('Tiêu đề cần từ 1 đến 240 ký tự.');
-  if(!body||body.length>16000)errors.push('Nội dung cần từ 1 đến 16.000 ký tự.');
+  if(!body||body.length>MAX_ARTICLE_BODY_LENGTH)errors.push(`Nội dung cần từ 1 đến ${MAX_ARTICLE_BODY_LENGTH.toLocaleString('vi-VN')} ký tự.`);
   if(!slug||slug.length>240)errors.push('Permalink không hợp lệ.');
   if(seen.has(slug))errors.push('Permalink trùng trong tệp.');seen.add(slug);
   const language=data.language||'vi',kind=data.kind||'article',status=data.status||'draft',jurisdiction=data.jurisdiction||'BOTH',ai=data.ai_allowed||'false';

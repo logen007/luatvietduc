@@ -1,3 +1,4 @@
+import {MAX_ARTICLE_BODY_LENGTH} from './article-limits';
 import {createLocalReq,initTransaction,commitTransaction,killTransaction,type Payload,type PayloadRequest} from 'payload';
 import {sql} from '@payloadcms/db-postgres';
 import type {User} from '../../payload-types';
@@ -27,7 +28,7 @@ export async function planArticleImport(payload:Payload,user:User|null,csv:strin
   const resolve=(values:string[],items:Map<string,Set<number>>,label:string)=>values.flatMap(value=>{const matches=[...(items.get(value)||[])];if(matches.length!==1){errors.push(label+' không tồn tại hoặc trùng tên: '+value);return [];}return [matches[0]];});
   const categories=resolve(row.categories,categoryIndex,'Danh mục'),tags=resolve(row.tags,tagIndex,'Tag');
   const rich=!isRichBody(row.body)&&/<(?:p|h[1-6]|ul|ol|table|blockquote|img|div)\b/i.test(row.body)?'<div data-lvd-richtext="1">'+row.body+'</div>':row.body;
-  const body=sanitizeArticleBody(rich);if(body.length>16000)errors.push('Nội dung sau xử lý vượt 16.000 ký tự.');
+  const body=sanitizeArticleBody(rich);if(body.length>MAX_ARTICLE_BODY_LENGTH)errors.push(`Nội dung sau xử lý vượt ${MAX_ARTICLE_BODY_LENGTH.toLocaleString('vi-VN')} ký tự.`);
   if(!body.trim()||(isRichBody(body)&&!articleText(body).trim()&&!/<img\s/.test(body)))errors.push('Nội dung trống sau khi làm sạch.');
   return {...row,body,categories,tags,errors,action:errors.length?'error':slugs.has(row.slug)?'skip':'create'};
  });

@@ -1,0 +1,1 @@
+export const MAX_ARTICLE_BODY_LENGTH = 80_000;
