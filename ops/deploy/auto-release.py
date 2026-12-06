@@ -168,10 +168,10 @@ def presentation_ci_success(sha, get=fetch):
     runs = json.loads(get(f"{base}/workflows/presentation-release.yml/runs?{query}"))["workflow_runs"]
     matching = [run for run in runs if ci_identity(run, sha, PRESENTATION_BRANCH, PRESENTATION_WORKFLOW)]
     if not matching:
-        raise APIBackoff("Independent presentation checks unavailable", 5)
+        raise APIBackoff("Independent presentation checks unavailable", 30)
     latest = max(matching, key=lambda run: run["id"])
     if latest["status"] != "completed":
-        raise APIBackoff("Independent presentation checks pending", 5)
+        raise APIBackoff("Independent presentation checks pending", 30)
     require(latest["conclusion"] == "success", "Independent presentation checks failed")
 
 
@@ -474,18 +474,32 @@ class Engine:
         bootstrap = not self.state_path.exists()
         current = load_json(self.state_path, {"current_sha": self.c["initial_sha"], "current_release": self.c["initial_release"]})
         require(valid_sha(current.get("current_sha")) and valid_tag(current.get("current_release")), "Invalid release state")
+        retry = load_json(self.retry_path, {})
+        fingerprint = digest(json.dumps(self.c, sort_keys=True).encode())
+        if retry.get("config") != fingerprint:
+            retry = {}
+        now = time.time()
+        if now < retry.get("github_next_poll", 0):
+            return "GitHub API rate limit cooldown"
+        independent = not bootstrap and self.c.get("independent_presentation") and current.get("backend_sha")
+        if not independent and now < retry.get("next_poll", 0):
+            return "pending/backoff"
         sha = self.head()
-        if not bootstrap and self.c.get("independent_presentation") and current.get("backend_sha"):
+        if independent and now >= retry.get("presentation_next_poll", 0):
             try:
                 result = self.deploy_independent_presentation(sha, current, check)
                 if result:
                     return result
             except (ReleaseError, subprocess.SubprocessError) as error:
                 print(f"Independent presentation waiting: {error}")
+                field = "github_next_poll" if str(error).startswith("GitHub API rate/access") else "presentation_next_poll"
+                retry.update(config=fingerprint, **{field: now + (error.seconds if isinstance(error, APIBackoff) else 60)})
+                if not check:
+                    atomic_json(self.retry_path, retry)
+                if field == "github_next_poll":
+                    return str(error)
         application_sha = current.get("application_sha", current["current_sha"])
-        retry = load_json(self.retry_path, {})
-        fingerprint = digest(json.dumps(self.c, sort_keys=True).encode())
-        if retry.get("config") == fingerprint and time.time() < retry.get("next_poll", 0):
+        if now < retry.get("next_poll", 0):
             return "pending/backoff"
         if sha == application_sha:
             return "unchanged"
@@ -500,7 +514,9 @@ class Engine:
             fast = not bootstrap and presentation_only(paths) and current.get('backend_sha')
             try:
                 ci_success(sha, self.get, require_full=not fast, presentation=bool(fast))
-            except APIBackoff:
+            except APIBackoff as error:
+                if str(error).startswith("GitHub API rate/access"):
+                    raise
                 ready = self.ready_ancestor(sha,dict(current,current_sha=application_sha)) if not bootstrap else None
                 if not ready:raise
                 sha,fast = ready
@@ -514,7 +530,9 @@ class Engine:
             return f"activated {sha}"
         except APIBackoff as error:
             if not check:
-                atomic_json(self.retry_path, {"config": fingerprint, "next_poll": time.time() + max(self.c["poll_seconds"], error.seconds)})
+                field = "github_next_poll" if str(error).startswith("GitHub API rate/access") else "next_poll"
+                retry.update(config=fingerprint, **{field: time.time() + max(90 if independent and not fast else self.c["poll_seconds"], error.seconds)})
+                atomic_json(self.retry_path, retry)
             return str(error)
         except Exception:
             if not check:
