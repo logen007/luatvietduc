@@ -5,7 +5,7 @@ const text={title:'Synthetischer Titel',body:'Vollständiger Text.\n\nZweiter Ab
 
 test('a partial or malformed successful translation never supplies replacement form values',()=>{
  const original={title:'Dirty original title',body:'Dirty original body'};
- for(const value of [null,{},[],{translation:null},{translation:[]},{translation:{}},{translation:{title:'Changed title'}},{translation:{body:'Changed body'}},{translation:{title:42,body:'Text'}},{translation:{title:'Title',body:''}},{translation:{title:'Title',body:'  '}},{translation:{title:'x'.repeat(241),body:'Text'}},{translation:{title:'Title',body:'x'.repeat(16001)}},{translation:{title:'Title',body:'bad\0body'}}]){
+ for(const value of [null,{},[],{translation:null},{translation:[]},{translation:{}},{translation:{title:'Changed title'}},{translation:{body:'Changed body'}},{translation:{title:42,body:'Text'}},{translation:{title:'Title',body:''}},{translation:{title:'Title',body:'  '}},{translation:{title:'x'.repeat(241),body:'Text'}},{translation:{title:'Title',body:'x'.repeat(80001)}},{translation:{title:'Title',body:'bad\0body'}}]){
   let draft={...original};
   assert.throws(()=>{const translated=translationText(value);draft={title:translated.title,body:translated.body};},/giữ nguyên/);
   assert.deepEqual(draft,original);

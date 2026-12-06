@@ -13,23 +13,26 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import * as jsxRuntime from 'react/jsx-runtime';
 import {renderToStaticMarkup} from 'react-dom/server';
+import {canEnterAdmin} from '../src/modules/identity/permissions.ts';
 import {articleParent} from '../src/modules/content/navigation.ts';
 
 const source=fs.readFileSync(new URL('../src/app/(frontend)/bai-viet/[slug]/page.tsx',import.meta.url),'utf8');
 const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
-async function render(article){
+async function render(article, {preview, user} = {}){
  const exports={};
  vm.runInNewContext(compiled,{exports,process:{cwd:()=>'/synthetic'},require:name=>({
   '../../../../modules/public-site/ArticlePhoto':{ArticlePhoto},'../../../../modules/public-site/article-image':{featuredArticleImage},'react/jsx-runtime':jsxRuntime,'../../../../modules/shared/AppLink':{AppLink},'../../../../modules/public-site/search':{photoForArticle:()=> 'berlin'},
   '../../../../modules/content/article-body':{articleHTML:body=>body,articleText:body=>body},
   '../../../../modules/shared/locale':{LocaleText:({text})=>text,LocaleDate:({value})=>value},
-  'next/navigation':{notFound:()=>assert.fail('Synthetic article must exist'),permanentRedirect:()=>assert.fail('No redirect expected')},
+  'next/headers':{headers:async()=>new Headers()},react:{cache:fn=>fn},
+  '../../../../modules/identity/permissions':{canEnterAdmin},
+  'next/navigation':{notFound:()=>{throw new Error('Not found')},permanentRedirect:()=>assert.fail('No redirect expected')},
   '../../../../modules/content/navigation':{articleParent},
-  '../../../../modules/public-site/server':{content:{newsSlugs:[],articleAliases:{}},publicArticle:async()=>article,publicArticleSummary:async()=>articleSummary(article.body)},
+  '../../../../modules/public-site/server':{content:{newsSlugs:[],articleAliases:{}},publicPayload:async()=>({auth:async()=>({user}),find:async options=>{assert.equal(options.overrideAccess,false);assert.equal(options.draft,true);assert.equal(options.where.id.equals,42);return {docs:[article]};}}),publicArticle:async()=>article,publicArticleSummary:async()=>articleSummary(article.body)},
   '../../../../modules/public-site/StructuredData':{StructuredData},'../../../../modules/public-site/Photo':{Photo},'../../../../modules/public-site/photos':{photo},'../../../../modules/public-site/seo':{articleSchema},'../../../../modules/public-site/Frame':{PublicFrame:({children})=>children},
   '../../../../modules/shared/presentation-version.mjs':{getPresentationVersion:()=> 'synthetic'},'node:path':{default:{join:(...parts)=>parts.join('/')}},
  }[name]||assert.fail(name))});
- return renderToStaticMarkup(await exports.default({params:Promise.resolve({slug:'synthetic'})}));
+ return renderToStaticMarkup(await exports.default({params:Promise.resolve({slug:preview?'xem-truoc':'synthetic'}),searchParams:Promise.resolve({preview})}));
 }
 test('article return navigation preserves German legal jurisdiction and keeps news in news',async()=>{
  for(const [kind,jurisdiction,href] of [['article','DE','/phap-luat/duc'],['question','DE','/phap-luat/duc'],['article','VN','/thu-vien'],['article','BOTH','/thu-vien'],['news','DE','/tin-tuc']]){
@@ -50,4 +53,14 @@ test('selected public cover appears at the start of the article, while private m
  const featuredImage={visibility:'public',mimeType:'image/webp',url:'/api/media/file/cover.webp',width:1200,height:800,alt:'Selected cover'};
  const html=await render({...base,featuredImage});assert.ok(html.includes('class="live-reading-cover"'));assert.ok(html.includes('src="/api/media/file/cover.webp"'));assert.ok(html.includes('alt="Selected cover"'));
  const hidden=await render({...base,featuredImage:{...featuredImage,visibility:'private'}});assert.ok(!hidden.includes('class="live-reading-cover"'));assert.ok(!hidden.includes('/api/media/file/cover.webp'));
+});
+
+test('draft preview requires staff access and renders the saved draft with its alignment',async()=>{
+ const article={slug:'draft',title:'Saved draft',body:'<p style="text-align:justify">Draft body</p>',kind:'article',language:'vi'};
+ for(const user of [null,{role:'member'}])await assert.rejects(render(article,{preview:'42',user}),/Not found/);
+ await assert.rejects(render(article,{preview:'invalid',user:{role:'owner'}}),/Not found/);
+ const html=await render(article,{preview:'42',user:{role:'owner'}});
+ assert.match(html,/Xem trước bài viết/);
+ assert.match(html,/text-align:justify/);
+ assert.doesNotMatch(html,/application\/ld\+json/);
 });

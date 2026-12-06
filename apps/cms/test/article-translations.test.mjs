@@ -9,7 +9,7 @@ const article={title:'Synthetic title',body:'Synthetic paragraphs.\n\nSecond par
 const translated={title:'Deutscher Titel',body:'Vollständiger Text.'};
 const result=value=>({choices:[{finish_reason:'stop',message:{role:'assistant',content:JSON.stringify(value)}}]});
 test('translation rejects incomplete and oversized output without accepting missing text',()=>{
- for(const value of [null,{}, {title:'',body:'text'},{title:'title',body:' '},{title:'x'.repeat(241),body:'text'},{title:'title',body:'x'.repeat(16001)}])assert.throws(()=>translatedText(value));
+ for(const value of [null,{}, {title:'',body:'text'},{title:'title',body:' '},{title:'x'.repeat(241),body:'text'},{title:'title',body:'x'.repeat(80001)}])assert.throws(()=>translatedText(value));
  assert.deepEqual(translatedText({title:' Title ',body:'First\n\nSecond'}),{title:'Title',body:'First\n\nSecond'});
 });
 test('translation defaults to the pinned free-eligible model and only preserves its own Groq key',()=>{
