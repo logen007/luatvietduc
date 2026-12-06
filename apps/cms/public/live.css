@@ -1388,14 +1388,10 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
   list-style: none;
   min-height: 44px;
   padding-block: 12px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 .live-article-toc summary::-webkit-details-marker { display: none; }
-.live-article-toc summary:is(:hover, :focus-visible) { color: #285579; }
-@media (prefers-reduced-motion: no-preference) {
-  .live-article-toc summary { transition: color 150ms ease; }
-}
 .live-article-toc ul { margin: 0; padding: 0 0 12px; list-style: none; }
 .live-article-toc li[data-depth="1"] { padding-inline-start: 14px; }
 .live-article-toc li[data-depth="2"] { padding-inline-start: 28px; }
@@ -1406,12 +1402,15 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
   min-height: 36px;
   padding-block: 4px;
   color: inherit;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
+.live-article-toc a:is(:hover, :focus-visible) { color: #285579; }
 @media (max-width: 600px) { .live-article-toc a { min-height: 44px; } }
 @media (prefers-reduced-motion: no-preference) {
+  .live-article-toc a { transition: color 150ms ease; }
   html:has(.live-article-toc) { scroll-behavior: smooth; }
 }
 /* Reference breakpoint: navigation collapses at 980px; real UI never scales. */
