@@ -955,7 +955,7 @@ html.lvd-admin .collection-edit--articles .doc-controls__controls-wrapper{order:
 html.lvd-admin .collection-edit--articles .doc-controls__content{order:1;flex:1 1 100%;padding:0}
 html.lvd-admin .collection-edit--articles .doc-controls__meta{min-height:0}
 /* Edit the real title field in the same header row as the native actions. */
-html.lvd-admin .collection-edit--articles:has(.lvd-inline-article-title) .doc-header,html.lvd-admin .collection-edit--articles:has(.lvd-inline-article-title) #field-title{display:none}
+html.lvd-admin .collection-edit--articles:has(.lvd-inline-article-title) :is(.doc-header,.document-fields__main .lvd-post-title){display:none}
 html.lvd-admin .collection-edit--articles .doc-controls__wrapper{align-items:center;gap:10px 16px;padding-block:16px}
 html.lvd-admin .collection-edit--articles .lvd-inline-article-title{order:-1;flex:1 1 240px;min-width:0}
 html.lvd-admin .collection-edit--articles .lvd-inline-article-title input{display:block;box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;padding:6px 8px;border:1px solid transparent;border-radius:4px;background:transparent;box-shadow:none;color:var(--admin-text);font-family:inherit;font-size:25px;font-weight:600;line-height:1.3;text-overflow:ellipsis}
