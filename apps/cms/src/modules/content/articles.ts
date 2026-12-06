@@ -15,7 +15,7 @@ import {isTemporaryArticleSlug, temporaryArticleSlugPrefix} from "./article-slug
 export const Articles: CollectionConfig = {
   slug: "articles",labels:{singular:"Bài viết",plural:"Bài viết & hỏi đáp"},
   versions: { drafts: { autosave: { interval: 1200, showSaveDraftButton: false } } },
-  admin: { group: "Nội dung", useAsTitle: "title",defaultColumns:["title","categories","tags","_status","aiAllowed","updatedAt"],preview:doc=>"/bai-viet/"+doc.slug },
+  admin: { group: "Nội dung", useAsTitle: "title",defaultColumns:["title","categories","tags","_status","aiAllowed","updatedAt"],preview:doc=>doc.id?"/bai-viet/xem-truoc?preview="+doc.id:null },
   access: {
     create: createArticle,
     read: readArticles,
