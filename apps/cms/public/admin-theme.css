@@ -1186,6 +1186,19 @@ html.lvd-admin .lvd-article-editor .lvd-editor-group select:not([multiple]):not(
 html.lvd-admin .lvd-article-editor .lvd-editor-group select:not([multiple]):not([size]){min-width:0;width:138px;max-width:138px;min-height:38px;font-size:13px}
 .lvd-article-editor .tiptap{padding:24px;min-height:420px;font-size:16px;line-height:1.7}
 @media(max-width:760px){html.lvd-admin .lvd-article-editor .lvd-editor-group select:not([multiple]):not([size]){min-height:44px;font-size:16px;width:150px;max-width:150px}.lvd-article-editor .tiptap{padding:18px 16px;min-height:360px}}
+
+.collection-edit--articles .lvd-article-editor .tiptap {
+  color-scheme: light;
+  background: #fff;
+  color: #191919;
+}
+.collection-edit--articles .lvd-article-editor .tiptap :is(h2, h3, h4) { color: inherit; }
+.collection-edit--articles .lvd-article-editor .tiptap a { color: #285579; }
+.collection-edit--articles .lvd-article-editor .tiptap blockquote { color: #555; border-left-color: #ccc; }
+.collection-edit--articles .lvd-article-editor .tiptap hr { border-top-color: #e8e8e8; }
+.collection-edit--articles .lvd-article-editor .tiptap :is(td, th) { border-color: #e1e1e1; }
+.collection-edit--articles .lvd-article-editor .tiptap :is(th, pre) { background: #f5f5f5; }
+.collection-edit--articles .lvd-article-editor .tiptap .selectedCell::after { background: #28557920; }
 /* Account UI shares the console's grayscale palette and compact 4px controls. */
 html.lvd-admin .template-default__wrap:has(.lvd-profile-page) .doc-header{display:none}
 html.lvd-admin .lvd-profile-page{padding-block:32px 48px}
