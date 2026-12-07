@@ -60,3 +60,19 @@ test('video optimization keeps duration and frames; discards redundant container
   const frames=name=>execFileSync('ffmpeg',['-v','error','-i',name,'-f','rawvideo','-pix_fmt','rgb24','-'],{maxBuffer:5*1024*1024});assert.deepEqual(frames(out),frames(padded));
  }finally{await fs.rm(directory,{recursive:true,force:true});}
 });
+
+test('oversized public photos are resized while preserving transparency and aspect ratio', async () => {
+ for (const alpha of [1, 0.5]) {
+  const data = await sharp({create:{width:2200,height:1100,channels:4,background:{r:10,g:20,b:30,alpha}}}).png({compressionLevel:0}).toBuffer();
+  const args = {req:{user:{role:'owner'},file:{data,size:data.length,name:'cover.png',mimetype:'image/png'}},data:{visibility:'public'},overrideAccess:false};
+  await compressMediaUpload({operation:'create',args});
+  const file = args.req.file;
+  const meta = await sharp(file.data).metadata();
+  assert.equal(meta.width,1920);
+  assert.equal(meta.height,960);
+  assert.equal(meta.format,alpha===1?'jpeg':'webp');
+  assert.equal(meta.hasAlpha,alpha<1);
+  assert.equal(file.name,alpha===1?'cover.jpg':'cover.webp');
+  assert.ok(file.size<data.length);
+ }
+});

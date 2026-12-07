@@ -8,8 +8,8 @@ import os from 'node:os';
 import path from 'node:path';
 import type {CollectionBeforeOperationHook} from 'payload';
 
-// Private documents keep their pixels; explicitly public opaque images may use
-// JPEG. Encoded files are adopted only when smaller, with dimensions preserved.
+// Private documents keep their pixels. Oversized public uploads get a web-sized
+// rendition, and other uploads retain their dimensions and only adopt smaller encodings.
 const formats:Record<string,string>={'image/jpeg':'jpeg','image/png':'png','image/webp':'webp','video/mp4':'mp4','video/webm':'webm'};
 let busy=false;
 async function command(binary:string,args:string[],timeout:number){
@@ -20,12 +20,26 @@ async function command(binary:string,args:string[],timeout:number){
   child.once('close',code=>{clearTimeout(timer);code===0?resolve():reject(new Error('Compression failed'));});
  });
 }
-async function encodeUpload(data:Buffer,mime:string,preferJpeg=false):Promise<{data:Buffer,mime:string}>{
+const publicImageMaxEdge=1920;
+const publicResizeFormats=new Set(['image/jpeg','image/png','image/webp','image/avif']);
+async function encodeUpload(data:Buffer,mime:string,preferJpeg=false,resizePublic=false):Promise<{data:Buffer,mime:string}>{
  const format=formats[mime];
  // One bounded encoder per process. Busy/failed encoders preserve uploads.
- if(!format||busy||!data.length||data.length>(mime.startsWith('video/')?50:10)*1024*1024)return {data,mime};
+ if(!(format||resizePublic&&publicResizeFormats.has(mime))||busy||!data.length||data.length>(mime.startsWith('video/')?50:10)*1024*1024)return {data,mime};
  busy=true;let temporary:string|undefined;
  try{
+  if(resizePublic&&publicResizeFormats.has(mime)){
+   const image=sharp(data,{limitInputPixels:40_000_000,failOn:'error'}).timeout({seconds:10});
+   const meta=await image.metadata();
+   if((meta.pages??1)===1&&Math.max(meta.width??0,meta.height??0)>publicImageMaxEdge){
+    const opaque=!meta.hasAlpha||(await image.clone().stats()).isOpaque;
+    const resized=image.rotate().resize(publicImageMaxEdge,publicImageMaxEdge,{fit:'inside',withoutEnlargement:true});
+    return opaque
+     ? {data:await resized.jpeg({quality:85,progressive:true,mozjpeg:true}).toBuffer(),mime:'image/jpeg'}
+     : {data:await resized.webp({quality:88}).toBuffer(),mime:'image/webp'};
+   }
+  }
+  if(!format)return {data,mime};
   let result:Buffer;
   if(mime.startsWith('image/')){
    const image=sharp(data,{limitInputPixels:40_000_000,failOn:'error'}),meta=await image.metadata();
@@ -71,9 +85,9 @@ export const compressMediaUpload:CollectionBeforeOperationHook=async({operation,
   // Visibility field access runs later. Only the owner or a trusted Local API
   // caller can explicitly make an upload public.
   const preferJpeg=(user.role==='owner'||args.overrideAccess===true)&&(args as {data?:{visibility?:string}}).data?.visibility==='public';
-  const encoded=await encodeUpload(file.data,file.mimetype,preferJpeg);
+  const encoded=await encodeUpload(file.data,file.mimetype,preferJpeg,preferJpeg&&operation==='create');
   if(encoded.data!==file.data){
-   const name=encoded.mime==='image/jpeg'&&file.mimetype!=='image/jpeg'?file.name.replace(/\.[^.]+$/,'')+'.jpg':file.name;
+   const name=encoded.mime!==file.mimetype?file.name.replace(/\.[^.]+$/,'')+(encoded.mime==='image/jpeg'?'.jpg':'.webp'):file.name;
    args.req.file={...file,data:encoded.data,size:encoded.data.length,name,mimetype:encoded.mime};
   }
  }
