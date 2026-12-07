@@ -98,6 +98,21 @@ export async function testMediaLibrary(payload:Payload,owner:User){
     ids.splice(ids.indexOf(image.id),1);
    }
   }finally{await payload.delete({collection:'users',id:specialist.id,user:owner,overrideAccess:false});}
+  const orphan=await payload.create({collection:'media',user:owner,overrideAccess:false,file:file('orphan-'+suffix+'.svg'),data:{alt:'Synthetic orphan'}});
+  ids.push(orphan.id);
+  const guardedDelete=()=>payload.delete({collection:'media',id:orphan.id,overrideAccess:true,context:{lvdOrphanCleanup:true}});
+  await pool.query('INSERT INTO lvd_media_orphan_candidates(media_id,unused_since) VALUES ($1,now())',[orphan.id]);
+  await assert.rejects(guardedDelete,{status:409});
+  await pool.query("UPDATE lvd_media_orphan_candidates SET unused_since=now()-interval '25 hours' WHERE media_id=$1",[orphan.id]);
+  const {rows:[reference]}=await pool.query("INSERT INTO quick_replies(title,body,created_at,updated_at) VALUES('Synthetic orphan reference',$1,now(),now()) RETURNING id",[orphan.filename]);
+  try{
+   await assert.rejects(guardedDelete,{status:409});
+   assert.ok(objects.has(orphan.filename!),'A currently referenced file survives its deadline');
+  }finally{await pool.query('DELETE FROM quick_replies WHERE id=$1',[reference.id]);}
+  await guardedDelete();
+  ids.splice(ids.indexOf(orphan.id),1);
+  assert.equal(objects.has(orphan.filename!),false,'An expired orphan is removed from storage');
+  assert.equal((await pool.query('SELECT 1 FROM lvd_media_orphan_candidates WHERE media_id=$1',[orphan.id])).rowCount,0);
   const deleted=await payload.delete({collection:'media',user:owner,overrideAccess:false,where:{id:{in:ids}}});assert.equal(deleted.docs.length,2);assert.equal(deleted.errors.length,0);ids.length=0;
   console.log('Media library checks passed: native JPEG sizes without upscaling, original preservation, one media record, private/public file ACL, server-owned size metadata, single/bulk S3 cascade, partial bulk failure metadata retention and retry, unauthorized bulk storage denial, SVG safety and packaged file metadata. No external storage calls.');
  }finally{
