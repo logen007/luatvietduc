@@ -5,8 +5,8 @@ import {MediaUploader} from './MediaUploader';
 import {mediaName,mediaPreviewURL} from './media-view';
 import type {MediaItem} from './MediaDetails';
 
-// Keep Payload's server-filtered results: upload fields still enforce their own
-// image/video/public restrictions and the collection's access rules.
+// Keep Payload’s server-filtered results and show private files for inspection.
+// Article content can only link to public files.
 export function MediaPicker({canCreate}:{canCreate:boolean}){
  const {user}=useAuth(),drawer=useListDrawerContext(),{data,query,refineListData}=useListQuery(),{isTransitioning}=useRouteTransition();
  const docs=(data?.docs||[]) as MediaItem[],[tab,setTab]=useState<'library'|'upload'>('library'),[selected,setSelected]=useState<MediaItem|null>(null),[search,setSearch]=useState(query.search||''),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -24,6 +24,7 @@ export function MediaPicker({canCreate}:{canCreate:boolean}){
   finally{setBusy(false);}
  }
  const preview=selected&&mediaPreviewURL(selected);
+ const selectedPrivate=Boolean(selected&&selected.visibility!=='public');
  return <section className="lvd-media-picker" aria-label="Chọn tệp từ thư viện" aria-busy={busy||isTransitioning}>
   <div className="lvd-media-picker-tabs" role="tablist" aria-label="Nguồn tệp" onKeyDown={event=>{if(!canUpload||busy||!['ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const next=tab==='library'?'upload':'library';setTab(next);event.currentTarget.querySelector<HTMLButtonElement>('[data-tab="'+next+'"]')?.focus();}}>
    {canUpload&&<button type="button" role="tab" id={id+'-upload-tab'} data-tab="upload" aria-controls={id+'-upload-panel'} tabIndex={tab==='upload'?0:-1} aria-selected={tab==='upload'} disabled={busy} onClick={()=>setTab('upload')}>Tải tệp lên</button>}
@@ -37,8 +38,8 @@ export function MediaPicker({canCreate}:{canCreate:boolean}){
      <span className="lvd-media-picker-thumb">{src&&doc.mimeType?.startsWith('image/')?<img src={src} alt="" loading="lazy"/>:<span>{doc.mimeType?.split('/')[0]==='video'?'VIDEO':doc.mimeType?.split('/')[1]?.toUpperCase()||'TỆP'}</span>}</span><span className="lvd-media-picker-name">{doc.title||mediaName(doc)}</span>{selected?.id===doc.id&&<span className="lvd-media-picker-check" aria-hidden="true">✓</span>}
     </button>;})}
     {!docs.length&&<p className="lvd-media-picker-empty" role="status">{search?'Không tìm thấy tệp phù hợp.':'Chưa có tệp phù hợp với mục này.'}{canUpload&&<button type="button" onClick={()=>setTab('upload')}>Tải tệp lên</button>}</p>}
-   </div><aside className="lvd-media-picker-details" aria-label="Tệp đã chọn">{selected?<>{preview&&selected.mimeType?.startsWith('image/')&&<img src={preview} alt=""/>}<strong>{mediaName(selected)}</strong><span>{selected.mimeType}</span>{selected.width&&selected.height&&<span>{selected.width} × {selected.height} px</span>}<span>{((selected.filesize||0)/1024).toLocaleString('vi-VN',{maximumFractionDigits:0})} KB</span>{selected.alt&&<p>{selected.alt}</p>}</>:<p>Chọn một tệp để xem thông tin.</p>}</aside></div>
+   </div><aside className="lvd-media-picker-details" aria-label="Tệp đã chọn">{selected?<>{preview&&selected.mimeType?.startsWith('image/')&&<img src={preview} alt=""/>}<strong>{mediaName(selected)}</strong><span>{selected.mimeType}</span>{selectedPrivate&&<span>Riêng tư</span>}{selected.width&&selected.height&&<span>{selected.width} × {selected.height} px</span>}<span>{((selected.filesize||0)/1024).toLocaleString('vi-VN',{maximumFractionDigits:0})} KB</span>{selected.alt&&<p>{selected.alt}</p>}</>:<p>Chọn một tệp để xem thông tin.</p>}</aside></div>
   </div>
-  <footer className="lvd-media-picker-footer"><span role="status">{error|| (selected?'Đã chọn: '+mediaName(selected):'Chưa chọn tệp')}</span><button type="button" disabled={!selected||busy||isTransitioning||tab!=='library'} onClick={()=>void choose()}>{busy?'Đang xử lý…':'Dùng tệp này'}</button></footer>
+  <footer className="lvd-media-picker-footer"><span role="status">{error||(selectedPrivate?'Tệp riêng tư. Admin cần công khai tệp trước khi dùng trong bài viết.':selected?'Đã chọn: '+mediaName(selected):'Chưa chọn tệp')}</span><button type="button" disabled={!selected||selectedPrivate||busy||isTransitioning||tab!=='library'} onClick={()=>void choose()}>{busy?'Đang xử lý…':'Dùng tệp này'}</button></footer>
  </section>;
 }

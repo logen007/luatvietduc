@@ -7,7 +7,7 @@ import {mediaPreviewURL} from '../storage/media-view';
 import type {MediaItem} from '../storage/MediaDetails';
 
 const imageFilter:FilterOptionsResult = {
- media:{and:[{mimeType:{like:'image/'}},{visibility:{equals:'public'}}]},
+ media:{mimeType:{like:'image/'}},
 };
 
 export function FeaturedImageField({path,readOnly}:UploadFieldClientProps){

@@ -7,10 +7,9 @@ import Image from '@tiptap/extension-image';
 import TextAlign from '@tiptap/extension-text-align';
 import {Table, TableKit} from '@tiptap/extension-table';
 import {Color, TextStyle} from '@tiptap/extension-text-style';
-import type {TextareaFieldClientProps,Validate,FilterOptionsResult} from 'payload';
+import type {TextareaFieldClientProps,Validate} from 'payload';
 
 const MARKER = '<div data-lvd-richtext="1">';
-const PUBLIC_MEDIA_FILTER:FilterOptionsResult = {media:{visibility: {equals: 'public'}}};
 const ArticleTable = Table.extend({renderHTML: ({HTMLAttributes}) => ['table', HTMLAttributes, ['tbody', 0]]});
 const escapeHTML = (text: string) => text.replace(/[&<>"']/g, char => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[char]!));
 function editorHTML(value: string) {
@@ -92,7 +91,7 @@ export function ArticleEditor({path, field, readOnly, validate}: TextareaFieldCl
       const next = storedHTML(current); emitted.current = next; latest.current.raw = next; latest.current.setValue(next);
     },
   });
-  const [MediaDrawer, , {openDrawer, closeDrawer}] = useListDrawer({collectionSlugs: ['media'], selectedCollection: 'media', filterOptions: PUBLIC_MEDIA_FILTER});
+  const [MediaDrawer, , {openDrawer, closeDrawer}] = useListDrawer({collectionSlugs: ['media'], selectedCollection: 'media'});
   useEffect(() => {if (editor && editor.isEditable !== editable) editor.setEditable(editable, false);}, [editor, editable]);
   useEffect(() => {
     if (!editor || raw === emitted.current) return;
@@ -187,6 +186,6 @@ export function ArticleEditor({path, field, readOnly, validate}: TextareaFieldCl
     {mode === 'html' && <textarea className="lvd-editor-html" aria-label="Mã HTML nội dung bài viết" aria-required={required} aria-invalid={Boolean(error)} aria-describedby={error ? uid + '-error' : undefined} spellCheck={false} readOnly={!editable} value={html} placeholder="<p>Nội dung bài viết…</p>" onChange={event => {const next = event.target.value; setHTML(next); sourceDirty.current = true; const stored = next.trim() ? MARKER + next + '</div>' : ''; emitted.current = stored; latest.current.raw = stored; setValue(stored);}}/>}
     {localError && <div className="lvd-editor-notice" role="alert">{localError}</div>}
     {error && <div id={uid + '-error'} className="lvd-editor-error" role="alert">{error}</div>}
-    <MediaDrawer allowCreate={true} filterOptions={PUBLIC_MEDIA_FILTER} onSelect={({doc}) => void selectMedia(doc)}/>
+    <MediaDrawer allowCreate={true} onSelect={({doc}) => void selectMedia(doc)}/>
   </div>;
 }
