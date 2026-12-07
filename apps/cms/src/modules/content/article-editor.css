@@ -91,3 +91,28 @@ html.lvd-admin .lvd-article-editor .lvd-editor-group select:not([multiple]):not(
 .collection-edit--articles .lvd-article-editor .tiptap :is(td, th) { border-color: #e1e1e1; }
 .collection-edit--articles .lvd-article-editor .tiptap :is(th, pre) { background: #f5f5f5; }
 .collection-edit--articles .lvd-article-editor .tiptap .selectedCell::after { background: #28557920; }
+
+html.lvd-admin .collection-edit--articles .doc-controls.gutter {
+  position: relative;
+  top: auto;
+}
+html.lvd-admin .collection-edit--articles .lvd-article-editor {
+  --editor-top-height: 53px;
+}
+html.lvd-admin .collection-edit--articles .lvd-editor-top {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  box-sizing: border-box;
+  height: var(--editor-top-height);
+  background: var(--editor-surface);
+}
+html.lvd-admin .collection-edit--articles .lvd-editor-top button { white-space: nowrap; }
+html.lvd-admin .collection-edit--articles .lvd-editor-toolbar {
+  position: sticky;
+  top: var(--editor-top-height);
+  z-index: 5;
+}
+@media (max-width: 760px) {
+  html.lvd-admin .collection-edit--articles .lvd-article-editor { --editor-top-height: 61px; }
+}
