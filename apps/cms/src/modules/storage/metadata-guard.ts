@@ -21,6 +21,9 @@ export const mediaMetadataGuard:CollectionBeforeChangeHook=async({data,originalD
   }
  }
  data.uploadedBy=operation==='create'?req.user?.id||null:typeof originalDoc?.uploadedBy==='object'?originalDoc.uploadedBy?.id:originalDoc?.uploadedBy||null;
- if(operation==='create'&&!data.title)data.title=String(data.filename||req.file?.name||'Tệp').replace(/\.[^.]+$/,'').slice(0,200);
+ if(operation==='create'&&!data.title){
+  const originalTitle=req.context.mediaUploadTitle;
+  data.title=(typeof originalTitle==='string'&&originalTitle.trim()?originalTitle.trim():String(data.filename||req.file?.name||'Tệp').replace(/\.[^.]+$/,'')).slice(0,200);
+ }
  return data;
 };

@@ -39,3 +39,12 @@ test('accepts an image at 5 MB and rejects one byte more',async()=>{
  await assert.rejects(validate(upload('too-large.png',Buffer.concat([bytes,Buffer.alloc(1)]))),
   error=>error.status===413&&error.message==='Ảnh vượt quá 5 MB.');
 });
+
+test('normalizes image filenames before storage and preserves the display title',async()=>{
+ const png=await source.clone().png().toBuffer();
+ const args=upload('Ảnh bài 2 – Đề mục.PNG',png);
+ args.req.context={};
+ await validate(args);
+ assert.equal(args.req.file.name,'anh-bai-2-de-muc.png');
+ assert.equal(args.req.context.mediaUploadTitle,'Ảnh bài 2 – Đề mục');
+});

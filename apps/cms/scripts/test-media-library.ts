@@ -124,12 +124,14 @@ export async function testMediaLibrary(payload:Payload,owner:User){
   ids.push(boundary.id);
   assert.ok(objects.has(boundary.filename!),'A 5 MB image reaches storage through the normal upload operation');
   assert.ok(boundary.filesize!<limit,'The accepted upload is automatically compressed');
+  assert.equal(boundary.filename,'anh-bai-2-'+suffix+'.png');
+  assert.equal(boundary.title,'Ảnh bài 2-'+suffix);
   const thumbnail=boundary.sizes?.thumbnail?.filename;
   assert.ok(thumbnail);
   const thumbnailResponse=await handleEndpoints({config:payload.config,request:new Request(
    (process.env.APP_URL||'http://localhost:3000')+'/api/media/file/'+encodeURIComponent(thumbnail),
   )});
-  assert.equal(thumbnailResponse.status,200,'A Vietnamese filename renders through the thumbnail endpoint');
+  assert.equal(thumbnailResponse.status,200,'A normalized image renders through the thumbnail endpoint');
   assert.ok((await thumbnailResponse.arrayBuffer()).byteLength);
 
   await assert.rejects(()=>uploadAtLimit(Buffer.concat([boundaryPng,Buffer.alloc(1)])),{status:413});

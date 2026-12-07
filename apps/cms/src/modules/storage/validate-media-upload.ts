@@ -1,4 +1,5 @@
 import sharp, {type Metadata} from 'sharp';
+import {permalink} from '../taxonomy/slug';
 import {APIError,type CollectionBeforeOperationHook} from 'payload';
 import {mediaFilenameType,mediaMimeTypes,unsupportedMediaFormat} from './media-formats';
 import {mediaUploadLimit,mediaUploadLimitMessage} from './upload-limits';
@@ -30,6 +31,14 @@ export const validateMediaUpload:CollectionBeforeOperationHook=async({operation,
   args.req.file={...file,mimetype:actual};
  }else if(!mediaMimeTypes.includes(file.mimetype)&&['','application/octet-stream'].includes(file.mimetype)){
   args.req.file={...file,mimetype:expected};
+ }
+ if(expected.startsWith('image/')){
+  const basename=file.name.split(/[\\/]/).at(-1)||file.name;
+  const dot=basename.lastIndexOf('.');
+  const title=basename.slice(0,dot);
+  const name=(permalink(title)||'anh')+basename.slice(dot).toLowerCase();
+  args.req.file={...args.req.file!,name};
+  if(operation==='create'&&args.req.context)args.req.context.mediaUploadTitle=title;
  }
  return args;
 };
