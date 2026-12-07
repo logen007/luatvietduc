@@ -757,7 +757,12 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
 .lvd-redesign .lvd-footer-identity>p{max-width:23ch;margin:20px 0;color:rgba(255,255,255,.65);font:400 13px/22px var(--lvd-font)}
 .lvd-redesign .lvd-footer-nav h3{margin:0 0 12px;color:#fff;font:500 14px/20px var(--lvd-font);letter-spacing:0}
 .lvd-redesign .lvd-footer-nav>a{display:block;margin-bottom:8px;color:rgba(255,255,255,.65);font:400 13px/24px var(--lvd-font);text-decoration:none}
-.lvd-redesign .lvd-footer-nav>a:hover{color:#fff}
+@media (hover: hover) {
+  .lvd-redesign .lvd-footer-main:has(.lvd-footer-nav>a:hover) .lvd-footer-nav>a:not(:hover) { opacity: .75; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lvd-redesign .lvd-footer-nav>a { transition: opacity .15s ease; }
+}
 .lvd-redesign .lvd-footer-social{display:flex;gap:8px}
 .lvd-redesign .lvd-footer-social a.lvd-social-icon{color:#ccc;background:transparent}
 .lvd-redesign .lvd-footer-social a.lvd-social-icon:hover{color:#fff;background:transparent}
