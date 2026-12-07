@@ -10,6 +10,11 @@ export function startAnswerWorker(){
   setTimeout(clean,30000).unref();
  };
  setTimeout(clean,30000).unref();
+ const scanMedia=async()=>{
+  try{const {cleanOrphanMedia}=await import('../storage/media-orphan-cleanup');await cleanOrphanMedia();}catch{console.error('Media reference scan temporarily unavailable');}
+  setTimeout(scanMedia,300000).unref();
+ };
+ setTimeout(scanMedia,60000).unref();
  // Two bounded consumers. Database leases coordinate multiple processes and
  // survive a restart. Provider calls never run in the customer's POST request.
  for(let consumer=0;consumer<2;consumer++){

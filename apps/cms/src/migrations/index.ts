@@ -31,6 +31,8 @@ import * as userAvatar from './20261107_110000_user_avatar';
 import * as heroBanner from './20261107_180000_hero_banner';
 import * as googleMeasurement from './20261108_120000_google_measurement';
 import * as customerContact from './20261108_150000_customer_contact';
+import * as mediaOrphanCandidates from './20261207_180000_media_orphan_candidates';
+
 export const migrations = [
   {
     up: migration_20261103_035530.up,
@@ -72,4 +74,5 @@ export const migrations = [
  {up:guestAttachmentExpiry.up,down:guestAttachmentExpiry.down,name:'20261109_110000_guest_attachment_expiry'},
  {up:articleFeaturedImage.up,down:articleFeaturedImage.down,name:'20261109_120000_article_featured_image'},
  {up:articleToc.up,down:articleToc.down,name:'20261206_160000_article_toc'},
+ {up:mediaOrphanCandidates.up,down:mediaOrphanCandidates.down,name:'20261207_180000_media_orphan_candidates'},
 ];

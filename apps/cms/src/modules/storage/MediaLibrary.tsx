@@ -97,9 +97,39 @@ function PageSelection(){
  useEffect(()=>{if(input.current)input.current.indeterminate=some&&!all;},[some,all]);
  return <input ref={input} type="checkbox" aria-label="Chọn cả trang" checked={all} disabled={busy||!mutable.length} onChange={()=>{for(const doc of mutable)if(Boolean(selected.get(doc.id))!==!all)setSelection(doc.id);}}/>;
 }
+function useOrphanDeadlines(ids:string,userId?:number|string){
+ const [deadlines,setDeadlines]=useState<Record<number,number>>({});
+ const [now,setNow]=useState(Date.now);
+ useEffect(()=>{
+  setDeadlines({});
+  if(!ids||!userId)return;
+  const controller=new AbortController();
+  async function refresh(){
+   try{
+    const response=await fetch('/service/media/orphan-deadlines?ids='+encodeURIComponent(ids),{signal:controller.signal});
+    if(!response.ok)return;
+    const result=await response.json();
+    if(!controller.signal.aborted)setDeadlines(result);
+   }catch{}
+  }
+  void refresh();
+  const refreshTimer=setInterval(()=>void refresh(),30000);
+  const clock=setInterval(()=>setNow(Date.now()),1000);
+  return()=>{controller.abort();clearInterval(refreshTimer);clearInterval(clock);};
+ },[ids,userId]);
+ return {deadlines,now};
+}
+function OrphanCountdown({deadline,now}:{deadline?:number;now:number}){
+ if(!deadline)return null;
+ const remaining=Math.max(0,Math.ceil((deadline-now)/1000));
+ const clock=[Math.floor(remaining/3600),Math.floor(remaining/60)%60,remaining%60]
+  .map(value=>String(value).padStart(2,'0')).join(':');
+ return <small title="Tệp đang không được sử dụng">{remaining?'Xóa sau '+clock:'Đang chờ kiểm tra để xóa'}</small>;
+}
 function MediaItems(){
  const {mode,bulk,busy}=useContext(ViewContext),{docs,selected,setSelection,mutable}=useMediaSelection(),{user}=useAuth(),router=useRouter();
  const [opened,setOpened]=useState<number|null>(null),changed=useRef(false);
+ const {deadlines,now}=useOrphanDeadlines(docs.map(doc=>doc.id).join(','),user?.id);
  const [uploaders,setUploaders]=useState<Record<number,string>>({});
  const pageIds=mode==='list'?docs.map(doc=>doc.id).join(','):'';
  useEffect(()=>{
@@ -121,9 +151,9 @@ function MediaItems(){
  const href=(doc:MediaDoc)=>'/admin/collections/media/'+doc.id;
  if(mode==='grid')return <><div className="lvd-media-grid">{docs.map(doc=><div key={doc.id} className={'lvd-media-tile'+(selected.get(doc.id)?' is-selected':'')}>
   {bulk&&<label className="lvd-media-checkbox">{checkbox(doc)}</label>}
-  <AppLink href={href(doc)} className="lvd-media-tile-link" title={mediaName(doc)} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(busy)return;if(bulk){if(editable.has(doc.id))setSelection(doc.id);}else setOpened(doc.id);}}><FilePreview doc={doc}/><span className="lvd-media-tile-name" title={mediaName(doc)}>{mediaName(doc)}</span></AppLink>
+  <AppLink href={href(doc)} className="lvd-media-tile-link" title={mediaName(doc)} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(busy)return;if(bulk){if(editable.has(doc.id))setSelection(doc.id);}else setOpened(doc.id);}}><FilePreview doc={doc}/><span className="lvd-media-tile-name" title={mediaName(doc)}>{mediaName(doc)}</span>{deadlines[doc.id]&&<span style={{position:'absolute',bottom:4,left:4,padding:'2px 6px',background:'#161616',color:'#fff',borderRadius:4}}><OrphanCountdown deadline={deadlines[doc.id]} now={now}/></span>}</AppLink>
  </div>)}</div>{details}</>;
- return <><div className="lvd-media-table-wrap"><table className="lvd-media-table"><thead><tr><th className="lvd-media-check-col"><PageSelection/></th><th>Tệp</th><th>Loại</th><th>Dung lượng</th><th>Người tải lên</th><th>Ngày tải lên</th></tr></thead><tbody>{docs.map(doc=><tr key={doc.id} className={selected.get(doc.id)?'is-selected':''}><td className="lvd-media-check-col">{checkbox(doc)}</td><td><AppLink className="lvd-media-file-row" href={href(doc)}><FilePreview doc={doc}/><span><strong>{doc.title||mediaName(doc)}</strong><small>{mediaName(doc)}</small>{doc.alt&&doc.alt!==mediaName(doc)&&<small>{doc.alt}</small>}</span></AppLink></td><td>{doc.mimeType||'—'}</td><td>{size(doc.filesize)}</td><td>{uploaders[doc.id]||'—'}</td><td>{doc.createdAt?new Date(doc.createdAt).toLocaleDateString('vi-VN'):'—'}</td></tr>)}</tbody></table></div>{details}</>;
+ return <><div className="lvd-media-table-wrap"><table className="lvd-media-table"><thead><tr><th className="lvd-media-check-col"><PageSelection/></th><th>Tệp</th><th>Loại</th><th>Dung lượng</th><th>Người tải lên</th><th>Ngày tải lên</th></tr></thead><tbody>{docs.map(doc=><tr key={doc.id} className={selected.get(doc.id)?'is-selected':''}><td className="lvd-media-check-col">{checkbox(doc)}</td><td><AppLink className="lvd-media-file-row" href={href(doc)}><FilePreview doc={doc}/><span><strong>{doc.title||mediaName(doc)}</strong><small>{mediaName(doc)}</small>{doc.alt&&doc.alt!==mediaName(doc)&&<small>{doc.alt}</small>}<OrphanCountdown deadline={deadlines[doc.id]} now={now}/></span></AppLink></td><td>{doc.mimeType||'—'}</td><td>{size(doc.filesize)}</td><td>{uploaders[doc.id]||'—'}</td><td>{doc.createdAt?new Date(doc.createdAt).toLocaleDateString('vi-VN'):'—'}</td></tr>)}</tbody></table></div>{details}</>;
 }
 export function MediaLibrary(props:ListViewClientProps){
  const [mode,setMode]=useState<Mode>('grid'),[bulk,setBulk]=useState(false),[busy,setBusy]=useState(false),{isInDrawer}=useListDrawerContext();
