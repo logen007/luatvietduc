@@ -32,3 +32,13 @@ test('stale If-Range returns full object; matching validator permits partial',as
 test('R2 failure closes its client and does not expose storage errors',async()=>{
  const s=storage();s.client.send=async()=>{throw Error('Synthetic confidential bucket error');};const r=await response(s,{Range:'bytes=0-1'});assert.equal(r.status,404);assert.equal(await r.text(),'');assert.ok(s.destroyed);
 });
+test('a Vietnamese image filename yields a valid inline response',async()=>{
+ const s=storage();
+ const filename="Ảnh bài 2-150x150.png";
+ const r=await storedMediaResponse({client:s.client,bucket:'synthetic',key:filename,filename,request:new Request('https://example.invalid')});
+ assert.equal(r.status,200);
+ assert.match(r.headers.get('Content-Disposition'),/^inline; filename="[^"]+"; filename\*=UTF-8''/);
+ assert.ok(r.headers.get('Content-Disposition').endsWith(encodeURIComponent(filename)));
+ assert.deepEqual(Buffer.from(await r.arrayBuffer()),bytes);
+ assert.equal(s.calls[0].input.Key,filename);
+});

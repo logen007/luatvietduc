@@ -115,15 +115,23 @@ export async function testMediaLibrary(payload:Payload,owner:User){
   assert.equal((await pool.query('SELECT 1 FROM lvd_media_orphan_candidates WHERE media_id=$1',[orphan.id])).rowCount,0);
   const deleted=await payload.delete({collection:'media',user:owner,overrideAccess:false,where:{id:{in:ids}}});assert.equal(deleted.docs.length,2);assert.equal(deleted.errors.length,0);ids.length=0;
   const limit=5*1024*1024;
-  const smallPng=await sharp({create:{width:64,height:64,channels:3,background:'#fff'}}).png().toBuffer();
+  const smallPng=await sharp({create:{width:320,height:240,channels:3,background:'#fff'}}).png().toBuffer();
   const boundaryPng=Buffer.concat([smallPng,Buffer.alloc(limit-smallPng.length)]);
   const uploadAtLimit=(data:Buffer)=>payload.create({collection:'media',user:owner,overrideAccess:false,
-   file:{name:'boundary-'+suffix+'.png',mimetype:'image/png',data,size:data.length},
+   file:{name:'Ảnh bài 2-'+suffix+'.png',mimetype:'image/png',data,size:data.length},
    data:{alt:'5 MB upload fixture',visibility:'public'}});
   const boundary=await uploadAtLimit(boundaryPng);
   ids.push(boundary.id);
   assert.ok(objects.has(boundary.filename!),'A 5 MB image reaches storage through the normal upload operation');
   assert.ok(boundary.filesize!<limit,'The accepted upload is automatically compressed');
+  const thumbnail=boundary.sizes?.thumbnail?.filename;
+  assert.ok(thumbnail);
+  const thumbnailResponse=await handleEndpoints({config:payload.config,request:new Request(
+   (process.env.APP_URL||'http://localhost:3000')+'/api/media/file/'+encodeURIComponent(thumbnail),
+  )});
+  assert.equal(thumbnailResponse.status,200,'A Vietnamese filename renders through the thumbnail endpoint');
+  assert.ok((await thumbnailResponse.arrayBuffer()).byteLength);
+
   await assert.rejects(()=>uploadAtLimit(Buffer.concat([boundaryPng,Buffer.alloc(1)])),{status:413});
   await payload.delete({collection:'media',id:boundary.id,user:owner,overrideAccess:false});
   ids.pop();

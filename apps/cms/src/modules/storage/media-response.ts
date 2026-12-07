@@ -5,7 +5,9 @@ import {Readable} from 'node:stream';
 // Called only after Payload's file-access check. Stream ranges from R2 rather
 // than downloading the whole video for Safari's initial two-byte probe.
 export async function storedMediaResponse({client,bucket,key,filename,request}:{client:S3Client;bucket:string;key:string;filename:string;request:Pick<Request,'headers'>&{signal?:AbortSignal}}){
- const base={'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'Cache-Control':'private, no-store','Accept-Ranges':'bytes','Content-Disposition':'inline; filename="'+filename.replace(/["\r\n\\]/g,'_')+'"'};
+ const fallback=filename.replace(/[^\x20-\x7e]|["\\]/g,'_');
+ const encoded=encodeURIComponent(filename.toWellFormed()).replace(/['()*]/g,char=>'%'+char.charCodeAt(0).toString(16).toUpperCase());
+ const base={'X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'Cache-Control':'private, no-store','Accept-Ranges':'bytes','Content-Disposition':`inline; filename="${fallback}"; filename*=UTF-8''${encoded}`};
  let streamed=false;
  try{
   let range:string|undefined,status=200,rangeHeaders:Record<string,string>={};
