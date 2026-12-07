@@ -36,5 +36,5 @@ test('browser accepts safe runtime banner revisions, retaining newer server sett
  for(const patch of [{video:'data:video/mp4;base64,AA'},{poster:'//evil.invalid/a.webp'},{mobilePoster:'//evil.invalid/a.webp'},{revision:NaN},{revision:-1}])assert.throws(()=>readPublicSettings({heroBanner:{...fresh,...patch}}));
  assert.equal(latestHeroBanner(fresh,{...defaultHeroBanner,revision:10}),fresh);
  assert.equal(latestHeroBanner(defaultHeroBanner,fresh),fresh);
- assert.equal(mediaUploadLimit('video/mp4'),50*1024*1024);assert.equal(mediaUploadLimit('image/jpeg'),10*1024*1024);assert.equal(mediaUploadLimit('application/pdf'),10*1024*1024);
+ assert.equal(mediaUploadLimit('video/mp4'),50*1024*1024);assert.equal(mediaUploadLimit('image/jpeg'),5*1024*1024);assert.equal(mediaUploadLimit('application/pdf'),10*1024*1024);
 });

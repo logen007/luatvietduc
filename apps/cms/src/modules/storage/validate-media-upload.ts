@@ -1,7 +1,7 @@
 import sharp, {type Metadata} from 'sharp';
 import {APIError,type CollectionBeforeOperationHook} from 'payload';
 import {mediaFilenameType,mediaMimeTypes,unsupportedMediaFormat} from './media-formats';
-import {mediaUploadLimit,isBannerVideo} from './upload-limits';
+import {mediaUploadLimit,mediaUploadLimitMessage} from './upload-limits';
 
 const rasterMimeTypes: Record<string,string> = {
  jpeg:'image/jpeg', png:'image/png', webp:'image/webp', gif:'image/gif',
@@ -13,7 +13,7 @@ export const validateMediaUpload:CollectionBeforeOperationHook=async({operation,
  const expected=mediaFilenameType(file.name);
  if(!expected)throw new APIError(unsupportedMediaFormat(file.name),415);
  if(!file.size)throw new APIError('Tệp rỗng. Chọn lại tệp có nội dung.',400);
- if(file.size>mediaUploadLimit(expected))throw new APIError(isBannerVideo(expected)?'Video vượt quá 50 MB.':'Tệp vượt quá 10 MB.',413);
+ if(file.size>mediaUploadLimit(expected))throw new APIError(mediaUploadLimitMessage(expected),413);
  if(expected.startsWith('image/')&&expected!=='image/svg+xml'){
   let metadata:Metadata;
   try{metadata=await sharp(file.data,{failOn:'error'}).metadata();}

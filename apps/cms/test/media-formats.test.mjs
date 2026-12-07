@@ -27,3 +27,15 @@ test('rejects unsupported extensions, misleading image extensions and broken fil
  await assert.rejects(validate(upload('broken.webp',Buffer.from('invalid'))),error=>error.status===415&&/Không đọc được ảnh/.test(error.message));
  assert.match(unsupportedMediaFormat('no-extension'),/thiếu đuôi/);
 });
+
+test('accepts an image at 5 MB and rejects one byte more',async()=>{
+ const png=await source.clone().png().toBuffer();
+ const limit=5*1024*1024;
+ const bytes=Buffer.concat([png,Buffer.alloc(limit-png.length)]);
+ const args=upload('exact.png',bytes);
+ await validate(args);
+ assert.equal(args.req.file.size,limit);
+ assert.equal(args.req.file.mimetype,'image/png');
+ await assert.rejects(validate(upload('too-large.png',Buffer.concat([bytes,Buffer.alloc(1)]))),
+  error=>error.status===413&&error.message==='Ảnh vượt quá 5 MB.');
+});
