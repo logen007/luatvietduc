@@ -100,6 +100,18 @@ function PageSelection(){
 function MediaItems(){
  const {mode,bulk,busy}=useContext(ViewContext),{docs,selected,setSelection,mutable}=useMediaSelection(),{user}=useAuth(),router=useRouter();
  const [opened,setOpened]=useState<number|null>(null),changed=useRef(false);
+ const [uploaders,setUploaders]=useState<Record<number,string>>({});
+ const pageIds=mode==='list'?docs.map(doc=>doc.id).join(','):'';
+ useEffect(()=>{
+  setUploaders({});
+  if(!pageIds)return;
+  const controller=new AbortController();
+  fetch('/service/media/uploaders?ids='+encodeURIComponent(pageIds),{signal:controller.signal})
+   .then(async response=>{if(!response.ok)return;const names=await response.json();if(!controller.signal.aborted)setUploaders(names);})
+   .catch(()=>{});
+  return ()=>controller.abort();
+ },[pageIds,user?.id]);
+
  // An autosave can remove the last search match. Keep the dialog and any newer
  // draft mounted until the user closes it, then refresh the result set once.
  function closeDetails(){setOpened(null);if(changed.current){changed.current=false;router.refresh();}}
@@ -111,7 +123,7 @@ function MediaItems(){
   {bulk&&<label className="lvd-media-checkbox">{checkbox(doc)}</label>}
   <AppLink href={href(doc)} className="lvd-media-tile-link" title={mediaName(doc)} onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(busy)return;if(bulk){if(editable.has(doc.id))setSelection(doc.id);}else setOpened(doc.id);}}><FilePreview doc={doc}/><span className="lvd-media-tile-name" title={mediaName(doc)}>{mediaName(doc)}</span></AppLink>
  </div>)}</div>{details}</>;
- return <><div className="lvd-media-table-wrap"><table className="lvd-media-table"><thead><tr><th className="lvd-media-check-col"><PageSelection/></th><th>Tệp</th><th>Loại</th><th>Dung lượng</th><th>Ngày tải lên</th></tr></thead><tbody>{docs.map(doc=><tr key={doc.id} className={selected.get(doc.id)?'is-selected':''}><td className="lvd-media-check-col">{checkbox(doc)}</td><td><AppLink className="lvd-media-file-row" href={href(doc)}><FilePreview doc={doc}/><span><strong>{doc.title||mediaName(doc)}</strong><small>{mediaName(doc)}</small>{doc.alt&&doc.alt!==mediaName(doc)&&<small>{doc.alt}</small>}</span></AppLink></td><td>{doc.mimeType||'—'}</td><td>{size(doc.filesize)}</td><td>{doc.createdAt?new Date(doc.createdAt).toLocaleDateString('vi-VN'):'—'}</td></tr>)}</tbody></table></div>{details}</>;
+ return <><div className="lvd-media-table-wrap"><table className="lvd-media-table"><thead><tr><th className="lvd-media-check-col"><PageSelection/></th><th>Tệp</th><th>Loại</th><th>Dung lượng</th><th>Người tải lên</th><th>Ngày tải lên</th></tr></thead><tbody>{docs.map(doc=><tr key={doc.id} className={selected.get(doc.id)?'is-selected':''}><td className="lvd-media-check-col">{checkbox(doc)}</td><td><AppLink className="lvd-media-file-row" href={href(doc)}><FilePreview doc={doc}/><span><strong>{doc.title||mediaName(doc)}</strong><small>{mediaName(doc)}</small>{doc.alt&&doc.alt!==mediaName(doc)&&<small>{doc.alt}</small>}</span></AppLink></td><td>{doc.mimeType||'—'}</td><td>{size(doc.filesize)}</td><td>{uploaders[doc.id]||'—'}</td><td>{doc.createdAt?new Date(doc.createdAt).toLocaleDateString('vi-VN'):'—'}</td></tr>)}</tbody></table></div>{details}</>;
 }
 export function MediaLibrary(props:ListViewClientProps){
  const [mode,setMode]=useState<Mode>('grid'),[bulk,setBulk]=useState(false),[busy,setBusy]=useState(false),{isInDrawer}=useListDrawerContext();
