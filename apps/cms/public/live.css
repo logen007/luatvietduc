@@ -465,12 +465,13 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
   text-decoration: none;
 }
 @media (hover: hover) {
+  .live-footer-column a:hover { color: rgba(255, 255, 255, .8); }
   .live-footer:has(.live-footer-column a:hover) .live-footer-column a:not(:hover) {
     opacity: .75;
   }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .live-footer-column a { transition: opacity .15s ease; }
+  .live-footer-column a { transition: opacity .15s ease, color .15s ease; }
 }
 .live-footer-meta {
   display: flex;
