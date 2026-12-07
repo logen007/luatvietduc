@@ -215,7 +215,7 @@
 }
 .live-reading-page .live-body :is(h2, h3, h4, h5, h6) {
   color: #191919;
-  font-family: var(--lvd-display, Inter, sans-serif);
+  font-family: var(--lvd-font, Inter, system-ui, sans-serif);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: -.015em;
