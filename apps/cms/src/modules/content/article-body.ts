@@ -131,3 +131,15 @@ export function articleOutline(body: unknown) {
  });
  return {html,headings};
 }
+
+/** An exact heading and all its descendants, bounded by the next peer or ancestor. */
+export function articleSection(body:unknown,matches:(heading:string)=>boolean){
+ if(!isRichBody(body))return null;
+ const html=cleanHTML(body);
+ const headings=[...html.matchAll(/<h([2-6])(?:\s[^>]*)?>([\s\S]*?)<\/h\1>/g)];
+ const matching=headings.filter(heading=>matches(plainText(heading[2])));
+ if(matching.length!==1)return null;
+ const heading=matching[0],start=heading.index+heading[0].length;
+ const end=headings.find(next=>next.index>=start&&Number(next[1])<=Number(heading[1]))?.index;
+ return plainText(html.slice(start,end)).replace(/\r\n?/g,'\n').trim()||null;
+}

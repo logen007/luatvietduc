@@ -1,6 +1,7 @@
+import {articleSection} from '../content/article-body';
 import {retrievalText} from '../assistant/conversation-context';
 import {pool} from '../shared/db';
-import {faqRevision,faqBody,eligible,type Faq} from '../assistant/faq';
+import {faqRevision,faqBody,eligible,normalizeQuestion,type Faq} from '../assistant/faq';
 import {sourceScopes} from '../assistant/scope';
 import type {Values} from '../integrations/catalog';
 import {embed} from './provider';
@@ -8,16 +9,45 @@ import {searchVectors} from './vectors';
 import {MIN_SCORE,type Evidence} from './core';
 const MAX_EVIDENCE_CHARS=48_000;
 export type Retrieval={evidence:Evidence[];sources:Faq[]};
+const headingKey=(text:string)=>normalizeQuestion(text.replace(/^\s*\d+(?:\.\d+)*(?:[.)])?\s+/,''));
+async function exactArticleSection(question:string,scopes:string[]):Promise<Retrieval|null>{
+ const marker='\nCâu hỏi tiếp: ';
+ const latest=question.startsWith('Hội thoại trước:\n')?question.split(marker).at(-1)!:question;
+ if(!/[?？]\s*$/.test(latest)||latest.length>300||latest.includes('\n'))return null;
+ const key=headingKey(latest.replace(/？\s*$/,'?'));
+ if(key.length<20)return null;
+ const rows=(await pool.query(`SELECT k.*,j.indexed_revision FROM knowledge k
+  JOIN lvd_rag_jobs j ON j.source_id=k.id AND j.status='ready' AND j.indexed_revision IS NOT NULL
+  WHERE k.article_origin_id IS NOT NULL AND k.jurisdiction=ANY($2::enum_knowledge_jurisdiction[])
+    AND k.entry_type='knowledge' AND k.approved AND k._status='published'
+    AND k.effective_from<=now() AND k.review_due_at>now() AND (k.expires_at IS NULL OR k.expires_at>now())
+    AND position($1 in lvd_question_key(regexp_replace(k.body,'<[^>]+>','','g')))>0
+  ORDER BY k.id LIMIT 16`,[key,scopes])).rows as (Faq&{indexed_revision:string})[];
+ const matches=rows.flatMap(source=>{
+  if(!eligible(source)||faqRevision(source)!==source.indexed_revision||!validSourceURL(source))return [];
+  const text=articleSection(source.body,heading=>headingKey(heading)===key);
+  return text&&text.length<=MAX_EVIDENCE_CHARS?[{source,text}]:[];
+ });
+ if(matches.length!==1)return null;
+ const {source,text}=matches[0];
+ return {sources:[source],evidence:[{key:'source-'+source.id,sourceId:source.id,title:source.title,text,revision:source.indexed_revision,score:1}]};
+}
+function validSourceURL(source:Faq){
+ try{const url=new URL(source.source_url);return url.protocol==='https:'&&!url.username&&!url.password;}catch{return false;}
+}
 export async function retrieve(question:string,country:string,connection:Values):Promise<Retrieval>{
- const hits=await searchVectors(await embed(retrievalText(question),'RETRIEVAL_QUERY',connection),sourceScopes(country,question));
+ const scopes=sourceScopes(country,question);
+ const exact=await exactArticleSection(question,scopes);
+ if(exact)return exact;
+ const hits=await searchVectors(await embed(retrievalText(question),'RETRIEVAL_QUERY',connection),scopes);
  if(!hits.length)return {evidence:[],sources:[]};
- const rows=(await pool.query("SELECT k.*,c.id AS point_id,c.revision AS indexed_revision FROM lvd_rag_chunks c JOIN knowledge k ON k.id=c.source_id JOIN lvd_rag_jobs j ON j.source_id=k.id AND j.status='ready' AND j.indexed_revision=c.revision WHERE c.id=ANY($1::uuid[]) AND k.jurisdiction=ANY($2::enum_knowledge_jurisdiction[]) AND k.entry_type='knowledge' AND k.approved AND k._status='published' AND k.effective_from<=now() AND k.review_due_at>now() AND (k.expires_at IS NULL OR k.expires_at>now())",[hits.map(h=>h.id),sourceScopes(country,question)])).rows;
+ const rows=(await pool.query("SELECT k.*,c.id AS point_id,c.revision AS indexed_revision FROM lvd_rag_chunks c JOIN knowledge k ON k.id=c.source_id JOIN lvd_rag_jobs j ON j.source_id=k.id AND j.status='ready' AND j.indexed_revision=c.revision WHERE c.id=ANY($1::uuid[]) AND k.jurisdiction=ANY($2::enum_knowledge_jurisdiction[]) AND k.entry_type='knowledge' AND k.approved AND k._status='published' AND k.effective_from<=now() AND k.review_due_at>now() AND (k.expires_at IS NULL OR k.expires_at>now())",[hits.map(h=>h.id),scopes])).rows;
  const sources:Faq[]=[],evidence:Evidence[]=[];
  let remainingChars=MAX_EVIDENCE_CHARS;
  for(const hit of hits){
   const source=rows.find(r=>r.point_id===hit.id) as (Faq&{indexed_revision:string})|undefined;
   if(!source||!eligible(source)||faqRevision(source)!==source.indexed_revision||hit.score<MIN_SCORE||sources.some(s=>s.id===source.id))continue;
-  try{const url=new URL(source.source_url);if(url.protocol!=='https:'||url.username||url.password)continue;}catch{continue;}
+  if(!validSourceURL(source))continue;
   // Retrieval is by small chunks; generation sees the entire selected article to retain exceptions and conditions.
   const text=faqBody(source);if(!text.trim()||text.length>remainingChars)continue;
   remainingChars-=text.length;

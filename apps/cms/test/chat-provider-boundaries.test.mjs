@@ -78,6 +78,28 @@ test('native retrieval rejects malformed vector HTTP hits before loading any app
  const found=await retrieve('Synthetic consented question','BOTH',connection);assert.equal(queries,1);assert.equal(found.sources[0].id,source.id);assert.equal(found.evidence[0].score,0.9);
 });
 
+test('a copied article heading uses its verified section without depending on vector similarity',async t=>{
+ const question='Khi nào người Việt tại Đức là cá nhân cư trú về thuế tại Việt Nam?';
+ const introduction='Đoạn mở đầu không thuộc đề mục được hỏi.';
+ const answer='Văn bản đã duyệt trong đề mục được hỏi.';
+ const exception='Ngoại lệ trong tiểu mục được giữ nguyên để kiểm tra.';
+ const unrelated='Ngoại lệ của đề mục kế tiếp không thuộc câu hỏi.';
+ const source={id:41,title:'Bài viết đã duyệt',body:`<div data-lvd-richtext="1"><p>${introduction}</p><h2>1. <strong>${question}</strong></h2><p>${answer}</p><h3>1.1. Tiểu mục</h3><p>${exception}</p><h2>2. Vấn đề khác</h2><p>${unrelated}</p></div>`,question_aliases:null,jurisdiction:'VN',source_url:'https://example.invalid/approved',updated_at:new Date('2026-11-01'),effective_from:new Date('2020-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null,approved:true,_status:'published',entry_type:'knowledge',article_origin_id:4};
+ const row={...source,indexed_revision:faqRevision(source)};
+ t.mock.method(pool,'query',async(sql,args)=>{
+  assert.match(sql,/j.status='ready'/);
+  assert.match(sql,/k.approved/);
+  assert.deepEqual(args[1],['VN','DE','BOTH']);
+  return {rows:[row]};
+ });
+ t.mock.method(globalThis,'fetch',async()=>assert.fail('An exact indexed heading does not require vector search'));
+ const result=await retrieve(question,'BOTH',connection);
+ assert.deepEqual(result.sources,[row]);
+ const [evidence]=result.evidence;
+ assert.ok(evidence.text.includes(answer)&&evidence.text.includes(exception));
+ assert.ok(!evidence.text.includes(introduction)&&!evidence.text.includes(unrelated));
+});
+
 test('retrieval keeps complete long approved articles within the total evidence budget',async t=>{
  const values=Array.from({length:DIMENSIONS},(_,index)=>index===0?1:0);
  const rows=[1,2,3].map(id=>{
