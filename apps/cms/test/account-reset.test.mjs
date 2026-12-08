@@ -82,22 +82,35 @@ test('public email verification uses the shared guarded native operation and kee
 });
 
 test('guarded verification locks before the native read, shares the request, and owns only its transaction',async()=>{
- for(const inherited of [false,true]){
-  const steps=[],req={transactionID:inherited?'existing':undefined},payload={verifyEmail:async input=>{steps.push('native');assert.equal(input.req,req);assert.equal(input.token,'c'.repeat(40));return true;}};
+ for(const inherited of [false,true])for(const [email,role,verified,promote] of [
+  ['staff@BIZLAWYER.VN','member',false,true],
+  ['staff@bizlawyer.vn.example','member',false,false],
+  ['staff@sub.bizlawyer.vn','member',false,false],
+  ['staff@bizlawyer.vn','owner',false,false],
+  ['staff@bizlawyer.vn','member',true,false],
+ ]){
+  const steps=[],req={transactionID:inherited?'existing':undefined},payload={verifyEmail:async input=>{steps.push('native');assert.equal(input.req,req);assert.equal(input.token,'c'.repeat(40));return true;},update:async input=>{
+   steps.push('promote');assert.equal(input.req,req);assert.equal(input.id,1);
+   assert.equal(input.data.role,'support');assert.equal(input.overrideAccess,true);
+   assert.deepEqual(Array.from(input.data.jurisdictions),['VN','DE']);
+  }};
   const hooks=load('../src/modules/identity/verify-email.ts',{
    payload:{APIError:NativeAPIError,createLocalReq:async()=>req,initTransaction:async current=>{assert.equal(current,req);steps.push('begin');current.transactionID||='new';return !inherited;},commitTransaction:async current=>{assert.equal(current,req);steps.push('commit');},killTransaction:async()=>assert.fail('Successful verification must not roll back')},
    '@payloadcms/db-postgres':{sql:(strings,...values)=>{assert.match(strings.join(''),/_verificationtoken=.*FOR UPDATE/);assert.deepEqual(values,['c'.repeat(40)]);return 'lock';}},
-   '../shared/payload-transaction':{payloadTransaction:async current=>{assert.equal(current,req);return {execute:async query=>{assert.equal(query,'lock');steps.push('lock');}};}},
+   '../shared/payload-transaction':{payloadTransaction:async current=>{assert.equal(current,req);return {execute:async query=>{assert.equal(query,'lock');steps.push('lock');return {rows:[{id:1,email,role,_verified:verified}]};}};}},
   });
-  assert.equal(await hooks.verifyAccountEmail(payload,'c'.repeat(40),inherited?req:undefined),true);assert.deepEqual(steps,inherited?['begin','lock','native']:['begin','lock','native','commit']);
+  assert.equal(await hooks.verifyAccountEmail(payload,'c'.repeat(40),inherited?req:undefined),true);assert.deepEqual(steps,['begin','lock','native',...(promote?['promote']:[]),...(inherited?[]:['commit'])]);
  }
 });
 
-test('guarded verification rolls back a native write failure and preserves the original error',async()=>{
+test('guarded verification rolls back either write failure and preserves the original error',async()=>{
+ for(const failPromotion of [false,true]){
  const steps=[],failure=new Error('synthetic native write failure'),req={};
  const hooks=load('../src/modules/identity/verify-email.ts',{
   payload:{APIError:NativeAPIError,createLocalReq:async()=>req,initTransaction:async()=>true,commitTransaction:async()=>assert.fail('Failed verification cannot commit'),killTransaction:async current=>{assert.equal(current,req);steps.push('rollback');}},
-  '@payloadcms/db-postgres':{sql:()=>({})},'../shared/payload-transaction':{payloadTransaction:async()=>({execute:async()=>{}})},
+  '@payloadcms/db-postgres':{sql:()=>({})},'../shared/payload-transaction':{payloadTransaction:async()=>({execute:async()=>({rows:[{id:1,email:'staff@bizlawyer.vn',role:'member',_verified:false}]})})},
  });
- await assert.rejects(()=>hooks.verifyAccountEmail({verifyEmail:async()=>{throw failure;}},'d'.repeat(40)),error=>error===failure);assert.deepEqual(steps,['rollback']);
+ const payload={verifyEmail:async()=>{if(!failPromotion)throw failure;return true;},update:async()=>{assert.ok(failPromotion);throw failure;}};
+ await assert.rejects(()=>hooks.verifyAccountEmail(payload,'d'.repeat(40)),error=>error===failure);assert.deepEqual(steps,['rollback']);
+ }
 });
