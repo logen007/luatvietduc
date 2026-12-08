@@ -6,7 +6,7 @@ async function probe(file:string){const {stdout}=await execute('ffprobe',['-v','
 import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import type {CollectionBeforeOperationHook} from 'payload';
+import {APIError,type CollectionBeforeOperationHook} from 'payload';
 
 // Private documents keep their pixels. Oversized public uploads get a web-sized
 // rendition, and other uploads retain their dimensions and only adopt smaller encodings.
@@ -22,6 +22,20 @@ async function command(binary:string,args:string[],timeout:number){
 }
 const publicImageMaxEdge=1920;
 const publicResizeFormats=new Set(['image/jpeg','image/png','image/webp','image/avif']);
+async function encodeArticleImage(data:Buffer,mime:string):Promise<{data:Buffer,mime:string}>{
+ try{
+  const image=sharp(data,{limitInputPixels:40_000_000,failOn:'error'}).timeout({seconds:10});
+  const meta=await image.metadata();
+  if((meta.pages??1)>1)return {data,mime};
+  const opaque=!meta.hasAlpha||(await image.clone().stats()).isOpaque;
+  const resized=image.rotate().resize(publicImageMaxEdge,publicImageMaxEdge,{fit:'inside',withoutEnlargement:true});
+  return opaque
+   ? {data:await resized.jpeg({quality:83,progressive:true,mozjpeg:true}).toBuffer(),mime:'image/jpeg'}
+   : {data:await resized.webp({quality:88}).toBuffer(),mime:'image/webp'};
+ }catch{
+  throw new APIError('Chưa tối ưu được ảnh. Hãy thử lại với ảnh hợp lệ dưới 40 megapixel.',422);
+ }
+}
 async function encodeUpload(data:Buffer,mime:string,preferJpeg=false,resizePublic=false):Promise<{data:Buffer,mime:string}>{
  const format=formats[mime];
  // One bounded encoder per process. Busy/failed encoders preserve uploads.
@@ -86,8 +100,9 @@ export const compressMediaUpload:CollectionBeforeOperationHook=async({operation,
   const publicUpload=(user.role==='owner'||args.overrideAccess===true)&&(args as {data?:{visibility?:string}}).data?.visibility==='public';
   // The article picker requests web encoding independently of file access.
   const articleImage=operation==='create'&&args.req.headers?.get('x-lvd-media-purpose')==='article';
-  const optimizeForWeb=publicUpload||articleImage;
-  const encoded=await encodeUpload(file.data,file.mimetype,optimizeForWeb,optimizeForWeb&&operation==='create');
+  const encoded=articleImage&&publicResizeFormats.has(file.mimetype)
+   ? await encodeArticleImage(file.data,file.mimetype)
+   : await encodeUpload(file.data,file.mimetype,publicUpload,publicUpload&&operation==='create');
   if(encoded.data!==file.data){
    const name=encoded.mime!==file.mimetype?file.name.replace(/\.[^.]+$/,'')+(encoded.mime==='image/jpeg'?'.jpg':'.webp'):file.name;
    args.req.file={...file,data:encoded.data,size:encoded.data.length,name,mimetype:encoded.mime};

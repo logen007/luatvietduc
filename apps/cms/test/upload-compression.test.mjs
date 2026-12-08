@@ -82,3 +82,16 @@ test('oversized public photos are resized while preserving transparency and aspe
   assert.ok(file.size<data.length);
  }
 });
+
+test('article uploads always resize and encode static photos regardless of role or encoder overlap',async()=>{
+ const opaque=await sharp({create:{width:2048,height:1024,channels:3,background:'#417793'}}).png().toBuffer();
+ const transparent=await sharp({create:{width:1024,height:2048,channels:4,background:{r:20,g:40,b:80,alpha:0.5}}}).png().toBuffer();
+ await Promise.all([['owner',opaque,'jpeg',1920,960],['support',transparent,'webp',960,1920]].map(async ([role,data,format,width,height])=>{
+  const args={req:{user:{role},headers:new Headers({'x-lvd-media-purpose':'article'}),file:{data,size:data.length,name:'image.png',mimetype:'image/png'}},data:{visibility:'private'},overrideAccess:false};
+  await compressMediaUpload({operation:'create',args});
+  const meta=await sharp(args.req.file.data).metadata();
+  assert.deepEqual([meta.format,meta.width,meta.height,meta.hasAlpha],[format,width,height,format==='webp']);
+  assert.equal(args.req.file.size,args.req.file.data.length);
+  assert.equal(args.data.visibility,'private');
+ }));
+});
