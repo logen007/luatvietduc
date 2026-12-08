@@ -78,6 +78,21 @@ test('native retrieval rejects malformed vector HTTP hits before loading any app
  const found=await retrieve('Synthetic consented question','BOTH',connection);assert.equal(queries,1);assert.equal(found.sources[0].id,source.id);assert.equal(found.evidence[0].score,0.9);
 });
 
+test('retrieval keeps complete long approved articles within the total evidence budget',async t=>{
+ const values=Array.from({length:DIMENSIONS},(_,index)=>index===0?1:0);
+ const rows=[1,2,3].map(id=>{
+  const body=('Synthetic approved paragraph with conditions.\n\n').repeat(475)+'Final exception for source '+id+'.';
+  const source={id,title:'Synthetic long article '+id,body,question_aliases:null,jurisdiction:'BOTH',source_url:'https://example.invalid/article-'+id,updated_at:new Date('2026-11-01'),effective_from:new Date('2020-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null,approved:true,_status:'published',entry_type:'knowledge',article_origin_id:id};
+  assert.ok(body.length>16_000&&body.length<24_000);
+  return {...source,point_id:'11111111-2222-4333-8444-55555555555'+id,indexed_revision:faqRevision(source)};
+ });
+ t.mock.method(pool,'query',async()=>({rows}));
+ t.mock.method(globalThis,'fetch',async url=>url.endsWith(':embedContent')?Response.json({embedding:{values}}):Response.json({result:{points:rows.map(row=>({id:row.point_id,score:0.9}))}}));
+ const found=await retrieve('Synthetic question about an approved article','BOTH',connection);
+ assert.deepEqual(found.sources.map(row=>row.id),[1,2]);
+ assert.deepEqual(found.evidence.map(item=>item.text),rows.slice(0,2).map(row=>row.body));
+});
+
 test('legacy FAQ formatting never transmits customer fields and rule revisions invalidate the format cache',async t=>{
  const faq={id:6110601,title:'Synthetic canonical FAQ',body:'Synthetic approved first paragraph.\n\nSynthetic mandatory second paragraph.',jurisdiction:'VN',question_aliases:'Synthetic approved alias',source_url:'https://example.invalid/source',updated_at:new Date('2026-11-01'),effective_from:new Date('2026-01-01'),review_due_at:new Date('2030-01-01'),expires_at:null,approved:true,_status:'published',customerQuestion:'PRIVATE-CUSTOMER-QUESTION',transcript:'PRIVATE-TRANSCRIPT',files:['PRIVATE-FILE']};
  let budget=0,requests=0;
