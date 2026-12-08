@@ -11,7 +11,7 @@ import {findFaq,eligible,matchesQuestion,requiresHuman,explicitlyRequestsHuman,f
 import {sourceScopes,sourceInScope} from './scope';
 import {formatFaq} from './format';
 import {CONSENT_VERSION} from '../rag/core';
-import {retrieve} from '../rag/retrieve';
+import {findExactArticleSection,retrieve} from '../rag/retrieve';
 import {reserveBudget,selectPassages,assessIntake} from '../rag/provider';
 import {activeAnswerRules,rulesRevision,type AnswerRule} from './rules';
 import {answerCitation} from '../knowledge/citations';
@@ -59,7 +59,6 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
  // customers can ask. Unknown meaningful requests need contextual assessment.
  const contextualShortReply=work.clarificationCount>0&&work.meaningfulHistory&&work.localContextConsented&&/^(có|không|vâng|ja|nein|doch)[.!?…]*$/i.test(work.question.trim());
  const semanticUnknown=work.consented&&!intake.topic&&/[\p{L}\p{N}]/u.test(work.question)&&(!isVagueIntakeReply(work.question)&&!isBriefIntakeFollowup(work.question)||contextualShortReply);
- const required=semanticUnknown?null:initial;
  const fallback=()=>semanticUnknown?{key:'intake.unavailable',text:intakeUnavailableText(localQuestion)}:initial||{key:'intake.goal',text:clarificationText('goal',work.question)};
 
  const admitReady=async()=>Boolean((await pool.query("UPDATE lvd_conversations SET qualification='ready',retain_history=true,low_priority_expires_at=NULL WHERE id=$1 AND state='queued' AND ai_enabled AND ai_generation=$2 AND version=$3 AND $4::bigint=(SELECT max(id) FROM lvd_messages WHERE conversation_id=$1 AND role='user')",[id,token,work.version,messageId])).rowCount);
@@ -79,8 +78,12 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   if(!documentMode){
   if(requiresHuman(localQuestion))throw new Error('Specialist required');
   const acknowledgement=work.previousAnswer&&!work.clarificationCount?acknowledgementText(work.question):null;
+  const contextualQuestion=questionWithHistory(work.intakeQuestion,work.context);
+  const exact=work.consented&&initial&&!initial.retracted&&!acknowledgement&&!requiresHuman(contextualQuestion)
+   ?await findExactArticleSection(work.question,work.country,contextualQuestion):null;
+  const required=semanticUnknown||exact?null:initial;
   const semanticIntake=work.consented&&initial&&!initial.retracted&&(semanticUnknown||!isVagueIntakeReply(work.question)&&work.clarificationCount>0&&work.clarificationKeys.some(key=>key.split('.')[0]===initial.key.split('.')[0]));
-  if(acknowledgement){qualification='needs_details';answer=acknowledgement;clarificationKey='acknowledgement';clarification=true;localClarification=true;}else if(initial&&!semanticIntake){qualification=!work.retainHistory&&!work.meaningfulHistory&&!intake.topic&&isVagueIntakeReply(work.question)?'low':'needs_details';answer=clarify(initial);clarificationKey=initial.key;clarification=true;localClarification=true;}else{
+  if(acknowledgement){qualification='needs_details';answer=acknowledgement;clarificationKey='acknowledgement';clarification=true;localClarification=true;}else if(initial&&!semanticIntake&&!exact){qualification=!work.retainHistory&&!work.meaningfulHistory&&!intake.topic&&isVagueIntakeReply(work.question)?'low':'needs_details';answer=clarify(initial);clarificationKey=initial.key;clarification=true;localClarification=true;}else{
   unqualifiedAssessment=Boolean(initial)||semanticUnknown||work.consented&&!work.retainHistory&&!intake.topic;
   providerVersion=(await readRow('ai'))?.version;
   const connection=await activeValues('ai');if(!connection)throw new Error('Provider not connected');
@@ -93,7 +96,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    if(requiresHuman(question)){unqualifiedAssessment=false;throw new Error('Specialist required');}
    await reserveBudget(limit);
    let assessment;
-   try{assessment=await assessIntake(question,connection,rules,{asked:work.clarificationKeys,required:required?.key,requiredQuestion:required?.text});}catch{
+   try{if(!exact)assessment=await assessIntake(question,connection,rules,{asked:work.clarificationKeys,required:required?.key,requiredQuestion:required?.text});}catch{
     if(unqualifiedAssessment)throw new Error('Intake unavailable');
     console.info('Intake assessment unavailable; using local completeness gate');
    }
@@ -109,7 +112,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
     const proposed=assessment.question;answer=proposed&&!isRepeatedClarification(proposed,work.previousQuestions)?proposed:clarify(followup);
    }else{
    if(!await admitReady())return;
-   const found=await retrieve(question,work.country,connection);
+   const found=exact??await retrieve(question,work.country,connection);
    if(!found.evidence.length)throw new Error('Outside approved coverage');
    const selection=await selectPassages(question,found.evidence,connection,policy.aiMaxOutputTokens||700,rules,groundedPreviousAnswer(work.previousAnswer,found.sources));
    if(selection.kind==='answer'){

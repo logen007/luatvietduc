@@ -31,12 +31,15 @@ async function exactArticleSection(question:string,scopes:string[]):Promise<Retr
  const {source,text}=matches[0];
  return {sources:[source],evidence:[{key:'source-'+source.id,sourceId:source.id,title:source.title,text,revision:source.indexed_revision,score:1}]};
 }
+export function findExactArticleSection(question:string,country:string,context=question){
+ return exactArticleSection(question,sourceScopes(country,context));
+}
 function validSourceURL(source:Faq){
  try{const url=new URL(source.source_url);return url.protocol==='https:'&&!url.username&&!url.password;}catch{return false;}
 }
 export async function retrieve(question:string,country:string,connection:Values):Promise<Retrieval>{
  const scopes=sourceScopes(country,question);
- const exact=await exactArticleSection(question,scopes);
+ const exact=await findExactArticleSection(question,country);
  if(exact)return exact;
  const hits=await searchVectors(await embed(retrievalText(question),'RETRIEVAL_QUERY',connection),scopes);
  if(!hits.length)return {evidence:[],sources:[]};
