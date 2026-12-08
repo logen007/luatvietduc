@@ -1,14 +1,8 @@
 import {proposedConversationTitle} from '../chat/conversation-title';
 import {detailKinds,clarificationLanguage,currentIntakeContext,isGeneralExplanation} from '../assistant/clarification';
 import type {Values} from '../integrations/catalog';
-import {pool} from '../shared/db';
 import {answerRuleInstruction,type AnswerRule} from '../assistant/rules';
 import {DIMENSIONS,EMBEDDING_MODEL,vector,completeSourceSelection,type Evidence} from './core';
-export async function reserveBudget(limit:number){
- if(!limit)throw new Error('Budget disabled');
- const result=await pool.query('INSERT INTO lvd_ai_usage(day,count) VALUES(current_date,1) ON CONFLICT(day) DO UPDATE SET count=lvd_ai_usage.count+1 WHERE lvd_ai_usage.count<$1 RETURNING count',[limit]);
- if(!result.rowCount)throw new Error('Budget exceeded');
-}
 async function gemini(connection:Values,method:string,body:unknown,timeout:number){
  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+method,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':connection.apiKey},redirect:'error',signal:AbortSignal.timeout(timeout),body:JSON.stringify(body)});
  if(!response.ok)throw new Error(response.status===429?'Provider quota':'Provider unavailable');return response.json();

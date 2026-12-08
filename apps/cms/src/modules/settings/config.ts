@@ -129,7 +129,7 @@ export const SiteSettings: GlobalConfig = {
     },
 {
       name: "aiDailyRequests",
-      label: "Hạn mức gọi AI mỗi ngày",
+      label: "Hạn mức thử AI nội bộ mỗi ngày",
       type: "number",
       min: 0,
       max: 1000,

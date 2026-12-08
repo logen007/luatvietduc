@@ -52,7 +52,6 @@ function fixture(t,options={}){
   if(sql.startsWith('SELECT * FROM knowledge WHERE id='))return {rows:options.source?[options.source]:[]};
   if(sql.startsWith('SELECT status,indexed_revision FROM lvd_rag_jobs'))return {rows:options.source?[{status:'ready',indexed_revision:options.source.indexed_revision}]:[]};
   if(sql.startsWith("SELECT * FROM knowledge WHERE entry_type='knowledge'"))return {rows:[],rowCount:0};
-  if(sql.startsWith('INSERT INTO lvd_ai_usage'))return {rows:[{count:1}],rowCount:1};
   if(sql.startsWith("UPDATE lvd_conversations SET qualification='ready'")){
    assert.match(sql,/ai_generation=\$2 AND version=\$3/);assert.match(sql,/max\(id\)/);
    if(c.state!=='queued'||!c.ai_enabled||c.ai_generation!==args[1]||c.version!==args[2]||String(current.id)!==String(args[3]))return {rows:[],rowCount:0};
@@ -80,7 +79,7 @@ function fixture(t,options={}){
   if(String(url).startsWith('http://vectors:6333/'))return Response.json({result:{points:[]}});
   assert.fail('Unexpected network request in synthetic assessment test');
  });
- state.run=()=>replyToMessage({user:null,guestHash:c.guest_hash},c.id,current.id,{customerAIEnabled:true,chatEnabled:true,aiDailyRequests:options.budget===undefined?100:options.budget,aiMaxOutputTokens:700});
+ state.run=()=>replyToMessage({user:null,guestHash:c.guest_hash},c.id,current.id,{customerAIEnabled:true,chatEnabled:true,aiMaxOutputTokens:700});
  return state;
 }
 
@@ -99,7 +98,6 @@ for(const [name,options,qualification] of [
  ['unknown assessment outage',{unavailable:true},'needs_details'],
  ['unknown malformed assessment',{assessment:{status:['low']}},'needs_details'],
  ['unknown disabled provider',{connected:false},'needs_details'],
- ['unknown disabled budget',{budget:0},'needs_details'],
 ])test(name+' uses fixed questions without retrieval or normal staff promotion',async t=>{
  const state=fixture(t,options);await state.run();assert.equal(state.conversation.qualification,qualification);assert.equal(state.conversation.ai_enabled,true);assert.equal(state.conversation.expires,!options.retained);assert.equal(state.admissions,0);assert.equal(state.embeddings,0);assert.equal(state.replies[0].metadata.kind,'clarify');assert.deepEqual(state.replies[0].metadata.sources,[]);assert.equal(state.replies[0].body,options.assessment?.question||(options.assessment?.status==='low'?clarificationText('goal',state.current.body):intakeUnavailableText(state.current.body)));
 });

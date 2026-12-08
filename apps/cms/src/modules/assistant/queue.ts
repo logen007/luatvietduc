@@ -38,7 +38,7 @@ export async function processNextAnswer(run:RunAnswer=replyToMessage){
    // Trusted worker reconstructs ownership from the current conversation; it
    // does not accept a user ID or transcript from an HTTP caller.
    const actor:Actor={user:c.user_id?{id:c.user_id} as User:null,guestHash:c.guest_hash||''};
-   const policy=(await pool.query(`SELECT customer_a_i_enabled AS "customerAIEnabled",chat_enabled AS "chatEnabled",ai_daily_requests AS "aiDailyRequests",ai_max_output_tokens AS "aiMaxOutputTokens" FROM site_settings LIMIT 1`)).rows[0]||{};
+   const policy=(await pool.query(`SELECT customer_a_i_enabled AS "customerAIEnabled",chat_enabled AS "chatEnabled",ai_max_output_tokens AS "aiMaxOutputTokens" FROM site_settings LIMIT 1`)).rows[0]||{};
    await run(actor,job.conversation_id,job.message_id,policy);
   }
   // Another in-flight generation may have briefly owned this conversation.

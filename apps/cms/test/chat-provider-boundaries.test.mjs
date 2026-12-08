@@ -117,17 +117,17 @@ test('retrieval keeps complete long approved articles within the total evidence 
 
 test('legacy FAQ formatting never transmits customer fields and rule revisions invalidate the format cache',async t=>{
  const faq={id:6110601,title:'Synthetic canonical FAQ',body:'Synthetic approved first paragraph.\n\nSynthetic mandatory second paragraph.',jurisdiction:'VN',question_aliases:'Synthetic approved alias',source_url:'https://example.invalid/source',updated_at:new Date('2026-11-01'),effective_from:new Date('2026-01-01'),review_due_at:new Date('2030-01-01'),expires_at:null,approved:true,_status:'published',customerQuestion:'PRIVATE-CUSTOMER-QUESTION',transcript:'PRIVATE-TRANSCRIPT',files:['PRIVATE-FILE']};
- let budget=0,requests=0;
- t.mock.method(pool,'query',async sql=>{assert.match(sql,/INSERT INTO lvd_ai_usage/);budget++;return {rowCount:1};});
+ let requests=0;
+ t.mock.method(pool,'query',async()=>assert.fail('Chat formatting must not use a daily request counter'));
  t.mock.method(globalThis,'fetch',async(url,options)=>{
   requests++;const body=JSON.parse(options.body),prompt=JSON.parse(body.contents[0].parts[0].text);
   assert.deepEqual(prompt,{title:faq.title,jurisdiction:'VN',paragraphs:faq.body.split('\n\n')});assert.ok(!options.body.includes('PRIVATE-'));
   return Response.json(generated({sections:[{title:'Giải đáp',paragraphs:[0,1]}]}));
  });
- const first=await formatFaq(faq,connection,700,10),same=await formatFaq(faq,connection,700,10);
- assert.equal(first,same);assert.equal(requests,1);assert.equal(budget,1);
+ const first=await formatFaq(faq,connection,700),same=await formatFaq(faq,connection,700);
+ assert.equal(first,same);assert.equal(requests,1);
  const rule={id:1,title:'Policy',body:'Synthetic changed rule',updated_at:new Date('2026-11-06')};
- await formatFaq(faq,connection,700,10,[rule]);assert.equal(requests,2);assert.equal(budget,2);
+ await formatFaq(faq,connection,700,[rule]);assert.equal(requests,2);
 });
 
 test('quick reply catalog permits enabled templates to specialists and reserves every write for Admin',()=>{

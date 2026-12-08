@@ -12,11 +12,11 @@ import {sourceScopes,sourceInScope} from './scope';
 import {formatFaq} from './format';
 import {CONSENT_VERSION} from '../rag/core';
 import {findExactArticleSection,retrieve} from '../rag/retrieve';
-import {reserveBudget,selectPassages,assessIntake} from '../rag/provider';
+import {selectPassages,assessIntake} from '../rag/provider';
 import {activeAnswerRules,rulesRevision,type AnswerRule} from './rules';
 import {answerCitation} from '../knowledge/citations';
-type Policy={customerAIEnabled?:boolean|null;chatEnabled?:boolean|null;aiDailyRequests?:number|null;aiMaxOutputTokens?:number|null};
-type Formatter=(faq:Faq,connection:Record<string,string>,maxTokens:number,dailyLimit:number,rules?:AnswerRule[])=>Promise<string>;
+type Policy={customerAIEnabled?:boolean|null;chatEnabled?:boolean|null;aiMaxOutputTokens?:number|null};
+type Formatter=(faq:Faq,connection:Record<string,string>,maxTokens:number,rules?:AnswerRule[])=>Promise<string>;
 const handoffText='Câu hỏi này cần chuyên viên xem xét thêm. Mình đã chuyển cuộc trò chuyện để chuyên viên tiếp tục hỗ trợ tại đây.';
 export async function replyToMessage(actor:Actor,id:string,messageId:string|number,policy:Policy,formatter:Formatter=formatFaq){
  const token=randomUUID(),replyKey='assistant:'+messageId;
@@ -70,7 +70,6 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    providerVersion=(await readRow('ai'))?.version;
    const connection=await activeValues('ai');if(!connection)throw new Error('Provider not connected');
    rules=await activeAnswerRules(work.country,questionWithHistory(work.intakeQuestion,work.context));
-   await reserveBudget(policy.aiDailyRequests||0);
    const response=await readDocuments(work.documents,questionWithHistory(work.question,work.context),connection,rules,async()=>Boolean((await pool.query("SELECT 1 FROM lvd_conversations WHERE id=$1 AND state='queued' AND ai_enabled AND ai_generation=$2 AND version=$3",[id,token,work.version])).rowCount));
    if(response.kind==='unrelated')documentMode=false;
    else if(response.kind!=='handoff'){documentGenerated=true;answer=response.body;qualification='needs_details';}
@@ -89,12 +88,10 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   const connection=await activeValues('ai');if(!connection)throw new Error('Provider not connected');
   const ruleQuestion=questionWithHistory(work.intakeQuestion,work.context);
   rules=await activeAnswerRules(work.country,ruleQuestion);
-  const limit=policy.aiDailyRequests||0;if(!limit)throw new Error('Budget disabled');
   if(work.consented){
    rag=true;
    const question=questionWithHistory(work.intakeQuestion,work.context);
    if(requiresHuman(question)){unqualifiedAssessment=false;throw new Error('Specialist required');}
-   await reserveBudget(limit);
    let assessment;
    try{if(!exact)assessment=await assessIntake(question,connection,rules,{asked:work.clarificationKeys,required:required?.key,requiredQuestion:required?.text});}catch{
     if(unqualifiedAssessment)throw new Error('Intake unavailable');
@@ -130,7 +127,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    // Legacy clients never send a customer question to the provider.
    faq=await findFaq(work.country,work.question);
    if(!faq)throw new Error('Outside approved coverage');
-   answer=await formatter(faq,connection,policy.aiMaxOutputTokens||700,limit,rules);
+   answer=await formatter(faq,connection,policy.aiMaxOutputTokens||700,rules);
   }
   }
   }
@@ -140,7 +137,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    answer=clarificationLanguage(work.question)==='de'?'Die Dokumente konnten diesmal nicht gelesen werden. Bitte senden Sie klarere Bilder/PDFs erneut: höchstens 4 Dateien mit zusammen 12 MB. Sie können auch eine Fachkraft anfordern.':'Mình chưa đọc được tài liệu trong lượt này. Bạn có thể thử gửi lại ảnh/PDF rõ hơn, mỗi lần tối đa 4 tệp và tổng 12 MB, hoặc yêu cầu chuyên viên hỗ trợ.';qualification='needs_details';
   }
   // Bounded operational codes only; no question, transcript or credentials in logs.
-  const reasons:Record<string,string>={'Disabled':'disabled','Specialist required':'personal-case','Provider not connected':'provider-disabled','Budget disabled':'budget-disabled','Budget exceeded':'budget-exhausted','Provider quota':'provider-quota','Provider unavailable':'provider-unavailable','Outside approved coverage':'no-source','Insufficient evidence':'insufficient-evidence'};
+  const reasons:Record<string,string>={'Disabled':'disabled','Specialist required':'personal-case','Provider not connected':'provider-disabled','Provider quota':'provider-quota','Provider unavailable':'provider-unavailable','Outside approved coverage':'no-source','Insufficient evidence':'insufficient-evidence'};
   if(unqualifiedAssessment&&!documentMode){
    qualification='needs_details';rag=false;clarification=true;localClarification=true;const local=fallback();clarificationKey=local.key;answer=semanticUnknown?local.text:clarify(local);
    console.info('Intake assessment unavailable; retaining unqualified request');
