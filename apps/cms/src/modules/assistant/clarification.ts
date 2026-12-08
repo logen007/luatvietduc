@@ -109,10 +109,12 @@ const topicIntent=/\b((?:toi|minh|em|anh|chi) (?:muon|can|hoi)|ich (?:mochte|wil
 const differentMatter=/\b(?:(?:manh dat|thua dat|can nha|bat dong san|hop dong|vu viec|ke hoach|ky thi) (?:khac|moi)|ander\w* (?:grundstuck\w*|haus|vertrag\w*|vorhaben|fall|prufung\w*))\b/;
 const sameMatterReference=/\b(?:(?:manh dat|thua dat|can nha|bat dong san|hop dong|vu viec|ke hoach|ky thi) khac (?:nay|do|ay)|(?:das|dieses|dem|diesem|diesen|den) ander\w* (?:grundstuck\w*|haus|vertrag\w*|vorhaben|fall|prufung\w*))\b/;
 const sameCountry=/\b(cung (?:o|tai|quoc gia|nuoc)|van (?:o|tai)|cung noi|same (?:country|place)|selben land|weiterhin dort|auch dort)\b/;
+const taxResidency=/\b(?:cu tru (?:ve )?(?:thue|steuer)|cu tru (?:cho )?muc dich (?:thue|steuer)|steuerlich(?:e[nsrm]?)? ansassig\w*|steueransassig\w*)\b/g;
 function findTopic(value:string){
  // Preserve the tax/rent distinction before removing Vietnamese accents.
  let text=normalized(value.normalize('NFC').replace(/(?<!\p{L})thì(?!\p{L})/giu,'THEN').replace(/(?<!\p{L})thuế(?!\p{L})/giu,'Steuer').replace(/(?<!\p{L})thuê(?!\p{L})/giu,'Miete'));
  if(/\b(khong phai|nicht)\b/.test(text))text=text.replace(/\b(?:khong phai|nicht)\b.*?(?=\b(?:ma|sondern|stattdessen)\b|[,;.!?]|$)/g,' ').split(/\b(?:ma|sondern|stattdessen)\b/).at(-1)||text;
+ text=text.replace(taxResidency,'steuer');
  return topics.map(topic=>({topic,index:topic.match.exec(text)?.index??Infinity})).sort((a,b)=>a.index-b.index).find(match=>match.index<Infinity)?.topic;
 }
 function intakeState(question:string){
@@ -136,6 +138,8 @@ export function currentIntakeContext(question:string){const state=intakeState(qu
 // A request to apply rules, compare countries or complete a procedure still needs context.
 export function isGeneralExplanation(question:string){
  const text=normalized(currentIntakeContext(question).text);
+ const taxQuestion=text.replace(taxResidency,'steuerwohnsitz');
+ if(taxQuestion!==text&&/^(?:khi nao|truong hop nao|dieu kien nao|the nao la|wann|unter welchen voraussetzungen|was bedeutet|was ist)\b/.test(taxQuestion)&&!/\b(toi|minh|cua em|cua anh|ich|mein\w*|thu tuc|ke khai|steuererklarung)\b/.test(taxQuestion))return true;
  return /\b(la gi|co nghia la gi|khai niem|dinh nghia|giai thich khai niem|was (?:ist|sind|bedeutet)|definition|begriff)\b/.test(text)&&!/\b(truong hop (?:cua )?toi|cua toi|toi (?:dang|da|muon)|thu tuc|giay to|thoi han|dieu kien|o dau|quoc gia|viet nam|vietnam|duc|deutschland|mein\w*|ich|verfahren|frist\w*|voraussetzung\w*)\b/.test(text);
 }
 export function clarificationText(kind:DetailKind|'country',question:string){return (kind==='country'?country.text:texts[kind])[german(question)?1:0];}

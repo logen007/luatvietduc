@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialClarification,clarificationText,detailKinds,nextClarification,clarificationHistory,currentIntakeContext,MAX_CLARIFICATIONS} from '../src/modules/assistant/clarification.ts';
+import {initialClarification,intakeClarification,clarificationText,detailKinds,nextClarification,clarificationHistory,currentIntakeContext,MAX_CLARIFICATIONS} from '../src/modules/assistant/clarification.ts';
 import {validateSelection} from '../src/modules/rag/core.ts';
 test('incomplete requests and bare topics ask a question before retrieval or handoff',()=>{
  for(const text of ['tôi muốn','Tôi cần hỏi','tôi đang cần hỏi','Xin chào','thế chấp tài sản','tôi muốn hỏi về thế chấp tài sản','ich möchte','Ich habe eine Frage zum Aufenthalt'])assert.ok(initialClarification(text),text);
@@ -81,4 +81,18 @@ test('clarification history retains all intake turns but forwards only consented
  const rows=[user('thành lập GmbH'),ask('investment.form'),user('ở Đức'),ask('country'),user('về đầu tư'),ask('goal'),user('PRIVATE LEGACY TURN',false),{role:'assistant',body:'Previous answer',metadata:{kind:'ai'}},user('Unrelated older context')];
  const history=clarificationHistory(rows,consent);assert.equal(history.count,3);assert.deepEqual(history.keys,['investment.form','country','goal']);assert.equal(history.context,'về đầu tư\nở Đức\nthành lập GmbH');assert.match(history.localContext,/PRIVATE LEGACY TURN/);assert.ok(!history.context.includes('PRIVATE'));assert.ok(!history.localContext.includes('Unrelated'));
  assert.equal(clarificationHistory([user('No preceding intake')],consent).context,'');assert.equal(clarificationHistory([{role:'staff',body:'PRIVATE STAFF'},...rows],consent).count,0);
+});
+
+test('general tax residency questions reach approved-source retrieval without immigration intake',()=>{
+ for(const text of [
+  'Khi nào người Việt tại Đức là cá nhân cư trú về thuế tại Việt Nam?',
+  'Wann gilt eine Person in Vietnam als steuerlich ansässig?',
+ ]){
+  assert.equal(currentIntakeContext(text).topic,'tax');
+  assert.equal(intakeClarification(text),null);
+  assert.equal(nextClarification(text,[],'situation'),null);
+ }
+ assert.equal(currentIntakeContext('Tôi muốn biết mình có phải cá nhân cư trú về thuế tại Việt Nam không?').topic,'tax');
+ assert.match(intakeClarification('Tôi muốn biết mình có phải cá nhân cư trú về thuế tại Việt Nam không?').key,/^tax\./);
+ assert.equal(intakeClarification('Tôi muốn hỏi về cư trú tại Đức').key,'residence.purpose');
 });
