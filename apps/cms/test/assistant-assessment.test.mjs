@@ -5,6 +5,7 @@ import {clarificationText,intakeClarification,isVagueIntakeReply,unrepeatedClari
 import {replyToMessage} from '../src/modules/assistant/reply.ts';
 import {pool} from '../src/modules/shared/db.ts';
 import {seal} from '../src/modules/integrations/crypto.ts';
+import {faqRevision} from '../src/modules/assistant/faq.ts';
 import {CONSENT_VERSION} from '../src/modules/rag/core.ts';
 
 test('assessment accepts actual enum strings and rejects coercion, instructions and unsupported detail',()=>{
@@ -47,6 +48,9 @@ function fixture(t,options={}){
   if(sql.startsWith('UPDATE lvd_conversations SET ai_generation=')){c.ai_generation=args[1];return {rows:[],rowCount:1};}
   if(sql.startsWith('SELECT * FROM lvd_integrations')||sql.startsWith('SELECT enabled,version FROM lvd_integrations'))return {rows:[provider],rowCount:1};
   if(sql.startsWith('SELECT id,title,body,updated_at'))return {rows:state.rules,rowCount:state.rules.length};
+  if(sql.startsWith('SELECT k.*,j.indexed_revision FROM knowledge k'))return {rows:options.source?[options.source]:[]};
+  if(sql.startsWith('SELECT * FROM knowledge WHERE id='))return {rows:options.source?[options.source]:[]};
+  if(sql.startsWith('SELECT status,indexed_revision FROM lvd_rag_jobs'))return {rows:options.source?[{status:'ready',indexed_revision:options.source.indexed_revision}]:[]};
   if(sql.startsWith("SELECT * FROM knowledge WHERE entry_type='knowledge'"))return {rows:[],rowCount:0};
   if(sql.startsWith('INSERT INTO lvd_ai_usage'))return {rows:[{count:1}],rowCount:1};
   if(sql.startsWith("UPDATE lvd_conversations SET qualification='ready'")){
@@ -67,6 +71,10 @@ function fixture(t,options={}){
   if(prompt?.phase==='intake'){
    state.assessments++;state.intakePrompts.push(prompt);state.order.push('assess');options.onAssess?.(state);if(options.unavailable)throw new Error('Synthetic provider unavailable');
    return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(options.assessment||{status:'ready'})}]}}]});
+  }
+  if(prompt?.sources&&options.source){
+   state.order.push('select');
+   return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({kind:'answer',passages:[{key:'source-'+options.source.id,quote:options.quote}]})}]}}]});
   }
   if(String(url).includes(':embedContent')){state.embeddings++;state.order.push('embed');assert.equal(c.retain_history,true);return Response.json({embedding:{values:Array(768).fill(1)}});}
   if(String(url).startsWith('http://vectors:6333/'))return Response.json({result:{points:[]}});
@@ -480,4 +488,16 @@ test('invalid AI titles are omitted without rejecting a useful intake question',
 });
 test('a changed provider cannot persist its stale generated title',async t=>{
  const state=fixture(t,{body:'xin ân xá',assessment:{status:'needs_details',detail:'goal',question:'Bạn muốn biết điều kiện hay thủ tục xin ân xá?',title:'Xin ân xá'},onAssess:state=>state.provider.version++});await state.run();assert.equal(state.conversation.title,undefined);assert.equal(state.conversation.ai_enabled,true);
+});
+
+test('a unique approved article heading answers before the country intake asks again',async t=>{
+ const body='Cá nhân cư trú và cá nhân không cư trú khác nhau thế nào về nghĩa vụ thuế?';
+ const quote='Đoạn trích nguyên văn minh họa từ nguồn đã duyệt.';
+ const source={id:16,title:'Nguồn kiểm thử',body:`<div data-lvd-richtext="1"><h2>2. ${body}</h2><p>${quote}</p></div>`,article_origin_id:476,source_url:'https://example.invalid/tax',jurisdiction:'BOTH',_status:'published',entry_type:'knowledge',approved:true,updated_at:new Date('2026-01-01'),effective_from:new Date('2026-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null};
+ const state=fixture(t,{body,quote,source:{...source,indexed_revision:faqRevision(source)}});
+ assert.equal(intakeClarification(body)?.key,'residence.country');
+ await state.run();
+ assert.deepEqual(state.order,['admit','select']);
+ assert.equal(state.replies[0].body,quote);
+ assert.equal(state.replies[0].metadata.sources[0].id,source.id);
 });
