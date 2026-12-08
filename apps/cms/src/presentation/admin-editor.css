@@ -39,3 +39,41 @@ html.lvd-admin :is(.collection-edit--articles,.collection-edit--knowledge) .docu
 .collection-list--articles .cell-title [data-lvd-article-status="published"] a {
   color: light-dark(#287343, #a6d5ac);
 }
+/* Keep the relationship indicators beside the values, even when chips wrap. */
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap .rs__control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 4px 6px 4px 8px;
+}
+
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap .rs__value-container--is-multi {
+  display: flex;
+  flex-wrap: wrap;
+  width: auto;
+  margin-inline-start: 0;
+  padding: 0;
+  gap: 4px;
+}
+
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap :is(.rs__multi-value, .relationship--multi-value-label__content) {
+  min-width: 0;
+}
+
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap .relationship--multi-value-label__content {
+  max-width: none;
+}
+
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap .relationship--multi-value-label__text {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.3;
+  padding-block: 3px;
+}
+
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap .rs__indicators {
+  display: flex;
+  align-items: center;
+  align-self: center;
+}

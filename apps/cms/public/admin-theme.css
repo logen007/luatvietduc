@@ -1094,6 +1094,18 @@ html.lvd-admin .lvd-featured-image{display:grid;gap:8px;min-width:0}
 html.lvd-admin .lvd-featured-image img{display:block;width:100%;max-height:180px;object-fit:contain;border:1px solid var(--admin-line);border-radius:4px}
 html.lvd-admin .lvd-featured-image-actions{display:flex;flex-wrap:wrap;gap:8px}
 html.lvd-admin .lvd-featured-image-actions button{min-height:44px;padding:8px 12px;border:1px solid var(--admin-line);border-radius:4px;background:var(--admin-panel);color:inherit;font:inherit;cursor:pointer}
+
+html.lvd-admin .collection-edit--articles .document-fields__sidebar :is(#field-categories, #field-tags, #field-kind) > .field-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
 .lvd-article-editor{--editor-surface:#151515;--editor-ink:#c9c9c9;--editor-muted:#939393;--editor-line:#333;min-width:0;margin:0 0 28px;border:1px solid var(--editor-line);border-radius:7px;background:var(--editor-surface);color:var(--editor-ink);overflow:visible}
 .lvd-article-editor.has-error{border-color:#b96660}
 .lvd-article-editor :is(button,input,select,textarea){font:inherit}
@@ -1174,6 +1186,44 @@ html.lvd-admin .lvd-article-editor .lvd-editor-group select:not([multiple]):not(
 html.lvd-admin .lvd-article-editor .lvd-editor-group select:not([multiple]):not([size]){min-width:0;width:138px;max-width:138px;min-height:38px;font-size:13px}
 .lvd-article-editor .tiptap{padding:24px;min-height:420px;font-size:16px;line-height:1.7}
 @media(max-width:760px){html.lvd-admin .lvd-article-editor .lvd-editor-group select:not([multiple]):not([size]){min-height:44px;font-size:16px;width:150px;max-width:150px}.lvd-article-editor .tiptap{padding:18px 16px;min-height:360px}}
+
+.collection-edit--articles .lvd-article-editor .tiptap {
+  color-scheme: light;
+  background: #fff;
+  color: #191919;
+}
+.collection-edit--articles .lvd-article-editor .tiptap :is(h2, h3, h4) { color: inherit; }
+.collection-edit--articles .lvd-article-editor .tiptap a { color: #285579; }
+.collection-edit--articles .lvd-article-editor .tiptap blockquote { color: #555; border-left-color: #ccc; }
+.collection-edit--articles .lvd-article-editor .tiptap hr { border-top-color: #e8e8e8; }
+.collection-edit--articles .lvd-article-editor .tiptap :is(td, th) { border-color: #e1e1e1; }
+.collection-edit--articles .lvd-article-editor .tiptap :is(th, pre) { background: #f5f5f5; }
+.collection-edit--articles .lvd-article-editor .tiptap .selectedCell::after { background: #28557920; }
+
+html.lvd-admin .collection-edit--articles .doc-controls.gutter {
+  position: relative;
+  top: auto;
+}
+html.lvd-admin .collection-edit--articles .lvd-article-editor {
+  --editor-top-height: 53px;
+}
+html.lvd-admin .collection-edit--articles .lvd-editor-top {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  box-sizing: border-box;
+  height: var(--editor-top-height);
+  background: var(--editor-surface);
+}
+html.lvd-admin .collection-edit--articles .lvd-editor-top button { white-space: nowrap; }
+html.lvd-admin .collection-edit--articles .lvd-editor-toolbar {
+  position: sticky;
+  top: var(--editor-top-height);
+  z-index: 5;
+}
+@media (max-width: 760px) {
+  html.lvd-admin .collection-edit--articles .lvd-article-editor { --editor-top-height: 61px; }
+}
 /* Account UI shares the console's grayscale palette and compact 4px controls. */
 html.lvd-admin .template-default__wrap:has(.lvd-profile-page) .doc-header{display:none}
 html.lvd-admin .lvd-profile-page{padding-block:32px 48px}
@@ -1347,4 +1397,42 @@ html.lvd-admin :is(.collection-edit--articles,.collection-edit--knowledge) .docu
 .collection-list--articles .cell-title [data-lvd-article-status="published"],
 .collection-list--articles .cell-title [data-lvd-article-status="published"] a {
   color: light-dark(#287343, #a6d5ac);
+}
+/* Keep the relationship indicators beside the values, even when chips wrap. */
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap .rs__control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 4px 6px 4px 8px;
+}
+
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap .rs__value-container--is-multi {
+  display: flex;
+  flex-wrap: wrap;
+  width: auto;
+  margin-inline-start: 0;
+  padding: 0;
+  gap: 4px;
+}
+
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap :is(.rs__multi-value, .relationship--multi-value-label__content) {
+  min-width: 0;
+}
+
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap .relationship--multi-value-label__content {
+  max-width: none;
+}
+
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap .relationship--multi-value-label__text {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.3;
+  padding-block: 3px;
+}
+
+html.lvd-admin .collection-edit--articles .document-fields__sidebar .relationship__wrap .rs__indicators {
+  display: flex;
+  align-items: center;
+  align-self: center;
 }

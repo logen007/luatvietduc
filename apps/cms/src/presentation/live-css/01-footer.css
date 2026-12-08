@@ -53,11 +53,14 @@
   color: rgba(255, 255, 255, 0.65);
   text-decoration: none;
 }
-.live-footer-column a:hover {
-  color: #fff;
-  text-decoration: underline;
-  text-decoration-color: #fb7a00;
-  text-underline-offset: 4px;
+@media (hover: hover) {
+  .live-footer-column a:hover { color: rgba(255, 255, 255, .8); }
+  .live-footer:has(.live-footer-column a:hover) .live-footer-column a:not(:hover) {
+    opacity: .75;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .live-footer-column a { transition: opacity .15s ease, color .15s ease; }
 }
 .live-footer-meta {
   display: flex;
