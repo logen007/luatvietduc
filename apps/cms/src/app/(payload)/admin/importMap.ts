@@ -1,6 +1,7 @@
 import { EmptyCell as EmptyCell_0f942e78c6c23632b6d92ed517c4f444 } from '../../../modules/admin/EmptyCell'
 import { UserRoleTabs as UserRoleTabs_842fe956bf5458a0fb52b9687afb590b } from '../../../modules/identity/UserRoleTabs'
 import { ArticleLanguages as ArticleLanguages_c323c3ff49ed7b4dd39156f80a342a27 } from '../../../modules/content/ArticleLanguages'
+import { ArticleTitleCell as ArticleTitleCell_49681d2965f4b4af83cdbef7fc7e0596 } from '../../../modules/admin/ArticleTitleCell'
 import { PermalinkField as PermalinkField_21b75de27a8941a2176c8e747a598968 } from '../../../modules/content/PermalinkField'
 import { ArticleEditor as ArticleEditor_bcd84d5925d8d8b53f208494f25a130e } from '../../../modules/content/ArticleEditor'
 import { CategoryCell as CategoryCell_371b2bedc3d8c9e5aec13f363e363b90 } from '../../../modules/admin/CategoryCell'
@@ -34,6 +35,7 @@ export const importMap = {
   "./modules/admin/EmptyCell#EmptyCell": EmptyCell_0f942e78c6c23632b6d92ed517c4f444,
   "./modules/identity/UserRoleTabs#UserRoleTabs": UserRoleTabs_842fe956bf5458a0fb52b9687afb590b,
   "./modules/content/ArticleLanguages#ArticleLanguages": ArticleLanguages_c323c3ff49ed7b4dd39156f80a342a27,
+  "./modules/admin/ArticleTitleCell#ArticleTitleCell": ArticleTitleCell_49681d2965f4b4af83cdbef7fc7e0596,
   "./modules/content/PermalinkField#PermalinkField": PermalinkField_21b75de27a8941a2176c8e747a598968,
   "./modules/content/ArticleEditor#ArticleEditor": ArticleEditor_bcd84d5925d8d8b53f208494f25a130e,
   "./modules/admin/CategoryCell#CategoryCell": CategoryCell_371b2bedc3d8c9e5aec13f363e363b90,

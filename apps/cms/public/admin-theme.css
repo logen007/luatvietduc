@@ -1343,3 +1343,8 @@ html.lvd-admin :is(.collection-edit--articles,.collection-edit--knowledge) .docu
  html.lvd-admin :is(.collection-edit--articles,.collection-edit--knowledge) .lvd-inline-document-title input{font-size:18px}
  html.lvd-admin :is(.collection-edit--articles,.collection-edit--knowledge) .document-fields__edit{padding-top:12px}
 }
+
+.collection-list--articles .cell-title [data-lvd-article-status="published"],
+.collection-list--articles .cell-title [data-lvd-article-status="published"] a {
+  color: light-dark(#287343, #a6d5ac);
+}

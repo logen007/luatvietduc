@@ -39,7 +39,7 @@ export const Articles: CollectionConfig = {
   fields: [
     {name:'articleLanguages',type:'ui',admin:{components:{Field:'./modules/content/ArticleLanguages#ArticleLanguages'}}},
     {name:'translationGroup',type:'text',admin:{hidden:true,readOnly:true},index:true},
-    {name:'title',label:'Tiêu đề',type:'text',required:true,maxLength:240,admin:{className:'lvd-post-title'}},
+    {name:'title',label:'Tiêu đề',type:'text',required:true,maxLength:240,admin:{className:'lvd-post-title',components:{Cell:'./modules/admin/ArticleTitleCell#ArticleTitleCell'}}},
     {name:'slug',label:'Permalink',type:'text',required:true,unique:true,admin:{components:{Field:'./modules/content/PermalinkField#PermalinkField'},description:'Địa chỉ bài viết: https://luatvietduc.com/bai-viet/ + permalink. Để trống để tự tạo từ tiêu đề.'}},
     {name:'body',label:'Nội dung',type:'textarea',required:true,maxLength:0,admin:{rows:28,className:'lvd-post-body'}},
     {name:'categories',label:'Danh mục',type:'relationship',relationTo:'categories',hasMany:true,admin:{position:'sidebar',allowCreate:true,description:'Chọn một hoặc nhiều danh mục. Quản lý danh mục cha–con trong Bài viết → Danh mục.'}},
