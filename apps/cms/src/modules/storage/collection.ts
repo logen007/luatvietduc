@@ -29,6 +29,7 @@ export const Media: CollectionConfig = {
   },
   hooks:{beforeOperation:[mediaRootEnumeration,validateMediaUpload,mediaStorageCoordinates,compressMediaUpload],afterRead:[({doc})=>bundledURL(doc),originalMediaView],beforeChange:[mediaMetadataGuard],beforeDelete:[mediaWriteGuard,captureMediaOwnedFiles],afterDelete:[deleteMediaOwnedFiles]},
   upload: {
+    bulkUpload: false,
     disableLocalStorage: true,
     crop:false,
     focalPoint:false,
