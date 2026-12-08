@@ -11,10 +11,9 @@ const MAX_EVIDENCE_CHARS=48_000;
 export type Retrieval={evidence:Evidence[];sources:Faq[]};
 const headingKey=(text:string)=>normalizeQuestion(text.replace(/^\s*\d+(?:\.\d+)*(?:[.)])?\s+/,''));
 async function exactArticleSection(question:string,scopes:string[]):Promise<Retrieval|null>{
- const marker='\nCâu hỏi tiếp: ';
- const latest=question.startsWith('Hội thoại trước:\n')?question.split(marker).at(-1)!:question;
- if(!/[?？]\s*$/.test(latest)||latest.length>300||latest.includes('\n'))return null;
- const key=headingKey(latest.replace(/？\s*$/,'?'));
+ // Exact headings are for standalone questions. Follow-ups need the full conversation.
+ if(!/[?？]\s*$/.test(question)||question.length>300||question.includes('\n'))return null;
+ const key=headingKey(question.replace(/？\s*$/,'?'));
  if(key.length<20)return null;
  const rows=(await pool.query(`SELECT k.*,j.indexed_revision FROM knowledge k
   JOIN lvd_rag_jobs j ON j.source_id=k.id AND j.status='ready' AND j.indexed_revision IS NOT NULL
