@@ -79,7 +79,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   if(requiresHuman(localQuestion))throw new Error('Specialist required');
   const acknowledgement=work.previousAnswer&&!work.clarificationCount?acknowledgementText(work.question):null;
   const contextualQuestion=questionWithHistory(work.intakeQuestion,work.context);
-  const exact=work.consented&&initial&&!initial.retracted&&!acknowledgement&&!requiresHuman(contextualQuestion)
+  const exact=work.consented&&(initial||work.context)&&!initial?.retracted&&!acknowledgement&&!requiresHuman(contextualQuestion)
    ?await findExactArticleSection(work.question,work.country,contextualQuestion):null;
   const required=semanticUnknown||exact?null:initial;
   const semanticIntake=work.consented&&initial&&!initial.retracted&&(semanticUnknown||!isVagueIntakeReply(work.question)&&work.clarificationCount>0&&work.clarificationKeys.some(key=>key.split('.')[0]===initial.key.split('.')[0]));
@@ -114,7 +114,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    if(!await admitReady())return;
    const found=exact??await retrieve(question,work.country,connection);
    if(!found.evidence.length)throw new Error('Outside approved coverage');
-   const selection=await selectPassages(question,found.evidence,connection,policy.aiMaxOutputTokens||700,rules,groundedPreviousAnswer(work.previousAnswer,found.sources));
+   const selection=await selectPassages(exact?work.question:question,found.evidence,connection,policy.aiMaxOutputTokens||700,rules,exact?undefined:groundedPreviousAnswer(work.previousAnswer,found.sources));
    if(selection.kind==='answer'){
     const used=new Set(selection.passages.map(p=>p.key));
     ragSources=found.sources.filter(source=>used.has('source-'+source.id));
