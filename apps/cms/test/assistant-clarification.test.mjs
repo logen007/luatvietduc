@@ -102,3 +102,9 @@ test('a general question about the tax treatment of insurance does not need case
  assert.equal(intakeClarification(question),null);
  assert.equal(intakeClarification('Tôi đã đóng các khoản bảo hiểm ở Đức. Tôi có được trừ khi tính thuế tại Việt Nam không?')?.key,'tax.activity');
 });
+
+test('a complete tax residence comparison supersedes a pending tax activity question',()=>{
+ const question='Cá nhân cư trú và cá nhân không cư trú khác nhau thế nào về nghĩa vụ thuế?';
+ assert.equal(intakeClarification('Tôi muốn hỏi về thuế tại Việt Nam\n'+question,['tax.activity']),null);
+ assert.equal(intakeClarification('Tôi muốn hỏi về thuế tại Việt Nam')?.key,'tax.activity');
+});

@@ -499,7 +499,7 @@ for(const [body,previousQuestion] of [
  const source={id:16,title:'Nguồn kiểm thử',body:`<div data-lvd-richtext="1"><h2>2. ${body}</h2><p>${quote}</p></div>`,article_origin_id:476,source_url:'https://example.invalid/tax',jurisdiction:'BOTH',_status:'published',entry_type:'knowledge',approved:true,updated_at:new Date('2026-01-01'),effective_from:new Date('2026-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null};
  const previous=previousQuestion?[{role:'assistant',body:'Một đoạn trả lời trước.',metadata:{kind:'ai'}},{role:'user',body:previousQuestion,metadata:{aiConsent:{version:CONSENT_VERSION}}}]:[];
  const state=fixture(t,{body,quote,previous,source:{...source,indexed_revision:faqRevision(source)}});
- if(!previousQuestion)assert.equal(intakeClarification(body)?.key,'residence.country');
+ if(!previousQuestion)assert.equal(intakeClarification(body),null);
  await state.run();
  assert.deepEqual(state.order,['admit','select']);
  assert.equal(state.replies[0].body,quote);

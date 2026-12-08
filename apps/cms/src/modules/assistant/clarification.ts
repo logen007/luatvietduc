@@ -143,6 +143,10 @@ export function isGeneralExplanation(question:string){
  const inquiry=normalized(latest);
  const knownTaxDeduction=/\b(?:duoc tru|duoc khau tru|absetzbar|abgezogen werden)\b/.test(inquiry)
   &&/\b(?:bao hiem|versicherung\w*)\b/.test(inquiry)&&/\b(?:thue|steuer\w*)\b/.test(inquiry);
+ const taxResidenceComparison=/\b(?:ca nhan|nguoi) cu tru\b/.test(inquiry)
+  &&/\b(?:ca nhan|nguoi) khong cu tru\b/.test(inquiry)
+  &&/\bnghia vu thue\b/.test(inquiry)&&/\b(?:khac nhau|so sanh|phan biet)\b/.test(inquiry);
+ if(taxResidenceComparison&&/[?？]\s*$/.test(latest)&&!/\b(?:toi|minh|cua em|cua anh|ho so)\b/.test(inquiry))return true;
  if(knownTaxDeduction&&/[?？]\s*$/.test(latest)&&countryState(latest).known
   &&!/\b(?:toi|minh|cua em|cua anh|ho so|ich|mein\w*)\b/.test(inquiry))return true;
 
