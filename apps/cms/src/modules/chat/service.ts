@@ -1,3 +1,4 @@
+import {replyTablesForMessages} from './reply-tables';
 import {DOCUMENT_CONSENT_VERSION,DOCUMENT_PROCESSING_VERSION,readableDocument,validDocumentBatch} from './document-consent';
 import {conversationTitle,recoveredConversationTitle,unnamedTitleContextSQL} from './conversation-title';
 import {customerMetadata} from '../knowledge/citations';
@@ -111,6 +112,7 @@ export async function transcript(a: Actor, id: string, after = 0) {
       "ORDER BY id LIMIT 200",
     [id, after],
   );
+  const replyTables=await replyTablesForMessages(messages.rows);
   return {
     conversation: {
       id: c.id,
@@ -128,7 +130,7 @@ export async function transcript(a: Actor, id: string, after = 0) {
       aiStartedAt:c.ai_started_at,
       aiMessageId:c.ai_message_id,
     },
-    messages: messages.rows.map(({author_profile,...row})=>({...row,author_name:author_profile?.name||undefined,author_avatar_url:avatarURL(author_profile),metadata:staff?row.metadata:customerMetadata(row.metadata)})),
+    messages: messages.rows.map(({author_profile,...row})=>({...row,author_name:author_profile?.name||undefined,author_avatar_url:avatarURL(author_profile),metadata:replyTables.has(row.id)?{...(staff?row.metadata:customerMetadata(row.metadata)),replyTables:replyTables.get(row.id)}:staff?row.metadata:customerMetadata(row.metadata)})),
   };
 }
 export async function message(

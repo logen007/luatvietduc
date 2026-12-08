@@ -250,3 +250,9 @@ body:has(.lvd-chat) :is(.lvd-chat,.chat-history-dialog) .chat-history-search{mar
 .lvd-chat .chat-file-chip button{display:grid;place-items:center;flex:none;min-width:32px;min-height:40px;border-radius:8px}
 .lvd-chat .chat-file-chip button:hover:not(:disabled){background:#444}
 @media(prefers-reduced-motion:reduce){.lvd-chat .chat-file-chip{transition:none}}
+
+.lvd-chat .chat-answer-table{max-width:100%;margin:12px 0 16px;overflow-x:auto;border:1px solid #8885;border-radius:4px}
+.lvd-chat pre.chat-answer-table{padding:12px;white-space:pre;overflow-wrap:normal;font:13px/1.55 ui-monospace,monospace}
+.lvd-chat .chat-answer-table table{width:100%;min-width:34rem;border-collapse:collapse;line-height:1.55}
+.lvd-chat .chat-answer-table :is(th,td){padding:10px 12px;vertical-align:top;text-align:start;border:1px solid #8885}
+.lvd-chat .chat-answer-table th{background:#8882;font-weight:600}

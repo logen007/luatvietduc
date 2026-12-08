@@ -166,3 +166,17 @@ export function articleSectionForPassage(body:unknown,passage:string){
  });
  return matches.length===1?matches[0]:null;
 }
+
+export function articleTables(body:unknown){
+ if(!isRichBody(body))return [];
+ return [...cleanHTML(body).matchAll(/<table(?:\s[^>]*)?>[\s\S]*?<\/table>/g)].map(([table])=>({
+  text:plainText(table).trim(),
+  rows:[...table.matchAll(/<tr(?:\s[^>]*)?>([\s\S]*?)<\/tr>/g)].map(([,row])=>
+   [...row.matchAll(/<(td|th)([^>]*)>([\s\S]*?)<\/\1>/g)].map(([,tag,attributes,content])=>({
+    header:tag==='th',
+    text:plainText(content).trim(),
+    colSpan:Number(attributes.match(/\bcolspan="(\d+)"/)?.[1]||1),
+    rowSpan:Number(attributes.match(/\browspan="(\d+)"/)?.[1]||1),
+   }))),
+ })).filter(table=>table.text&&table.rows.length&&table.rows.every(row=>row.length));
+}
