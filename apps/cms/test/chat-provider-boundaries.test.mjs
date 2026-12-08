@@ -159,3 +159,12 @@ test('a vector hit uses the full matching article section with its nested qualif
  assert.ok(found.evidence[0].text.includes(exception));
  assert.ok(!found.evidence[0].text.includes(unrelated));
 });
+
+test('a failed selection can quote the whole exact section, while an explicit handoff stays intact',async t=>{
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated(selection,'MAX_TOKENS')));
+ assert.deepEqual(await selectPassages('Exact heading?',evidence,connection,700,[],undefined,true),selection);
+ await assert.rejects(selectPassages('Related question?',evidence,connection,700),/Incomplete response/);
+ t.mock.restoreAll();
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'handoff'})));
+ assert.deepEqual(await selectPassages('Exact heading?',evidence,connection,700,[],undefined,true),{kind:'handoff'});
+});
