@@ -493,6 +493,7 @@ test('a changed provider cannot persist its stale generated title',async t=>{
 for(const [body,previousQuestion] of [
  ['Cá nhân cư trú và cá nhân không cư trú khác nhau thế nào về nghĩa vụ thuế?',null],
  ['Thuế thu nhập đã nộp ở Đức có được trừ vào số thuế phải nộp tại Việt Nam không?','Nghĩa vụ thuế thu nhập tại Việt Nam được xác định thế nào?'],
+ ['Các khoản bảo hiểm bắt buộc đã đóng ở Đức có được trừ khi tính thuế tại Việt Nam không?','Nghĩa vụ thuế thu nhập tại Việt Nam được xác định thế nào?'],
 ])test('a unique approved article heading reaches grounded selection: '+body,async t=>{
  const quote='Đoạn trích nguyên văn minh họa từ nguồn đã duyệt.';
  const source={id:16,title:'Nguồn kiểm thử',body:`<div data-lvd-richtext="1"><h2>2. ${body}</h2><p>${quote}</p></div>`,article_origin_id:476,source_url:'https://example.invalid/tax',jurisdiction:'BOTH',_status:'published',entry_type:'knowledge',approved:true,updated_at:new Date('2026-01-01'),effective_from:new Date('2026-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null};

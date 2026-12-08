@@ -139,6 +139,13 @@ export function currentIntakeContext(question:string){const state=intakeState(qu
 export function isGeneralExplanation(question:string){
  const text=normalized(currentIntakeContext(question).text);
  const taxQuestion=text.replace(taxResidency,'steuerwohnsitz');
+ const latest=question.split('\n').at(-1)||question;
+ const inquiry=normalized(latest);
+ const knownTaxDeduction=/\b(?:duoc tru|duoc khau tru|absetzbar|abgezogen werden)\b/.test(inquiry)
+  &&/\b(?:bao hiem|versicherung\w*)\b/.test(inquiry)&&/\b(?:thue|steuer\w*)\b/.test(inquiry);
+ if(knownTaxDeduction&&/[?？]\s*$/.test(latest)&&countryState(latest).known
+  &&!/\b(?:toi|minh|cua em|cua anh|ho so|ich|mein\w*)\b/.test(inquiry))return true;
+
  if(taxQuestion!==text&&/^(?:khi nao|truong hop nao|dieu kien nao|the nao la|wann|unter welchen voraussetzungen|was bedeutet|was ist)\b/.test(taxQuestion)&&!/\b(toi|minh|cua em|cua anh|ich|mein\w*|thu tuc|ke khai|steuererklarung)\b/.test(taxQuestion))return true;
  return /\b(la gi|co nghia la gi|khai niem|dinh nghia|giai thich khai niem|was (?:ist|sind|bedeutet)|definition|begriff)\b/.test(text)&&!/\b(truong hop (?:cua )?toi|cua toi|toi (?:dang|da|muon)|thu tuc|giay to|thoi han|dieu kien|o dau|quoc gia|viet nam|vietnam|duc|deutschland|mein\w*|ich|verfahren|frist\w*|voraussetzung\w*)\b/.test(text);
 }

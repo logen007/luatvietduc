@@ -96,3 +96,9 @@ test('general tax residency questions reach approved-source retrieval without im
  assert.match(intakeClarification('Tôi muốn biết mình có phải cá nhân cư trú về thuế tại Việt Nam không?').key,/^tax\./);
  assert.equal(intakeClarification('Tôi muốn hỏi về cư trú tại Đức').key,'residence.purpose');
 });
+
+test('a general question about the tax treatment of insurance does not need case intake',()=>{
+ const question='Các khoản bảo hiểm bắt buộc đã đóng ở Đức có được trừ khi tính thuế tại Việt Nam không?';
+ assert.equal(intakeClarification(question),null);
+ assert.equal(intakeClarification('Tôi đã đóng các khoản bảo hiểm ở Đức. Tôi có được trừ khi tính thuế tại Việt Nam không?')?.key,'tax.activity');
+});
