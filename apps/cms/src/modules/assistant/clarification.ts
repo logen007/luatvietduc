@@ -35,6 +35,9 @@ function countryState(value:string){
  return {known,corrected};
 }
 const country:Slot={key:'country',text:['Việc này liên quan đến quốc gia hoặc địa phương nào?','Um welches Land oder welchen Ort geht es?'],known:value=>countryState(value).known};
+const marriageRegistration=/\b(?:dang ky ket hon|eheschliessung|heirat)\b/;
+const registrationCountry:Pair=['Bạn định đăng ký kết hôn ở Việt Nam hay ở Đức? Hồ sơ cần chuẩn bị tùy nơi đăng ký.','Möchten Sie in Vietnam oder in Deutschland heiraten? Die nötigen Unterlagen hängen vom Ort der Eheschließung ab.'];
+const slotText=(slot:Slot,question:string)=>slot.key==='country'&&marriageRegistration.test(normalized(question))?registrationCountry:slot.text;
 const timelineStage=/\b(du dinh|du kien|dang tim hieu|chua bat dau|chua (?:thuc hien|ky|nop|trien khai)|(?:vua|moi) (?:thuc hien|ky|nop|mua|ban)|chuan bi|da (?:thuc hien|ky|nop|mua|ban|ket hon|trien khai)|dang (?:trien khai|thuc hien|kinh doanh)|geplant|planung|vorbereitung|bereits|noch nicht (?:begonnen|gestartet|unterschrieben|eingereicht))\b/;
 const timelineDate=/\b((?:ngay|thang) \d{1,2}|nam 20\d\d|(?:hom|tuan|thang|nam) (?:qua|nay|truoc|sau|toi)|gestern|heute|morgen|(?:am|bis zum|frist bis) \d{1,2}|(?:nachste|letzte)(?:n|r)? (?:woche|monat|jahr))\b/;
 function timelineKnown(value:string){
@@ -153,7 +156,7 @@ export function isGeneralExplanation(question:string){
  if(taxQuestion!==text&&/^(?:khi nao|truong hop nao|dieu kien nao|the nao la|wann|unter welchen voraussetzungen|was bedeutet|was ist)\b/.test(taxQuestion)&&!/\b(toi|minh|cua em|cua anh|ich|mein\w*|thu tuc|ke khai|steuererklarung)\b/.test(taxQuestion))return true;
  return /\b(la gi|co nghia la gi|khai niem|dinh nghia|giai thich khai niem|was (?:ist|sind|bedeutet)|definition|begriff)\b/.test(text)&&!/\b(truong hop (?:cua )?toi|cua toi|toi (?:dang|da|muon)|thu tuc|giay to|thoi han|dieu kien|o dau|quoc gia|viet nam|vietnam|duc|deutschland|mein\w*|ich|verfahren|frist\w*|voraussetzung\w*)\b/.test(text);
 }
-export function clarificationText(kind:DetailKind|'country',question:string){return (kind==='country'?country.text:texts[kind])[german(question)?1:0];}
+export function clarificationText(kind:DetailKind|'country',question:string){return (kind==='country'?slotText(country,question):texts[kind])[german(question)?1:0];}
 export function nextClarification(question:string,asked:readonly string[]=[],detail?:DetailKind|'country'):Clarification|null{
  if(asked.length>=MAX_CLARIFICATIONS||isGeneralExplanation(question))return null;
  const state=intakeState(question),topic=state.topic,text=normalized(state.text),lastRaw=state.text.split('\n').at(-1)||question,last=normalized(lastRaw);
@@ -167,7 +170,7 @@ export function nextClarification(question:string,asked:readonly string[]=[],det
   else if(already)return null;
   if(asked.includes(key))return null;
   const known=slot.key==='country'?place.known:typeof slot.known==='function'?slot.known(state.text):slot.known?.test(text);
-  return known?null:{key,text:slot.text[german(state.text)?1:0]};
+  return known?null:{key,text:slotText(slot,lastRaw)[german(state.text)?1:0]};
  };
  for(const slot of topic?.slots||[]){const selected=choice(slot);if(selected)return selected;}
  if(topic&&!detail)return null;
@@ -283,7 +286,7 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
      if(ownerKnown&&!documentKnown)return prompt(state.scope+'.document',['Mảnh đất đã có sổ đỏ, sổ hồng hoặc giấy chứng nhận chưa?','Gibt es für das Grundstück bereits einen Eigentumsnachweis?']);
      if(!ownerKnown)return prompt(state.scope+'.owner',['Ai đang đứng tên mảnh đất: bạn, người thân hay một bên khác?','Auf wen ist das Grundstück eingetragen: Sie, Angehörige oder eine andere Person?']);
     }
-    let pair=asked.includes(key)&&slot.retry?slot.retry:slot.text;
+    let pair=asked.includes(key)&&slot.retry?slot.retry:slotText(slot,last);
     // Keep fallback questions specific when generation is unavailable.
     if(key==='family.situation'&&/\b(ly hon|scheidung)\b/.test(text))pair=['Bạn đang vướng ở thủ tục ly hôn, việc nuôi con hay chia tài sản?','Geht es Ihnen um das Scheidungsverfahren, die Betreuung der Kinder oder die Vermögensaufteilung?'];
     if(key==='family.timeline'&&/\b(ly hon|scheidung|tai san|vermogen\w*)\b/.test(text))pair=['Hai bạn mới dự định ly hôn, đã nộp đơn hay đã có quyết định của tòa?','Planen Sie die Scheidung noch, wurde der Antrag bereits eingereicht oder liegt schon eine gerichtliche Entscheidung vor?'];

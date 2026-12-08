@@ -108,3 +108,11 @@ test('a complete tax residence comparison supersedes a pending tax activity ques
  assert.equal(intakeClarification('Tôi muốn hỏi về thuế tại Việt Nam\n'+question,['tax.activity']),null);
  assert.equal(intakeClarification('Tôi muốn hỏi về thuế tại Việt Nam')?.key,'tax.activity');
 });
+
+test('marriage registration asks where the couple will register',()=>{
+ const question='Hồ sơ đăng ký kết hôn gồm những gì?';
+ const expected='Bạn định đăng ký kết hôn ở Việt Nam hay ở Đức? Hồ sơ cần chuẩn bị tùy nơi đăng ký.';
+ assert.equal(intakeClarification(question)?.text,expected);
+ assert.equal(nextClarification(question,[],'country')?.text,expected);
+ assert.notEqual(intakeClarification('Hồ sơ đăng ký kết hôn ở Việt Nam gồm những gì?')?.key,'family.country');
+});
