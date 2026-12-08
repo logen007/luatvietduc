@@ -17,7 +17,7 @@ function uploadError(status:number,response:{errors?:{message?:string}[];message
 
 // A successful HTTP status alone is not an upload receipt. This transport
 // never retries an ambiguous write and stops when its owning view is closed.
-export function uploadMediaFile(file:File,signal:AbortSignal,onProgress:(value:number)=>void,createRequest=()=>new XMLHttpRequest(),visibility?:'private'|'public'):Promise<MediaReceipt>{
+export function uploadMediaFile(file:File,signal:AbortSignal,onProgress:(value:number)=>void,createRequest=()=>new XMLHttpRequest(),visibility?:'private'|'public',purpose?:'article'):Promise<MediaReceipt>{
  return new Promise((resolve,reject)=>{
   if(signal.aborted){reject(new Error('Đã dừng tải tệp.'));return;}
   const xhr=createRequest();let settled=false;
@@ -28,7 +28,9 @@ export function uploadMediaFile(file:File,signal:AbortSignal,onProgress:(value:n
    if(error)reject(error);else resolve(doc!);
   };
   try{
-   xhr.open('POST','/api/media');xhr.timeout=90000;xhr.responseType='json';
+   xhr.open('POST','/api/media');
+   if(purpose)xhr.setRequestHeader('x-lvd-media-purpose',purpose);
+   xhr.timeout=90000;xhr.responseType='json';
    xhr.upload.onprogress=event=>{if(!settled&&event.lengthComputable&&event.total>0)onProgress(Math.min(99,Math.round(event.loaded/event.total*100)));};
    xhr.onload=()=>{
     if(xhr.status<200||xhr.status>=300){finish(new Error(uploadError(xhr.status,xhr.response)));return;}

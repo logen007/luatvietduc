@@ -34,9 +34,10 @@ async function encodeUpload(data:Buffer,mime:string,preferJpeg=false,resizePubli
    if((meta.pages??1)===1&&Math.max(meta.width??0,meta.height??0)>publicImageMaxEdge){
     const opaque=!meta.hasAlpha||(await image.clone().stats()).isOpaque;
     const resized=image.rotate().resize(publicImageMaxEdge,publicImageMaxEdge,{fit:'inside',withoutEnlargement:true});
-    return opaque
+    const rendition=opaque
      ? {data:await resized.jpeg({quality:85,progressive:true,mozjpeg:true}).toBuffer(),mime:'image/jpeg'}
      : {data:await resized.webp({quality:88}).toBuffer(),mime:'image/webp'};
+    if(rendition.data.length<data.length)return rendition;
    }
   }
   if(!format)return {data,mime};
@@ -82,10 +83,11 @@ export async function compressUpload(data:Buffer,mime:string):Promise<Buffer>{re
 export const compressMediaUpload:CollectionBeforeOperationHook=async({operation,args})=>{
  const file=args.req?.file,user=args.req?.user;
  if((operation==='create'||operation==='update')&&file&&user&&(['owner','support','editor','reviewer'].includes(user.role)||args.overrideAccess===true)){
-  // Visibility field access runs later. Only the owner or a trusted Local API
-  // caller can explicitly make an upload public.
-  const preferJpeg=(user.role==='owner'||args.overrideAccess===true)&&(args as {data?:{visibility?:string}}).data?.visibility==='public';
-  const encoded=await encodeUpload(file.data,file.mimetype,preferJpeg,preferJpeg&&operation==='create');
+  const publicUpload=(user.role==='owner'||args.overrideAccess===true)&&(args as {data?:{visibility?:string}}).data?.visibility==='public';
+  // The article picker requests web encoding independently of file access.
+  const articleImage=operation==='create'&&args.req.headers?.get('x-lvd-media-purpose')==='article';
+  const optimizeForWeb=publicUpload||articleImage;
+  const encoded=await encodeUpload(file.data,file.mimetype,optimizeForWeb,optimizeForWeb&&operation==='create');
   if(encoded.data!==file.data){
    const name=encoded.mime!==file.mimetype?file.name.replace(/\.[^.]+$/,'')+(encoded.mime==='image/jpeg'?'.jpg':'.webp'):file.name;
    args.req.file={...file,data:encoded.data,size:encoded.data.length,name,mimetype:encoded.mime};

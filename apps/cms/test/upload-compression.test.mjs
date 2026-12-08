@@ -40,6 +40,12 @@ test('public opaque PNGs prefer smaller JPEGs while transparent and private imag
  assert.deepEqual(await sharp(privateArgs.req.file.data).raw().toBuffer(),await sharp(opaque).raw().toBuffer());
  const ignoredVisibility={req:{user:{role:'editor'},file:{data:opaque,size:opaque.length,name:'private.png',mimetype:'image/png'}},data:{visibility:'public'},overrideAccess:false};
  await compressMediaUpload({operation:'create',args:ignoredVisibility});assert.equal(ignoredVisibility.req.file.mimetype,'image/png');
+ const articleArgs={req:{user:{role:'support'},headers:new Headers({'x-lvd-media-purpose':'article'}),file:{data:opaque,size:opaque.length,name:'article.png',mimetype:'image/png'}},data:{visibility:'private'},overrideAccess:false};
+ await compressMediaUpload({operation:'create',args:articleArgs});
+ assert.equal(articleArgs.req.file.name,'article.jpg');
+ assert.equal(articleArgs.req.file.mimetype,'image/jpeg');
+ assert.ok(articleArgs.req.file.size<opaque.length);
+ assert.equal(articleArgs.data.visibility,'private');
  const compact=await sharp({create:{width:320,height:240,channels:3,background:'#83a4c6'}}).png().toBuffer();
  const compactArgs={req:{user:{role:'owner'},file:{data:compact,size:compact.length,name:'flat.png',mimetype:'image/png'}},data:{visibility:'public'},overrideAccess:false};
  await compressMediaUpload({operation:'create',args:compactArgs});assert.equal(compactArgs.req.file.mimetype,'image/png');assert.ok(compactArgs.req.file.size<=compact.length);

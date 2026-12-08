@@ -6,7 +6,7 @@ import type {MediaItem} from './MediaDetails';
 import {mediaAccept,mediaFilenameType,imageFormatLabel,unsupportedMediaFormat} from './media-formats';
 import {mediaUploadLimit,mediaUploadLimitMessage} from './upload-limits';
 type Row={name:string;progress:number;error?:string;done?:boolean};
-export function MediaUploader({onDone,onBusyChange,onUploaded,publicOption=false}:{onDone:(result?:{hasErrors:boolean})=>void;onBusyChange:(busy:boolean)=>void;onUploaded?:(doc:MediaItem)=>void;publicOption?:boolean}){
+export function MediaUploader({onDone,onBusyChange,onUploaded,publicOption=false,purpose}:{onDone:(result?:{hasErrors:boolean})=>void;onBusyChange:(busy:boolean)=>void;onUploaded?:(doc:MediaItem)=>void;publicOption?:boolean;purpose?:'article'}){
  const input=useRef<HTMLInputElement>(null),request=useRef<AbortController|null>(null),active=useRef(false),mounted=useRef(true);
  const [rows,setRows]=useState<Row[]>([]),[busy,setBusy]=useState(false),[drag,setDrag]=useState(false),[isPublic,setPublic]=useState(publicOption);
  useUnsavedChanges(busy);
@@ -23,7 +23,7 @@ export function MediaUploader({onDone,onBusyChange,onUploaded,publicOption=false
    if(file.size>mediaUploadLimit(type)){hasErrors=true;update(index,{error:mediaUploadLimitMessage(type)});continue;}
    try{
     const controller=new AbortController();request.current=controller;
-    const doc=await uploadMediaFile(file,controller.signal,progress=>update(index,{progress}),undefined,isPublic?'public':'private');onUploaded?.(doc);uploaded=true;update(index,{done:true,progress:100});
+    const doc=await uploadMediaFile(file,controller.signal,progress=>update(index,{progress}),undefined,isPublic?'public':'private',purpose);onUploaded?.(doc);uploaded=true;update(index,{done:true,progress:100});
    }catch(e){hasErrors=true;update(index,{error:e instanceof Error?e.message:'Chưa tải được tệp.'});}
   }}finally{active.current=false;request.current=null;if(mounted.current){setBusy(false);onBusyChange(false);if(uploaded)onDone({hasErrors});}}
  }
