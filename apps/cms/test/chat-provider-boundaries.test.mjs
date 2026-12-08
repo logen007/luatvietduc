@@ -145,3 +145,17 @@ test('a correct model paragraph can restore the exact mandatory exception withou
  let calls=0;t.mock.method(globalThis,'fetch',async()=>{calls++;return Response.json(generated({...selection,passages:selection.passages.slice(0,1)}));});
  assert.deepEqual(await selectPassages('Synthetic question',evidence,connection,700),selection);assert.equal(calls,1);
 });
+
+test('a vector hit uses the full matching article section with its nested qualifiers',async t=>{
+ const point='11111111-2222-4333-8444-555555555555';
+ const passage='Nội dung trọng tâm về thời gian cư trú trong năm. '.repeat(10).trim();
+ const exception='Điều kiện bổ sung nằm trong tiểu mục của cùng đề mục.';
+ const unrelated='Ngoại lệ về một vấn đề khác.';
+ const source={id:41,title:'Bài viết đã duyệt',body:`<div data-lvd-richtext="1"><h2>Mục 1</h2><p>${passage}</p><h3>Tiểu mục</h3><p>${exception}</p><h2>Mục 2</h2><p>${unrelated}</p></div>`,question_aliases:null,jurisdiction:'VN',source_url:'https://example.invalid/approved',updated_at:new Date('2026-11-01'),effective_from:new Date('2020-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null,approved:true,_status:'published',entry_type:'knowledge',article_origin_id:4};
+ t.mock.method(pool,'query',async()=>({rows:[{...source,point_id:point,indexed_revision:faqRevision(source),matched_passage:passage.slice(5,-5)}]}));
+ const values=Array.from({length:DIMENSIONS},(_,index)=>index===0?1:0);
+ t.mock.method(globalThis,'fetch',async url=>url.endsWith(':embedContent')?Response.json({embedding:{values}}):Response.json({result:{points:[{id:point,score:0.89}]}}));
+ const found=await retrieve('Synthetic paraphrased question','VN',connection);
+ assert.ok(found.evidence[0].text.includes(exception));
+ assert.ok(!found.evidence[0].text.includes(unrelated));
+});

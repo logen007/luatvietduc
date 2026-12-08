@@ -143,3 +143,26 @@ export function articleSection(body:unknown,matches:(heading:string)=>boolean){
  const end=headings.find(next=>next.index>=start&&Number(next[1])<=Number(heading[1]))?.index;
  return plainText(html.slice(start,end)).replace(/\r\n?/g,'\n').trim()||null;
 }
+
+// A vector hit can start or end mid-paragraph. Locate it in the complete
+// top-level section so the answer still has that section's qualifications.
+export function articleSectionForPassage(body:unknown,passage:string){
+ if(!isRichBody(body))return null;
+ const html=cleanHTML(body);
+ const headings=[...html.matchAll(/<h([2-6])(?:\s[^>]*)?>([\s\S]*?)<\/h\1>/g)];
+ if(!headings.length)return null;
+ const level=Math.min(...headings.map(heading=>Number(heading[1])));
+ const boundaries=headings.filter(heading=>Number(heading[1])===level);
+ const normalize=(value:string)=>value.replace(/\s+/g,' ').trim();
+ const hit=normalize(passage);
+ const probeLength=96;
+ if(hit.length<probeLength)return null;
+ const anchors=[...new Set([0,Math.floor((hit.length-probeLength)/2),hit.length-probeLength]
+  .map(offset=>hit.slice(offset,offset+probeLength)))];
+ const matches=boundaries.flatMap((heading,index)=>{
+  const section=plainText(html.slice(heading.index+heading[0].length,boundaries[index+1]?.index)).trim();
+  const normalized=normalize(section);
+  return anchors.filter(anchor=>normalized.includes(anchor)).length>anchors.length/2?[section]:[];
+ });
+ return matches.length===1?matches[0]:null;
+}
