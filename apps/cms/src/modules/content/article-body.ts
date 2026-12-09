@@ -38,7 +38,7 @@ const options:sanitizeHtml.IOptions={
   h2:['style'],h3:['style'],h4:['style'],h5:['style'],h6:['style'],p:['style'],span:['style'],
   a:['href','title','target','rel'],
   img:['src','alt','title','width','height','loading','decoding'],
-  ol:['start'],th:['colspan','rowspan','style'],td:['colspan','rowspan','style'],
+  ol:['start'],th:['colspan','rowspan','colwidth','style'],td:['colspan','rowspan','colwidth','style'],
  },
  allowedStyles:{'*':{'text-align':[/^(?:left|center|right|justify)$/],'color':[/^#(?:[a-f\d]{3}|[a-f\d]{6})$/i]}},
  allowedSchemes:['http','https'],allowProtocolRelative:false,
@@ -66,8 +66,12 @@ const options:sanitizeHtml.IOptions={
   },
   '*':(tagName,attributes)=>{
    const attribs={...attributes};
-   if(tagName==='td'||tagName==='th')for(const name of ['colspan','rowspan']){
-    const value=boundedInteger(attribs[name],50);delete attribs[name];if(value)attribs[name]=value;
+   if(tagName==='td'||tagName==='th'){
+    for(const name of ['colspan','rowspan']){
+     const value=boundedInteger(attribs[name],50);delete attribs[name];if(value)attribs[name]=value;
+    }
+    const widths=attribs.colwidth?.split(',');
+    if(widths&&(widths.length!==Number(attribs.colspan||1)||!widths.every(width=>width==='0'||boundedInteger(width,100000))))delete attribs.colwidth;
    }
    if(tagName==='ol'){const value=boundedInteger(attribs.start,100000);delete attribs.start;if(value)attribs.start=value;}
    return {tagName,attribs};

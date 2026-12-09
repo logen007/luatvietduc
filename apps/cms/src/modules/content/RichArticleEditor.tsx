@@ -83,7 +83,7 @@ export function ArticleEditor({path, field, readOnly, validate}: TextareaFieldCl
       StarterKit.configure({heading: {levels: [2, 3, 4, 5, 6]}, link: {openOnClick: false, autolink: false, defaultProtocol: 'https', HTMLAttributes: {rel: 'noopener noreferrer', target: null}, isAllowedUri: href => Boolean(safeURL(href))}}),
       Image.configure({allowBase64: false}),
       TextAlign.configure({types: ['heading', 'paragraph']}),
-      TableKit.configure({table: false}), ArticleTable.configure({resizable: false}), TextStyle, Color,
+      TableKit.configure({table: false}), ArticleTable.configure({resizable: true, handleWidth: 8, cellMinWidth: 70}), TextStyle, Color,
     ],
     editorProps: {attributes: {role: 'textbox', 'aria-label': 'Nội dung bài viết', 'aria-multiline': 'true', 'aria-required': String(required), 'data-placeholder': 'Viết nội dung bài viết…'}},
     onUpdate: ({editor: current}) => {
