@@ -1152,7 +1152,8 @@ html.lvd-admin .lvd-article-editor .lvd-editor-group select:not([multiple]):not(
 .lvd-article-editor .tiptap hr{margin:30px 0;border:0;border-top:1px solid #484848}
 .lvd-article-editor .tiptap img{display:block;max-width:100%;height:auto;margin:24px 0;border-radius:4px;background-color:#f4f4f4;background-image:repeating-conic-gradient(#d8d8d8 0% 25%,#f4f4f4 0% 50%);background-size:16px 16px}
 .lvd-article-editor .tiptap .ProseMirror-selectednode{outline:2px solid #aaa;outline-offset:3px}
-.lvd-article-editor .tiptap .tableWrapper{max-width:100%;overflow-x:auto;overflow-y:hidden;margin:24px 0}
+.lvd-article-editor .tiptap .tableWrapper{max-width:100%;overflow-x:auto;overflow-y:hidden;margin:24px 0;scrollbar-width:none}
+.lvd-article-editor .tiptap .tableWrapper::-webkit-scrollbar{display:none}
 .lvd-article-editor .tiptap table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}
 .lvd-article-editor .tiptap :is(td,th){position:relative;min-width:70px;padding:9px 12px;border:1px solid #555;vertical-align:top;text-align:left}
 .lvd-article-editor .tiptap :is(td,th)>:last-child{margin-bottom:0}
