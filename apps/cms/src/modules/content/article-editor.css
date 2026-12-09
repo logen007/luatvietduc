@@ -48,7 +48,7 @@ html.lvd-admin .lvd-article-editor .lvd-editor-group select:not([multiple]):not(
 .lvd-article-editor .tiptap .tableWrapper::-webkit-scrollbar{display:none}
 .lvd-article-editor .tiptap table{width:100%;border-collapse:collapse;table-layout:fixed;margin:0}
 .lvd-article-editor .tiptap :is(td,th){position:relative;min-width:70px;padding:9px 12px;border:1px solid #555;vertical-align:top;text-align:left}
-.lvd-article-editor .tiptap :is(td,th)>:last-child{margin-bottom:0}
+.lvd-article-editor .tiptap :is(td,th)>:nth-last-child(1 of :not(.column-resize-handle)){margin-bottom:0}
 .lvd-article-editor .tiptap th{background:#292929;font-weight:600}
 .lvd-article-editor .tiptap .selectedCell::after{position:absolute;inset:0;z-index:2;background:#ffffff15;content:'';pointer-events:none}
 .lvd-article-editor .tiptap .column-resize-handle{position:absolute;top:0;right:0;bottom:0;width:4px;z-index:3;background:#587ca5;pointer-events:none}
