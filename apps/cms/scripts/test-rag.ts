@@ -40,7 +40,7 @@ export async function testRag(payload:Payload,owner:User,support:User){
   assert.ok(data.systemInstruction.parts[0].text.includes('Synthetic policy marker'),'Approved operator rules reach the instruction channel');
   if(gate)await gate();
   requests.push({task:'generate',text:JSON.stringify(prompt)});
-  const selection={kind:'answer',passages:prompt.sources.slice(0,1).flatMap((s:any)=>s.text.split(/\n\s*\n/).map((quote:string)=>({key:s.key,quote:invalid?'Invented unsupported legal statement.':quote})))};
+  const selection={kind:'answer',passages:prompt.sources.slice(0,1).flatMap((s:any)=>s.paragraphs.map((_:string,paragraphIndex:number)=>({key:s.key,paragraphIndex:invalid?999999:paragraphIndex})))};
   return json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(selection)}]}}]});
  };
  async function indexSource(){await pool.query("UPDATE lvd_rag_jobs SET status='pending',available_at=now()-interval '2 days' WHERE source_id=$1",[source.id]);await indexNext();}

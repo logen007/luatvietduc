@@ -43,9 +43,9 @@ export async function testRagMatrix(payload:Payload,owner:User,support:User){
   prompts.push(prompt);
   assert.ok(prompt.sources.every((source:any)=>allowed.includes(Number(source.key.split('-')[1]))),'Only allowed retrieval candidates enter selection');
   if(gate)await gate();
-  let value:any=mode==='handoff'?{kind:'handoff'}:mode==='clarify'?{kind:'clarify-details',detail:'timeline'}:{kind:'answer',passages:prompt.sources.filter((source:any)=>selected.includes(Number(source.key.split('-')[1]))).flatMap((source:any)=>source.text.split(/\n\s*\n/).map((quote:string)=>({key:source.key,quote})))};
-  if(mode==='invented')value={kind:'answer',passages:[{key:prompt.sources[0].key,quote:'Invented statement which never existed in any approved content.'}]};
-  if(mode==='wrong-source')value={kind:'answer',passages:[{key:'source-999999999',quote:prompt.sources[0].text.split(/\n\s*\n/)[0]}]};
+  let value:any=mode==='handoff'?{kind:'handoff'}:mode==='clarify'?{kind:'clarify-details',detail:'timeline'}:{kind:'answer',passages:prompt.sources.filter((source:any)=>selected.includes(Number(source.key.split('-')[1]))).flatMap((source:any)=>source.paragraphs.map((_:string,paragraphIndex:number)=>({key:source.key,paragraphIndex})))};
+  if(mode==='invented')value={kind:'answer',passages:[{key:prompt.sources[0].key,paragraphIndex:999999}]};
+  if(mode==='wrong-source')value={kind:'answer',passages:[{key:'source-999999999',paragraphIndex:0}]};
   if(mode==='omit-condition')value.passages=value.passages.slice(0,1);
   if(mode==='fragment'||mode==='fragment-without-condition')value.passages[0].quote=value.passages[0].quote.slice(0,35);
   if(mode==='fragment-without-condition')value.passages=value.passages.slice(0,1);
