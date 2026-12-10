@@ -18,11 +18,12 @@ function bankIdentityExpiryHeading(question:string,context:string){
   &&/\bhet (?:han|hieu luc)\b/.test(full)&&/\b(?:tai khoan|ngan hang)\b/.test(full);
  const asksEffects=/\b(?:het han|het hieu luc)\b/.test(latest)&&/\b(?:anh huong|giao dich|rut tien|tai khoan)\b/.test(latest);
  const asksUpdate=/\b(?:the moi|can cuoc moi|cccd moi)\b/.test(latest)&&/\b(?:cap nhat|giao dich lai|rut tien lai)\b/.test(latest);
- if(expiredBankID&&(asksEffects||asksUpdate))return headingKey('Khi giấy tờ tùy thân hết hạn trong lúc đang sử dụng tài khoản');
+ if(expiredBankID&&(asksEffects||asksUpdate))return {key:headingKey('Khi giấy tờ tùy thân hết hạn trong lúc đang sử dụng tài khoản'),includeUpdate:asksUpdate};
 }
 async function exactArticleSection(question:string,scopes:string[],context:string):Promise<Retrieval|null>{
  if(!/[?？]\s*$/.test(question)||question.length>300||question.includes('\n'))return null;
- const key=bankIdentityExpiryHeading(question,context)??headingKey(question.replace(/？\s*$/,'?'));
+ const bankMatch=bankIdentityExpiryHeading(question,context);
+ const key=bankMatch?.key??headingKey(question.replace(/？\s*$/,'?'));
  if(key.length<20)return null;
  const rows=(await pool.query(`SELECT k.*,j.indexed_revision FROM knowledge k
   JOIN lvd_rag_jobs j ON j.source_id=k.id AND j.status='ready' AND j.indexed_revision IS NOT NULL
@@ -34,7 +35,13 @@ async function exactArticleSection(question:string,scopes:string[],context:strin
  const matches=rows.flatMap(source=>{
   if(!eligible(source)||faqRevision(source)!==source.indexed_revision||!validSourceURL(source))return [];
   const text=articleSection(source.body,heading=>headingKey(heading)===key);
-  return text&&text.length<=MAX_EVIDENCE_CHARS?[{source,text}]:[];
+  if(!text)return [];
+  // The expiry subsection describes suspension. The same article explains
+  // what to do with the replacement card in its conclusion.
+  const update=bankMatch?.includeUpdate?articleSection(source.body,heading=>headingKey(heading)==='ket luan')?.split(/\n\s*\n/)
+   .find(paragraph=>/\bsau khi cap doi the\b.*\bcap nhat thong tin voi ngan hang\b/.test(normalizeQuestion(paragraph))):undefined;
+  const evidence=[text,update].filter(Boolean).join('\n\n');
+  return evidence.length<=MAX_EVIDENCE_CHARS?[{source,text:evidence}]:[];
  });
  if(matches.length!==1)return null;
  const {source,text}=matches[0];
