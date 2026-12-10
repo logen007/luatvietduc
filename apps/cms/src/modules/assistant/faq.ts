@@ -17,7 +17,7 @@ function requestsPerson(question:string){
  let requested=false;
  for(const sentence of question.split(/[\n;.!?]|\b(?:nhung|ma|tuy nhien)\b/)){
   // A fallback condition is not a request to transfer the current turn.
-  const conditional=/\b(neu|khi|chi khi|tru khi)\b/.test(sentence)&&/\b(khong (?:the )?tra loi|khong co (?:cau tra loi|kien thuc|du lieu|can cu)|khong (?:the )?giai dap|khong tim|khong du (?:thong tin|kien thuc|du lieu)|khong ho tro duoc|(?:neu|khi) can(?: thiet)?)\b/.test(sentence);
+  const conditional=/\b(neu|khi|chi khi|tru khi)\b/.test(sentence)&&/\b(khong (?:the )?tra loi|khong co (?:nguon|cau tra loi|kien thuc|du lieu|can cu)|khong (?:the )?giai dap|khong tim|khong du (?:thong tin|kien thuc|du lieu)|khong ho tro duoc|(?:neu|khi) can(?: thiet)?)\b/.test(sentence);
   if(conditional)continue;
   for(const clause of sentence.split(',')){
    const active=clause.replace(declined,' ').trim();

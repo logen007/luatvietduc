@@ -117,6 +117,7 @@ test('bank ID expiry paraphrases and contextual follow-ups use the same approved
  assert.equal((await findExactArticleSection(paraphrase,'VN')).evidence[0].text,body);
  assert.equal((await findExactArticleSection(shortFollowup,'VN',`Hội thoại trước:\n${paraphrase}\nCâu hỏi tiếp: ${shortFollowup}`)).directExcerpt,update);
  const notice='Ngân hàng có báo trước khi giấy tờ trong hồ sơ sắp hết hạn không?';
+ assert.equal((await findExactArticleSection('Tôi chưa cần gặp chuyên viên, chỉ muốn hiểu vì sao căn cước hết hạn ảnh hưởng giao dịch ngân hàng ở Việt Nam.','VN')).evidence[0].text,body);
  assert.equal((await findExactArticleSection(notice,'VN')).directExcerpt,body);
  const suspend='Trong thời gian giấy tờ hết hạn, những giao dịch nào bị dừng?';
  assert.equal((await findExactArticleSection(suspend,'VN',`Hội thoại trước:\n${notice}\nCâu hỏi tiếp: ${suspend}`)).directExcerpt,body);
@@ -189,6 +190,19 @@ test('a public lookup can recover strong term matches but never a stale approved
  assert.ok((await retrieve(question,'VN',connection,[],true)).evidence[0].text.includes(body));
  revision='stale';
  assert.equal((await retrieve(question,'VN',connection,[],true)).evidence.length,0);
+});
+
+test('questions about birthplace and passport correction select distinct approved sections',async t=>{
+ const compare='Synthetic approved comparison between birthplace and registration place.';
+ const passport='Synthetic approved guidance for replacing a passport containing incorrect data.';
+ const source={id:55,title:'Đối chiếu giấy tờ',body:`<div data-lvd-richtext="1"><h3>2.3. Những thông tin cần đối chiếu</h3><p>${compare}</p><h3>4.2. Đề nghị cấp hộ chiếu mới khi hộ chiếu ghi sai</h3><p>${passport}</p></div>`,question_aliases:null,jurisdiction:'BOTH',source_url:'https://example.invalid/identity',updated_at:new Date('2026-11-01'),effective_from:new Date('2020-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null,approved:true,_status:'published',entry_type:'knowledge',article_origin_id:11};
+ t.mock.method(pool,'query',async()=>({rows:[{...source,indexed_revision:faqRevision(source)}]}));
+ const first='Hộ chiếu ghi nơi sinh khác mục nơi đăng ký khai sinh trên căn cước. Có phải có sai sót không?';
+ const second='Cần đối chiếu hai mục với giấy nào?';
+ assert.equal((await findExactArticleSection(first,'BOTH')).directExcerpt,compare);
+ assert.equal((await findExactArticleSection(second,'BOTH',`Hội thoại trước:\n${first}\nCâu hỏi tiếp: ${second}`)).directExcerpt,compare);
+ assert.equal(await findExactArticleSection(second,'BOTH'),null);
+ assert.equal((await findExactArticleSection('Họ trên hộ chiếu Việt Nam bị ghi sai nhưng giấy khai sinh đúng. Làm thủ tục gì?','BOTH')).directExcerpt,passport);
 });
 
 test('retrieval keeps complete long approved articles within the total evidence budget',async t=>{

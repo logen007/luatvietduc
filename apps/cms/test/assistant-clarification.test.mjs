@@ -138,3 +138,10 @@ test('declining personal case assessment does not trigger staff-only handling',a
  assert.equal(requiresHuman('Tôi chỉ hỏi để hiểu khái niệm cư trú thuế, không cần xét hồ sơ cá nhân.'),false);
  assert.equal(requiresHuman('Tôi muốn bạn kiểm tra giúp hồ sơ cá nhân.'),true);
 });
+
+
+test('an instruction to use a specialist only if sources are missing is conditional',async()=>{
+ const {explicitlyRequestsHuman}=await import('../src/modules/assistant/faq.ts');
+ assert.equal(explicitlyRequestsHuman('Nếu không có nguồn thì mới chuyển chuyên viên. Xin hỏi cách sao y hộ chiếu ở Việt Nam.'),false);
+ assert.equal(explicitlyRequestsHuman('Nếu không có nguồn thì mới chuyển chuyên viên. Bây giờ tôi muốn gặp chuyên viên.'),true);
+});
