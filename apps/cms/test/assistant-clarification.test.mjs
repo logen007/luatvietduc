@@ -155,3 +155,15 @@ test('an instruction to use a specialist only if sources are missing is conditio
  assert.equal(explicitlyRequestsHuman('Nếu không có nguồn thì mới chuyển chuyên viên. Xin hỏi cách sao y hộ chiếu ở Việt Nam.'),false);
  assert.equal(explicitlyRequestsHuman('Nếu không có nguồn thì mới chuyển chuyên viên. Bây giờ tôi muốn gặp chuyên viên.'),true);
 });
+
+
+test('asking whether a relative can perform a procedure does not request a staff handoff',async()=>{
+ const {explicitlyRequestsHuman}=await import('../src/modules/assistant/faq.ts');
+ assert.equal(explicitlyRequestsHuman('Nếu hai bên chưa thể cùng có mặt, có thể nhờ người thân đi nhận giấy kết hôn ở Việt Nam không?'),false);
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ assert.equal(isPublicSourceLookup('Nếu hai bên chưa thể cùng có mặt, có thể nhờ người thân đi nhận giấy kết hôn ở Việt Nam không?'),true);
+ assert.equal(isPublicSourceLookup('Có thể nhờ người thân đi nhận giấy kết hôn không?'),false);
+ assert.equal(explicitlyRequestsHuman('Có thể nhờ người khác nộp hồ sơ không?'),false);
+ assert.equal(explicitlyRequestsHuman('Cho tôi gặp người với.'),true);
+ assert.equal(explicitlyRequestsHuman('Tôi muốn gặp chuyên viên về thủ tục kết hôn.'),true);
+});

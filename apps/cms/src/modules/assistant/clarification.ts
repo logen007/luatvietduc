@@ -170,7 +170,7 @@ export function isPublicSourceLookup(question:string){
   &&/\b(?:dua vao dau|can cu nao|giong nhau|khac nhau|co phai|co tu dong|co the|tinh the nao|tinh tu|tinh thue|tinh giam|tu khi nao|mat chua|la gi|khai niem|neu)\b/.test(latest)
   &&!/\b(?:truong hop cua|ho so cua|cua toi|cua minh|toi dang|toi da|giup toi|mein\w*)\b/.test(text);
  if(publicConcept&&countryState(state.countryText).known)return true;
- const checklist=/\b(?:giay(?: to)? gi|giay to nao|can (?:gi|mang|nop|xuat trinh|khai)|tu khi nao|thoi diem nao|(?:lam|nop|den) o dau|o dau|mat bao lau|ai co the|unterlagen|dokumente|welche|ab wann)\b/;
+ const checklist=/\b(?:giay(?: to)? gi|giay to nao|can (?:gi|mang|nop|xuat trinh|khai)|tu khi nao|thoi diem nao|(?:lam|nop|den) o dau|o dau|mat bao lau|ai co the|nho (?:nguoi than|nguoi khac) (?:di )?(?:nop|nhan)|unterlagen|dokumente|welche|ab wann)\b/;
  return countryState(state.countryText).known
   &&/\b(?:cong chung|chung thuc|sao y|mo tai khoan|giay khai sinh|cap doi the can cuoc|doi the can cuoc|ket hon|beglaubigung|kontoeroffnung)\b/.test(text)
   &&checklist.test(latest)

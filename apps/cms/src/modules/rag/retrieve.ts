@@ -61,13 +61,22 @@ function identityDocumentComparison(question:string,context:string){
   &&/\bho chieu viet nam\b/.test(previous)&&/\b(?:ghi sai|bi sai)\b/.test(previous);
  if(wrongPassport||agencyAbroad)return headingKey('Đề nghị cấp hộ chiếu mới khi hộ chiếu ghi sai');
 }
+function estateNotarizationHeading(question:string,context:string){
+ const latest=headingKey(question);
+ const previous=headingKey(context.split('\nCâu hỏi tiếp: ')[0].split('\n\n').at(-1)||'');
+ const heading=headingKey('Công chứng văn bản phân chia di sản');
+ const asksDocuments=/\b(?:giay to gi|giay to nao|ho so gom|ho so can)\b/.test(latest);
+ const asksDraft=/\b(?:du thao|soan thao)\b/.test(latest)&&/\b(?:chua soan|chua co|khong co|khong soan)\b/.test(latest);
+ if((latest.includes(heading)&&asksDocuments)||(previous.includes(heading)&&asksDraft))return heading;
+}
 async function exactArticleSection(question:string,scopes:string[],context:string):Promise<Retrieval|null>{
  if(question.length>300||question.includes('\n'))return null;
  const bankMatch=bankIdentityExpiryHeading(question,context);
  const correction=identityCorrectionHeading(question,context);
  const notary=notarizedIdentityHeading(question,context);
  const identity=identityDocumentComparison(question,context);
- const alias=bankMatch?.key??correction??notary??identity;
+ const estateNotary=scopes.includes('VN')&&scopes.length<3?estateNotarizationHeading(question,context):undefined;
+ const alias=bankMatch?.key??correction??notary??identity??estateNotary;
  if(!alias&&!/[?？]\s*$/.test(question))return null;
  const key=alias??headingKey(question.replace(/？\s*$/,'?'));
  if(key.length<20)return null;

@@ -205,6 +205,20 @@ test('questions about birthplace and passport correction select distinct approve
  assert.equal((await findExactArticleSection('Họ trên hộ chiếu Việt Nam bị ghi sai nhưng giấy khai sinh đúng. Làm thủ tục gì?','BOTH')).directExcerpt,passport);
 });
 
+test('estate notarization checklist and draft follow-up select the same approved subsection',async t=>{
+ const checklist='Synthetic approved checklist for notarization and the exception if no draft exists.';
+ const source={id:56,title:'Thừa kế theo di chúc',body:`<div data-lvd-richtext="1"><h3>3.2. Phân chia theo di chúc</h3><p>Other inheritance material.</p><h3>3.3. Công chứng văn bản phân chia di sản</h3><p>${checklist}</p></div>`,question_aliases:null,jurisdiction:'VN',source_url:'https://example.invalid/estate',updated_at:new Date('2026-11-01'),effective_from:new Date('2020-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null,approved:true,_status:'published',entry_type:'knowledge',article_origin_id:12};
+ t.mock.method(pool,'query',async(_sql,[key])=>{
+  if(key!=='cong chung van ban phan chia di san')return {rows:[]};
+  return {rows:[{...source,indexed_revision:faqRevision(source)}]};
+ });
+ const first='Muốn công chứng văn bản phân chia di sản tại Việt Nam cần giấy tờ gì?';
+ const next='Nếu người yêu cầu chưa soạn dự thảo thì sao?';
+ assert.equal((await findExactArticleSection(first,'BOTH')).evidence[0].text,checklist);
+ assert.equal((await findExactArticleSection(next,'BOTH',`Hội thoại trước:\n${first}\nCâu hỏi tiếp: ${next}`)).evidence[0].text,checklist);
+ assert.equal(await findExactArticleSection(next,'BOTH'),null);
+});
+
 test('retrieval keeps complete long approved articles within the total evidence budget',async t=>{
  const values=Array.from({length:DIMENSIONS},(_,index)=>index===0?1:0);
  const rows=[1,2,3].map(id=>{
