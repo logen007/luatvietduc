@@ -29,7 +29,7 @@ function fixture(t,options={}){
  const c={id:'11111111-2222-4333-8444-555555555555',guest_hash:'synthetic-guest',user_id:null,state:'queued',ai_enabled:true,version:1,jurisdiction:'BOTH',retain_history:Boolean(options.retained),guest_expiry_enabled:!options.retained};
  const current={id:9,body:options.body||'foo bar baz?',metadata:options.consented===false?null:{aiConsent:{version:CONSENT_VERSION}}};
  const provider={enabled:options.connected!==false,version:1,encrypted_values:seal('ai',{apiKey:'synthetic',model:'synthetic-model'})};
- const state={conversation:c,current,provider,replies:[],admissions:0,assessments:0,embeddings:0,order:[],rules:[],intakePrompts:[]};
+ const state={conversation:c,current,provider,replies:[],admissions:0,assessments:0,embeddings:0,order:[],rules:[],intakePrompts:[],providerMissing:Boolean(options.providerMissing)};
  const query=async(sql,args=[])=>{
   if(['BEGIN','COMMIT','ROLLBACK'].includes(sql)||sql.startsWith('SELECT pg_advisory_xact_lock_shared'))return {rows:[],rowCount:0};
   if(sql.startsWith('SELECT * FROM lvd_conversations'))return {rows:[{...c}],rowCount:1};
@@ -46,7 +46,7 @@ function fixture(t,options={}){
    return {rows,rowCount:rows.length};
   }
   if(sql.startsWith('UPDATE lvd_conversations SET ai_generation=')){c.ai_generation=args[1];return {rows:[],rowCount:1};}
-  if(sql.startsWith('SELECT * FROM lvd_integrations')||sql.startsWith('SELECT enabled,version FROM lvd_integrations'))return {rows:[provider],rowCount:1};
+  if(sql.startsWith('SELECT * FROM lvd_integrations')||sql.startsWith('SELECT enabled,version FROM lvd_integrations'))return state.providerMissing?{rows:[],rowCount:0}:{rows:[provider],rowCount:1};
   if(sql.startsWith('SELECT id,title,body,updated_at'))return {rows:state.rules,rowCount:state.rules.length};
   if(sql.startsWith('SELECT k.*,j.indexed_revision FROM knowledge k'))return {rows:options.source?[options.source]:[]};
   if(sql.startsWith('SELECT * FROM knowledge WHERE id='))return {rows:options.source?[options.source]:[]};
@@ -532,4 +532,22 @@ test('intake quota rejection stops the remaining provider calls in that turn',as
  assert.equal(state.replies[0].metadata.kind,'clarify');
  assert.match(state.replies[0].body,/tạm giới hạn/);
  assert.equal(state.conversation.ai_enabled,true);
+});
+
+test('environment-backed assessment is retained unless an administrator saves a provider during generation',async t=>{
+ for(const field of ['GEMINI_API_KEY','GEMINI_MODEL']){
+  const original=process.env[field];
+  process.env[field]='synthetic-environment-only';
+  t.after(()=>{if(original===undefined)delete process.env[field];else process.env[field]=original;});
+ }
+ const question='Bạn muốn kiểm tra bước nộp tài liệu hay bước nhận kết quả?';
+ const options={body:'Xin giải thích về thời gian chấp hành án?',providerMissing:true,assessment:{status:'needs_details',detail:'situation',question}};
+ const state=fixture(t,options);
+ await state.run();
+ assert.equal(state.assessments,1);
+ assert.equal(state.replies[0].body,question);
+ t.mock.restoreAll();
+ const changed=fixture(t,{...options,onAssess:value=>{value.providerMissing=false;}});
+ await changed.run();
+ assert.equal(changed.replies[0].body,intakeUnavailableText(options.body));
 });

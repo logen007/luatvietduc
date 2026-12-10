@@ -17,6 +17,10 @@ import {activeAnswerRules,rulesRevision,type AnswerRule} from './rules';
 import {answerCitation} from '../knowledge/citations';
 type Policy={customerAIEnabled?:boolean|null;chatEnabled?:boolean|null;aiMaxOutputTokens?:number|null};
 type Formatter=(faq:Faq,connection:Record<string,string>,maxTokens:number,rules?:AnswerRule[])=>Promise<string>;
+function providerChanged(provider:{enabled:boolean;version:number}|undefined,version:number|undefined){
+ // The environment-backed connection is active only while no saved row exists.
+ return version===undefined?Boolean(provider):!provider?.enabled||provider.version!==version;
+}
 const handoffText=(question:string)=>clarificationLanguage(question)==='de'
  ?'Ich habe das Gespräch an eine Fachkraft weitergeleitet. Sie kann Ihnen hier antworten.'
  :'Câu hỏi này cần chuyên viên xem xét thêm. Mình đã chuyển cuộc trò chuyện để chuyên viên tiếp tục hỗ trợ tại đây.';
@@ -171,7 +175,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    const currentRules=await activeAnswerRules(work.country,ruleQuestion,db,true);
    if(rulesRevision(currentRules)!==rulesRevision(rules)){answer=null;invalidAssessment=assessed;modelTitle=undefined;}
   }
-  if(answer&&(assessed||documentGenerated)||modelTitle){const provider=(await db.query("SELECT enabled,version FROM lvd_integrations WHERE provider='ai' FOR SHARE")).rows[0];if(!provider?.enabled||provider.version!==providerVersion){answer=null;invalidAssessment=assessed;modelTitle=undefined;}}
+  if(answer&&(assessed||documentGenerated)||modelTitle){const provider=(await db.query("SELECT enabled,version FROM lvd_integrations WHERE provider='ai' FOR SHARE")).rows[0];if(providerChanged(provider,providerVersion)){answer=null;invalidAssessment=assessed;modelTitle=undefined;}}
   if(invalidAssessment&&(initial||semanticUnknown||!work.retainHistory&&!intake.topic)){qualification='needs_details';const local=fallback();clarificationKey=local.key;answer=semanticUnknown?local.text:clarify(local);}
   if(answer&&(localClarification||documentMode)||modelTitle){
    const settings=(await db.query('SELECT customer_a_i_enabled,chat_enabled FROM site_settings LIMIT 1 FOR SHARE')).rows[0];
@@ -183,14 +187,13 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    const provider=(await db.query("SELECT enabled,version FROM lvd_integrations WHERE provider='ai' FOR SHARE")).rows[0];
    const unambiguous=(await db.query("SELECT id FROM knowledge WHERE entry_type='knowledge' AND lvd_knowledge_keys(title,question_aliases) @> ARRAY[lvd_question_key($1)] AND jurisdiction=ANY($2::enum_knowledge_jurisdiction[]) AND approved AND _status='published' AND effective_from<=now() AND review_due_at>now() AND (expires_at IS NULL OR expires_at>now()) ORDER BY id LIMIT 2",[work.question,sourceScopes(work.country,work.question)])).rows;
    if(unambiguous.length!==1||unambiguous[0].id!==faq.id)answer=null;
-   const providerChanged=providerVersion===undefined?Boolean(provider):!provider?.enabled||provider.version!==providerVersion;
-   if(!current||!eligible(current)||!sourceInScope(current.jurisdiction,work.country,work.question)||!matchesQuestion(work.question,current)||faqRevision(current)!==faqRevision(faq)||settings?.customer_a_i_enabled===false||settings?.chat_enabled===false||providerChanged)answer=null;
+   if(!current||!eligible(current)||!sourceInScope(current.jurisdiction,work.country,work.question)||!matchesQuestion(work.question,current)||faqRevision(current)!==faqRevision(faq)||settings?.customer_a_i_enabled===false||settings?.chat_enabled===false||providerChanged(provider,providerVersion))answer=null;
   }
   if(answer&&rag){
    const question=questionWithHistory(work.intakeQuestion,work.context);
    const settings=(await db.query('SELECT customer_a_i_enabled,chat_enabled FROM site_settings LIMIT 1 FOR SHARE')).rows[0];
    const provider=(await db.query("SELECT enabled,version FROM lvd_integrations WHERE provider='ai' FOR SHARE")).rows[0];
-   if(!provider?.enabled||provider.version!==providerVersion||settings?.customer_a_i_enabled===false||settings?.chat_enabled===false)answer=null;
+   if(providerChanged(provider,providerVersion)||settings?.customer_a_i_enabled===false||settings?.chat_enabled===false)answer=null;
    // Recheck all citations immediately before sending, including the durable index generation.
    for(const source of [...ragSources].sort((a,b)=>a.id-b.id)){
     const current=(await db.query('SELECT * FROM knowledge WHERE id=$1 FOR SHARE',[source.id])).rows[0] as Faq|undefined;
