@@ -101,7 +101,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    if(requiresHuman(question)){unqualifiedAssessment=false;throw new Error('Specialist required');}
    let assessment;
    try{if(!exact&&!sourceLookup)assessment=await assessIntake(question,connection,rules,{asked:work.clarificationKeys,required:required?.key,requiredQuestion:required?.text});}catch(error){
-    if(unqualifiedAssessment)throw error;
+    if(unqualifiedAssessment||error instanceof Error&&error.message==='Provider quota')throw error;
     console.info('Intake assessment unavailable; using local completeness gate');
    }
    unqualifiedAssessment=false;

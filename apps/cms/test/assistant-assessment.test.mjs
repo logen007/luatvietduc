@@ -68,7 +68,7 @@ function fixture(t,options={}){
  t.mock.method(globalThis,'fetch',async(url,init)=>{
   const body=JSON.parse(init?.body||'{}'),prompt=body.contents&&JSON.parse(body.contents[0].parts[0].text);
   if(prompt?.phase==='intake'){
-   state.assessments++;state.intakePrompts.push(prompt);state.order.push('assess');options.onAssess?.(state);if(options.unavailable)throw new Error('Synthetic provider unavailable');
+   state.assessments++;state.intakePrompts.push(prompt);state.order.push('assess');options.onAssess?.(state);if(options.quotaAssessment)return Response.json({}, {status:429});if(options.unavailable)throw new Error('Synthetic provider unavailable');
    return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(options.assessment||{status:'ready'})}]}}]});
   }
   if(prompt?.sources&&options.source){
@@ -519,6 +519,17 @@ test('a quota rejection after intake preserves the conversation and offers a ret
  await state.run();
  assert.equal(state.replies[0].metadata.kind,'clarify');
  assert.equal(state.replies[0].metadata.clarificationKey,'intake.unavailable');
+ assert.match(state.replies[0].body,/tạm giới hạn/);
+ assert.equal(state.conversation.ai_enabled,true);
+});
+
+test('intake quota rejection stops the remaining provider calls in that turn',async t=>{
+ const state=fixture(t,{body:'Tôi muốn đầu tư thành lập GmbH tại Đức, đang chuẩn bị và muốn biết thủ tục.',retained:true,quotaAssessment:true});
+ await state.run();
+ assert.equal(state.assessments,1);
+ assert.equal(state.embeddings,0);
+ assert.equal(state.admissions,0);
+ assert.equal(state.replies[0].metadata.kind,'clarify');
  assert.match(state.replies[0].body,/tạm giới hạn/);
  assert.equal(state.conversation.ai_enabled,true);
 });
