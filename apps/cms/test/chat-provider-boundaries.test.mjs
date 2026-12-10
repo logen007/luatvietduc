@@ -116,6 +116,15 @@ test('bank ID expiry paraphrases and contextual follow-ups use the same approved
  const shortFollowup='Thẻ thay thế đã có rồi, bước tiếp theo với ngân hàng là gì?';
  assert.equal((await findExactArticleSection(paraphrase,'VN')).evidence[0].text,body);
  assert.equal((await findExactArticleSection(shortFollowup,'VN',`Hội thoại trước:\n${paraphrase}\nCâu hỏi tiếp: ${shortFollowup}`)).directExcerpt,update);
+ const notice='Ngân hàng có báo trước khi giấy tờ trong hồ sơ sắp hết hạn không?';
+ assert.equal((await findExactArticleSection(notice,'VN')).directExcerpt,body);
+ const suspend='Trong thời gian giấy tờ hết hạn, những giao dịch nào bị dừng?';
+ assert.equal((await findExactArticleSection(suspend,'VN',`Hội thoại trước:\n${notice}\nCâu hỏi tiếp: ${suspend}`)).directExcerpt,body);
+ const electronic='Đã có căn cước còn hạn thì chuyển tiền qua ứng dụng ngân hàng có cần đối chiếu gì nữa không?';
+ const atm='Còn rút bằng thẻ vật lý ở máy ATM?';
+ assert.equal((await findExactArticleSection(electronic,'VN')).directExcerpt,body);
+ assert.equal((await findExactArticleSection(atm,'VN',`Hội thoại trước:\n${electronic}\nCâu hỏi tiếp: ${atm}`)).directExcerpt,body);
+
 });
 
 test('identity correction follow-up uses the approved card subsection with its qualifications',async t=>{
@@ -127,6 +136,59 @@ test('identity correction follow-up uses the approved card subsection with its q
  const context=`Hội thoại trước:\nNăm sinh trên căn cước và giấy khai sinh khác nhau.\nCâu hỏi tiếp: ${next}`;
  assert.equal((await findExactArticleSection(next,'VN',context)).directExcerpt,body);
  assert.equal(await findExactArticleSection(next,'VN'),null);
+});
+
+test('a follow-up can recover its previous published article only at the cited revision',async t=>{
+ const source={id:52,title:'Hồ sơ đã duyệt',body:'Synthetic approved passage from the same conversation topic.',question_aliases:null,jurisdiction:'VN',source_url:'https://example.invalid/source',updated_at:new Date('2026-11-01'),effective_from:new Date('2020-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null,approved:true,_status:'published',entry_type:'knowledge',article_origin_id:8};
+ const indexed_revision=faqRevision(source),revision=source.updated_at.toISOString()+'#'+indexed_revision.slice(0,12);
+ const values=Array.from({length:DIMENSIONS},(_,index)=>index===0?1:0);
+ t.mock.method(globalThis,'fetch',async url=>url.endsWith(':embedContent')?Response.json({embedding:{values}}):Response.json({result:{points:[]}}));
+ t.mock.method(pool,'query',async(sql,args)=>{
+  assert.match(sql,/j.status='ready'/);
+  assert.deepEqual(args,[[52],['VN','BOTH']]);
+  return {rows:[{...source,indexed_revision}]};
+ });
+ const followup='Hội thoại trước:\nQuy trình tại Việt Nam.\nCâu hỏi tiếp: Cần chuẩn bị giấy tờ nào?';
+ assert.equal((await retrieve(followup,'VN',connection,[{id:52,revision}])).evidence[0].text,source.body);
+ assert.equal((await retrieve(followup,'VN',connection,[{id:52,revision:'stale'}])).evidence.length,0);
+ assert.equal((await retrieve(followup,'VN',connection)).evidence.length,0);
+});
+
+test('a contextual electronic ID question retains both date-dependent notary rules',async t=>{
+ const heading='Công chứng hợp đồng mua bán, ủy quyền cần xuất trình giấy tờ tùy thân nào?';
+ const current='Quy định hiện hành về giấy tờ tùy thân.';
+ const later='Quy định mới áp dụng từ ngày có hiệu lực.';
+ const source={id:53,title:'Giấy tờ khi công chứng',body:`<div data-lvd-richtext="1"><h2>4. ${heading}</h2><h3>4.1. Hiện hành</h3><p>${current}</p><h3>4.2. Thay đổi</h3><p>${later}</p></div>`,question_aliases:null,jurisdiction:'VN',source_url:'https://example.invalid/notary',updated_at:new Date('2026-11-01'),effective_from:new Date('2020-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null,approved:true,_status:'published',entry_type:'knowledge',article_origin_id:9};
+ const fallback='dinh danh dien tu duoc tinh den the nao';
+ t.mock.method(pool,'query',async(_sql,[key])=>({rows:key===fallback?[]:[{...source,indexed_revision:faqRevision(source)}]}));
+ const next='Định danh điện tử được tính đến thế nào?';
+ const context=`Hội thoại trước:\nMang giấy tờ gì khi đi công chứng hợp đồng mua bán tại Việt Nam?\nCâu hỏi tiếp: ${next}`;
+ const found=await findExactArticleSection(next,'VN',context);
+ assert.ok(found.directExcerpt.includes(current)&&found.directExcerpt.includes(later));
+ assert.equal(await findExactArticleSection(next,'VN'),null);
+});
+
+test('a public lookup can recover strong term matches but never a stale approved index revision',async t=>{
+ const heading='Tiền lương trong và ngoài Việt Nam';
+ const body='Synthetic approved paragraph about cross-border wages and income tax.';
+ const article={id:54,title:'Thuế tiền lương',body:`<div data-lvd-richtext="1"><h2>${heading}</h2><p>${body}</p></div>`,question_aliases:null,jurisdiction:'VN',source_url:'https://example.invalid/tax',updated_at:new Date('2026-11-01'),effective_from:new Date('2020-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null,approved:true,_status:'published',entry_type:'knowledge',article_origin_id:10};
+ const values=Array.from({length:DIMENSIONS},(_,index)=>index===0?1:0);
+ t.mock.method(globalThis,'fetch',async url=>url.endsWith(':embedContent')?Response.json({embedding:{values}}):Response.json({result:{points:[]}}));
+ let checked=0,revision=faqRevision(article);
+ t.mock.method(pool,'query',async(sql,args)=>{
+  if(sql.includes('position($1'))return {rows:[]};
+  checked++;
+  assert.match(sql,/c.revision=j.indexed_revision/);
+  assert.deepEqual(args[1],['VN','BOTH']);
+  assert.ok(args[0].includes('thue')&&args[2]>=4);
+  return {rows:[{...article,matched_passage:body,indexed_revision:revision}]};
+ });
+ const question='Ở Việt Nam, cá nhân cư trú tính thuế tiền lương phát sinh ngoài lãnh thổ?';
+ assert.deepEqual((await retrieve(question,'VN',connection)).evidence,[]);
+ assert.equal(checked,0);
+ assert.ok((await retrieve(question,'VN',connection,[],true)).evidence[0].text.includes(body));
+ revision='stale';
+ assert.equal((await retrieve(question,'VN',connection,[],true)).evidence.length,0);
 });
 
 test('retrieval keeps complete long approved articles within the total evidence budget',async t=>{

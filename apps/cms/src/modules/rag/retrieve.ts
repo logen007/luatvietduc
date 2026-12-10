@@ -14,11 +14,19 @@ function bankIdentityExpiryHeading(question:string,context:string){
  const latest=headingKey(question);
  const previous=context.split("\nCâu hỏi tiếp: ")[0].split("\n\n").at(-1)||"";
  const full=headingKey(previous+" "+question);
+ const bankHeading=headingKey('Khi giấy tờ tùy thân hết hạn trong lúc đang sử dụng tài khoản');
+ const notice=/\bngan hang\b/.test(full)&&/\bgiay to(?: tuy than)?\b/.test(full)
+  &&/\b(?:bao truoc|thong bao|giao dich nao bi dung)\b/.test(latest)
+  &&/\b(?:qua han|het han|het hieu luc)\b/.test(full);
+ const electronic=/\bngan hang\b/.test(full)&&/\b(?:can cuoc|cccd)\b/.test(full)
+  &&/\b(?:chuyen tien|ung dung|giao dich dien tu|atm)\b/.test(latest)
+  &&/\b(?:doi chieu|sinh trac|atm)\b/.test(latest);
+ if(notice||electronic)return {key:bankHeading,includeUpdate:false,direct:true};
  const expiredBankID=/\b(?:can cuoc|giay to tuy than|cccd)\b/.test(full)
   &&/\b(?:qua han|het han|het hieu luc)\b/.test(full)&&/\b(?:tai khoan|ngan hang)\b/.test(full);
  const asksEffects=/\b(?:qua han|het han|het hieu luc)\b/.test(latest)&&/\b(?:anh huong|giao dich|rut tien|tai khoan|bi khoa)\b/.test(latest);
  const asksUpdate=/\b(?:the moi|the thay the|can cuoc moi|cccd moi)\b/.test(latest)&&/\b(?:cap nhat|giao dich lai|rut tien lai|buoc tiep theo)\b/.test(latest);
- if(expiredBankID&&(asksEffects||asksUpdate))return {key:headingKey('Khi giấy tờ tùy thân hết hạn trong lúc đang sử dụng tài khoản'),includeUpdate:asksUpdate};
+ if(expiredBankID&&(asksEffects||asksUpdate))return {key:bankHeading,includeUpdate:asksUpdate,direct:false};
 }
 function identityCorrectionHeading(question:string,context:string){
  const latest=headingKey(question);
@@ -29,11 +37,23 @@ function identityCorrectionHeading(question:string,context:string){
   return headingKey('Điều chỉnh thông tin và cấp đổi thẻ căn cước');
  }
 }
+function notarizedIdentityHeading(question:string,context:string){
+ const latest=headingKey(question);
+ const previous=headingKey(context.split('\nCâu hỏi tiếp: ')[0].split('\n\n').at(-1)||'');
+ if(!/\bcong chung\b/.test(previous+' '+latest))return;
+ const asksElectronic=/\b(?:dinh danh dien tu|giay to tuy than dien tu|can cuoc dien tu)\b/.test(latest);
+ const asksFormat=/\b(?:giay|ban sao)\b.*\b(?:dang nao|dinh dang)\b/.test(latest)
+  &&/\bgiay to tuy than dien tu\b/.test(previous);
+ if(asksElectronic||asksFormat){
+  return headingKey('Công chứng hợp đồng mua bán, ủy quyền cần xuất trình giấy tờ tùy thân nào?');
+ }
+}
 async function exactArticleSection(question:string,scopes:string[],context:string):Promise<Retrieval|null>{
  if(!/[?？]\s*$/.test(question)||question.length>300||question.includes('\n'))return null;
  const bankMatch=bankIdentityExpiryHeading(question,context);
  const correction=identityCorrectionHeading(question,context);
- const key=bankMatch?.key??correction??headingKey(question.replace(/？\s*$/,'?'));
+ const notary=notarizedIdentityHeading(question,context);
+ const key=bankMatch?.key??correction??notary??headingKey(question.replace(/？\s*$/,'?'));
  if(key.length<20)return null;
  const rows=(await pool.query(`SELECT k.*,j.indexed_revision FROM knowledge k
   JOIN lvd_rag_jobs j ON j.source_id=k.id AND j.status='ready' AND j.indexed_revision IS NOT NULL
@@ -52,7 +72,7 @@ async function exactArticleSection(question:string,scopes:string[],context:strin
    .find(paragraph=>/\bsau khi cap doi the\b.*\bcap nhat thong tin voi ngan hang\b/.test(normalizeQuestion(paragraph))):undefined;
   if(bankMatch?.includeUpdate&&!update)return [];
   const excerpt=update||text;
-  return excerpt.length<=MAX_EVIDENCE_CHARS?[{source,text:excerpt,direct: update||(correction&&excerpt.length<=7000?excerpt:undefined)}]:[];
+  return excerpt.length<=MAX_EVIDENCE_CHARS?[{source,text:excerpt,direct: update||((correction||notary||bankMatch?.direct)&&excerpt.length<=7000?excerpt:undefined)}]:[];
  });
  if(matches.length!==1)return null;
  const {source,text,direct}=matches[0];
@@ -64,12 +84,74 @@ export function findExactArticleSection(question:string,country:string,context=q
 function validSourceURL(source:Faq){
  try{const url=new URL(source.source_url);return url.protocol==='https:'&&!url.username&&!url.password;}catch{return false;}
 }
-export async function retrieve(question:string,country:string,connection:Values):Promise<Retrieval>{
+type PreviousCitation={id:number;revision:string};
+
+async function retrievePreviousSources(citations:readonly PreviousCitation[],scopes:string[]):Promise<Retrieval>{
+ const sources:Faq[]=[],evidence:Evidence[]=[];
+ if(!citations.length)return {sources,evidence};
+ const verified=(await pool.query(`SELECT k.*,j.indexed_revision FROM knowledge k
+  JOIN lvd_rag_jobs j ON j.source_id=k.id AND j.status='ready' AND j.indexed_revision IS NOT NULL
+  WHERE k.id=ANY($1::int[]) AND k.jurisdiction=ANY($2::enum_knowledge_jurisdiction[])
+   AND k.article_origin_id IS NOT NULL AND k.entry_type='knowledge' AND k.approved AND k._status='published'`,
+ [citations.map(citation=>citation.id),scopes])).rows as (Faq&{indexed_revision:string})[];
+ let remaining=MAX_EVIDENCE_CHARS;
+ for(const source of verified){
+  if(!eligible(source)||!validSourceURL(source)||faqRevision(source)!==source.indexed_revision)continue;
+  const revision=new Date(source.updated_at).toISOString()+'#'+source.indexed_revision.slice(0,12);
+  if(!citations.some(citation=>citation.id===source.id&&citation.revision===revision))continue;
+  const text=faqBody(source);
+  if(!text.trim()||text.length>remaining)continue;
+  remaining-=text.length;
+  sources.push(source);
+  evidence.push({key:'source-'+source.id,sourceId:source.id,title:source.title,text,revision:source.indexed_revision,score:MIN_SCORE});
+ }
+ return {sources,evidence};
+}
+// A second lexical search is limited to clear public lookups. It uses the
+// same approved and currently indexed rows as vector retrieval.
+const commonTerms=new Set('hoi cho the nao nhung khong co ve va la tren trong tai cua voi khi neu khi nao mot cac ve dang da can hay viet nam duc o bi bang duoc nay do gi theo'.split(' '));
+async function retrieveLexical(question:string,scopes:string[]):Promise<Retrieval>{
+ const input=normalizeQuestion(retrievalText(question));
+ const terms=[...new Set(input.match(/[a-z0-9]+/g)||[])].filter(term=>term.length>1&&!commonTerms.has(term)).slice(-24);
+ if(terms.length<4)return {sources:[],evidence:[]};
+ const rows=(await pool.query(`SELECT k.*,best.body AS matched_passage,j.indexed_revision FROM knowledge k
+  JOIN lvd_rag_jobs j ON j.source_id=k.id AND j.status='ready' AND j.indexed_revision IS NOT NULL
+  JOIN LATERAL (
+    SELECT c.body, overlap.count FROM lvd_rag_chunks c
+    CROSS JOIN LATERAL (
+     SELECT count(*) AS count FROM unnest($1::text[]) AS term
+     WHERE term=ANY(string_to_array(lvd_question_key(c.body),' '))
+    ) overlap
+    WHERE c.source_id=k.id AND c.revision=j.indexed_revision AND overlap.count >= $3
+    ORDER BY overlap.count DESC,c.ordinal LIMIT 1
+  ) best ON true
+  WHERE k.jurisdiction=ANY($2::enum_knowledge_jurisdiction[]) AND k.article_origin_id IS NOT NULL
+    AND k.entry_type='knowledge' AND k.approved AND k._status='published'
+    AND k.effective_from<=now() AND k.review_due_at>now() AND (k.expires_at IS NULL OR k.expires_at>now())
+  ORDER BY best.count DESC,k.id LIMIT 3`,
+ [terms,scopes,Math.max(4,Math.ceil(terms.length*.4))])).rows as (Faq&{matched_passage:string;indexed_revision:string})[];
+ const sources:Faq[]=[],evidence:Evidence[]=[];
+ let remaining=MAX_EVIDENCE_CHARS;
+ for(const source of rows){
+  if(!eligible(source)||!validSourceURL(source)||faqRevision(source)!==source.indexed_revision)continue;
+  const text=articleSectionForPassage(source.body,source.matched_passage)||faqBody(source);
+  if(!text.trim()||text.length>remaining)continue;
+  remaining-=text.length;
+  sources.push(source);
+  evidence.push({key:'source-'+source.id,sourceId:source.id,title:source.title,text,revision:source.indexed_revision,score:MIN_SCORE});
+ }
+ return {sources,evidence};
+}
+export async function retrieve(question:string,country:string,connection:Values,previous:readonly PreviousCitation[]=[],publicLookup=false):Promise<Retrieval>{
  const scopes=sourceScopes(country,question);
  const exact=await findExactArticleSection(question,country);
  if(exact)return exact;
  const hits=await searchVectors(await embed(retrievalText(question),'RETRIEVAL_QUERY',connection),scopes);
- if(!hits.length)return {evidence:[],sources:[]};
+ const fallback=async()=>{
+  const prior=await retrievePreviousSources(previous,scopes);
+  return prior.evidence.length||!publicLookup?prior:retrieveLexical(question,scopes);
+ };
+ if(!hits.length)return fallback();
  const rows=(await pool.query("SELECT k.*,c.id AS point_id,c.body AS matched_passage,c.revision AS indexed_revision FROM lvd_rag_chunks c JOIN knowledge k ON k.id=c.source_id JOIN lvd_rag_jobs j ON j.source_id=k.id AND j.status='ready' AND j.indexed_revision=c.revision WHERE c.id=ANY($1::uuid[]) AND k.jurisdiction=ANY($2::enum_knowledge_jurisdiction[]) AND k.entry_type='knowledge' AND k.approved AND k._status='published' AND k.effective_from<=now() AND k.review_due_at>now() AND (k.expires_at IS NULL OR k.expires_at>now())",[hits.map(h=>h.id),scopes])).rows;
  const sources:Faq[]=[],evidence:Evidence[]=[];
  let remainingChars=MAX_EVIDENCE_CHARS;
@@ -83,5 +165,5 @@ export async function retrieve(question:string,country:string,connection:Values)
   sources.push(source);evidence.push({key:'source-'+source.id,sourceId:source.id,title:source.title,text,revision:source.indexed_revision,score:hit.score});
   if(sources.length===3)break;
  }
- return {sources,evidence};
+ return evidence.length?{sources,evidence}:fallback();
 }

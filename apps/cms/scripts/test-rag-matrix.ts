@@ -69,6 +69,10 @@ export async function testRagMatrix(payload:Payload,owner:User,support:User){
   await integrations.saveConnection('ai',{apiKey:'synthetic-matrix-key-no-network',model:'synthetic-model'},0,owner.id);await integrations.markCheck('ai',1,'passed',owner.id);await integrations.setEnabled('ai',1,true,owner.id);
   const connection=(await integrations.activeValues('ai'))!;
   const a=await article('ALPHA',texts.article,'VN'),aSource=await mirror(a.id);assert.ok(aSource);await ready(aSource.id);
+  score=.1;
+  const lexical=await retrieve('Điều kiện minh họa ALPHA dùng với tình huống mô phỏng nào tại Việt Nam?','VN',connection,[],true);
+  assert.ok(lexical.sources.some(source=>source.id===aSource.id),'An indexed term match is available when semantic similarity is insufficient');
+  score=.94;
   let result=await start('Xin giải thích bộ dữ liệu ALPHA tại Việt Nam?');assert.equal(last(result).body,texts.article);assert.ok(last(result).metadata.sources[0].url?.endsWith('/bai-viet/'+a.slug));
   assert.equal((await specialistInbox({user:owner,guestHash:''},{view:'low',query:result.id})).total,1,'A sourced AI answer remains low priority until specialist handoff');
   assert.equal((await specialistInbox({user:owner,guestHash:''},{view:'queue',query:result.id})).total,0);

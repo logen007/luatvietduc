@@ -167,7 +167,7 @@ export function isPublicSourceLookup(question:string){
  if(publicConcept&&countryState(state.countryText).known)return true;
  const checklist=/\b(?:giay(?: to)? gi|giay to nao|can (?:gi|mang|nop|xuat trinh|khai)|tu khi nao|thoi diem nao|(?:lam|nop|den) o dau|o dau|mat bao lau|ai co the|unterlagen|dokumente|welche|ab wann)\b/;
  return countryState(state.countryText).known
-  &&/\b(?:cong chung|chung thuc|sao y|mo tai khoan|giay khai sinh|cap doi the can cuoc|doi the can cuoc|dang ky ket hon|beglaubigung|kontoeroffnung)\b/.test(text)
+  &&/\b(?:cong chung|chung thuc|sao y|mo tai khoan|giay khai sinh|cap doi the can cuoc|doi the can cuoc|ket hon|beglaubigung|kontoeroffnung)\b/.test(text)
   &&checklist.test(latest)
   &&!/\b(?:cua toi|cua minh|vu viec|tranh chap|khieu nai|tu choi|da nop|ho so ca nhan|mein fall|streit|abgelehnt)\b/.test(text);
 }

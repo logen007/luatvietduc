@@ -110,7 +110,10 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
     const proposed=assessment.question;answer=proposed&&!isRepeatedClarification(proposed,work.previousQuestions)?proposed:clarify(followup);
    }else{
    if(!await admitReady())return;
-   const found=exact??await retrieve(question,work.country,connection);
+   const citations=work.previousAnswer?.metadata?.sources;
+   const priorSources=followsAnswer&&Array.isArray(citations)?citations.filter(citation=>
+    citation&&Number.isSafeInteger(citation.id)&&citation.id>0&&typeof citation.revision==='string').slice(0,3):[];
+   const found=exact??await retrieve(question,work.country,connection,priorSources,sourceLookup);
    if(!found.evidence.length)throw new Error('Outside approved coverage');
    const selection=exact?.directExcerpt?{kind:'answer' as const,passages:[{key:exact.evidence[0].key,quote:exact.directExcerpt}]}:await selectPassages(question,found.evidence,connection,policy.aiMaxOutputTokens||700,rules,exact?undefined:groundedPreviousAnswer(work.previousAnswer,found.sources),Boolean(exact));
    if(selection.kind==='answer'){
