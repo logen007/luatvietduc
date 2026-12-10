@@ -7,7 +7,7 @@ type Pair=readonly [string,string];
 type FactCheck=((value:string)=>boolean)&{retracted?:(value:string)=>boolean};
 type Slot={key:string;text:Pair;retry?:Pair;known?:RegExp|FactCheck};
 const normalized=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim().replace(/[.!?…]+$/g,'').replace(/\s+/g,' ');
-const hasGerman=(question:string)=>/\b(ich|mochte|brauche|frage|hallo|bitte|zum|zur|uber|wissen|deutschland|investition|aufenthalt|arbeitsvertrag|prufung\w*|fuhrerschein\w*|durchgefallen|versicherung\w*|scheidung|erbschaft|mietvertrag|kosten)\b/.test(normalized(question));
+const hasGerman=(question:string)=>/\b(ich|mochte|brauche|frage|hallo|bitte|burgeramt|aufenthaltserlaubnis|beglaubigung|fachkraft|zum|zur|uber|wissen|deutschland|investition|aufenthalt|arbeitsvertrag|prufung\w*|fuhrerschein\w*|durchgefallen|versicherung\w*|scheidung|erbschaft|mietvertrag|kosten)\b/.test(normalized(question));
 export function clarificationLanguage(question:string):'vi'|'de'{
  const marker='\nCâu hỏi tiếp: ',position=question.lastIndexOf(marker);
  const latest=position>=0?question.slice(position+marker.length):question.split('\n').at(-1)||question;
@@ -129,8 +129,9 @@ function intakeState(question:string){
   const asserted=line.replace(/\b(?:khong phai|nicht)\b.*?(?=\b(?:ma|sondern|stattdessen)\b|[,;.!?]|$)/g,' ');
   const anotherMatter=found.id===topic?.id&&differentMatter.test(asserted)&&!sameMatterReference.test(asserted)&&(newIntent||!/\bmoi\b/.test(asserted)||/\bkhac\b/.test(asserted));
   if(!topic||found.id!==topic.id&&newIntent||anotherMatter){
+   const continuesUnclassifiedQuestion=!topic&&i>0&&!newIntent&&!differentMatter.test(asserted);
    const previous=lines.slice(start,i).join('\n');priorCountry=sameCountry.test(normalized(previous))&&countryState(priorCountry).known?priorCountry+'\n'+previous:previous;
-   topic=found;start=i;segment++;visits[topic.id]=(visits[topic.id]||0)+1;
+   topic=found;if(!continuesUnclassifiedQuestion)start=i;segment++;visits[topic.id]=(visits[topic.id]||0)+1;
   }
  }
  const text=lines.slice(start).join('\n'),samePlace=sameCountry.test(normalized(text));

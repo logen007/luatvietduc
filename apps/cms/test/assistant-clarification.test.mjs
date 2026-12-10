@@ -167,3 +167,20 @@ test('asking whether a relative can perform a procedure does not request a staff
  assert.equal(explicitlyRequestsHuman('Cho tôi gặp người với.'),true);
  assert.equal(explicitlyRequestsHuman('Tôi muốn gặp chuyên viên về thủ tục kết hôn.'),true);
 });
+
+test('country survives when an unclassified opening is clarified by a recognized family detail',async()=>{
+ const {currentIntakeContext,intakeClarification}=await import('../src/modules/assistant/clarification.ts');
+ const question='Trẻ sinh ở Đức, giấy khai sinh chỉ ghi tên mẹ. Có thể bổ sung tên cha sau không?\nCha mẹ chưa kết hôn.';
+ assert.equal(currentIntakeContext(question).countryKnown,true);
+ assert.notEqual(intakeClarification(question)?.key,'family.country');
+});
+
+test('German staff request and common administrative vocabulary retain German intent',async()=>{
+ const {explicitlyRequestsHuman,requiresHuman}=await import('../src/modules/assistant/faq.ts');
+ const {clarificationLanguage}=await import('../src/modules/assistant/clarification.ts');
+ const request='Ich möchte jetzt mit einer Fachkraft sprechen, nicht weiter mit dem Chatbot.';
+ assert.equal(explicitlyRequestsHuman(request),true);
+ assert.equal(requiresHuman(request),true);
+ assert.equal(explicitlyRequestsHuman('Ich möchte nicht mit einer Fachkraft sprechen.'),false);
+ assert.equal(clarificationLanguage('Ist eine Anmeldung beim Bürgeramt dasselbe wie eine Aufenthaltserlaubnis?'),'de');
+});

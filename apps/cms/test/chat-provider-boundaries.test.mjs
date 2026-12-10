@@ -290,3 +290,16 @@ test('a failed selection can quote the whole exact section, while an explicit ha
  t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'handoff'})));
  assert.deepEqual(await selectPassages('Exact heading?',evidence,connection,700,[],undefined,true),{kind:'handoff'});
 });
+
+test('tax residency certificate question rejects passages about physical residence',async t=>{
+ const question='Giấy chứng nhận cư trú thuế ở Đức dùng để làm gì khi có thu nhập thuộc diện xem xét tại Việt Nam?';
+ const wrong='Nơi thường trú là nơi cá nhân sinh sống ổn định.';
+ const matching='Mục đích của giấy chứng nhận cư trú thuế được nêu tại đây.';
+ const source={...evidence[0],text:wrong};
+ t.mock.method(globalThis,'fetch',async()=>{throw Error('Unrelated evidence should not reach selection');});
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ t.mock.restoreAll();
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex:0}]})));
+ assert.deepEqual(await selectPassages(question,[{...source,text:wrong+'\n\n'+matching}],connection,700),{kind:'handoff'});
+ assert.deepEqual(await selectPassages(question,[{...source,text:matching}],connection,700),{kind:'answer',passages:[{key:source.key,quote:matching}]});
+});

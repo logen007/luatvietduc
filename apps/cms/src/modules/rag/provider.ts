@@ -1,3 +1,4 @@
+import {normalizeQuestion} from '../assistant/faq';
 import {proposedConversationTitle} from '../chat/conversation-title';
 import {detailKinds,clarificationLanguage,currentIntakeContext,isGeneralExplanation} from '../assistant/clarification';
 import type {Values} from '../integrations/catalog';
@@ -12,6 +13,14 @@ export async function embed(text:string,task:'RETRIEVAL_DOCUMENT'|'RETRIEVAL_QUE
  return vector(result.embedding?.values);
 }
 export async function selectPassages(question:string,evidence:Evidence[],connection:Values,maxTokens:number,rules:AnswerRule[]=[],previousAnswer?:string,exactHeading=false):Promise<Selection>{
+ // A certificate of tax residence is distinct from the criteria for being a resident.
+ const certificate=/\b(?:giay (?:chung nhan|xac nhan) (?:tinh trang )?cu tru thue|(?:steuerliche )?ansassigkeitsbescheinigung|tax residenc[ey] certificate)\b/;
+ const latest=question.split('\nCâu hỏi tiếp: ').at(-1)||question;
+ const requiresCertificate=certificate.test(normalizeQuestion(latest));
+ if(requiresCertificate){
+  evidence=evidence.filter(source=>certificate.test(normalizeQuestion(source.text)));
+  if(!evidence.length)return {kind:'handoff'};
+ }
  const sources=evidence.map(({key,title,text})=>({
   key,title,paragraphs:text.split(/\n\s*\n/).map(paragraph=>paragraph.trim()).filter(Boolean),
  }));
@@ -31,7 +40,9 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
     return {key:passage?.key,quote:typeof index==='number'&&Number.isSafeInteger(index)&&index>=0?source?.paragraphs[index]:undefined};
    });
   }
-  return completeSourceSelection(selection,evidence);
+  const validated=completeSourceSelection(selection,evidence);
+  if(requiresCertificate&&validated.kind==='answer'&&!validated.passages.some(passage=>certificate.test(normalizeQuestion(passage.quote))))return {kind:'handoff'};
+  return validated;
  }catch(error){
   // Only a unique exact heading can fall back to its entire approved section.
   // An explicit clarification or handoff is returned above without repair.

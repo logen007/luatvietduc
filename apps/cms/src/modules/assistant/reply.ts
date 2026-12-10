@@ -17,7 +17,9 @@ import {activeAnswerRules,rulesRevision,type AnswerRule} from './rules';
 import {answerCitation} from '../knowledge/citations';
 type Policy={customerAIEnabled?:boolean|null;chatEnabled?:boolean|null;aiMaxOutputTokens?:number|null};
 type Formatter=(faq:Faq,connection:Record<string,string>,maxTokens:number,rules?:AnswerRule[])=>Promise<string>;
-const handoffText='Câu hỏi này cần chuyên viên xem xét thêm. Mình đã chuyển cuộc trò chuyện để chuyên viên tiếp tục hỗ trợ tại đây.';
+const handoffText=(question:string)=>clarificationLanguage(question)==='de'
+ ?'Ich habe das Gespräch an eine Fachkraft weitergeleitet. Sie kann Ihnen hier antworten.'
+ :'Câu hỏi này cần chuyên viên xem xét thêm. Mình đã chuyển cuộc trò chuyện để chuyên viên tiếp tục hỗ trợ tại đây.';
 export async function replyToMessage(actor:Actor,id:string,messageId:string|number,policy:Policy,formatter:Formatter=formatFaq){
  const token=randomUUID(),replyKey='assistant:'+messageId;
  const work=await transaction(async db=>{
@@ -94,11 +96,12 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    const question=questionWithHistory(work.intakeQuestion,work.context);
    if(requiresHuman(question)){unqualifiedAssessment=false;throw new Error('Specialist required');}
    let assessment;
-   try{if(!exact&&!sourceLookup)assessment=await assessIntake(question,connection,rules,{asked:work.clarificationKeys,required:required?.key,requiredQuestion:required?.text});}catch{
-    if(unqualifiedAssessment)throw new Error('Intake unavailable');
+   try{if(!exact&&!sourceLookup)assessment=await assessIntake(question,connection,rules,{asked:work.clarificationKeys,required:required?.key,requiredQuestion:required?.text});}catch(error){
+    if(unqualifiedAssessment)throw error;
     console.info('Intake assessment unavailable; using local completeness gate');
    }
    unqualifiedAssessment=false;
+   if(assessment?.status==='needs_details'&&assessment.detail==='country'&&intake.countryKnown)assessment=undefined;
    if(required&&(!assessment||assessment.status==='ready'))assessment={status:'needs_details' as const,detail:'situation' as const};
    if(semanticUnknown&&assessment?.status==='needs_details'&&(!assessment.question||isOpeningClarification(assessment.question)||isRepeatedClarification(assessment.question,work.previousQuestions))){unqualifiedAssessment=true;throw new Error('Intake unavailable');}
    if(assessment&&assessment.status!=='low')modelTitle=assessment.title;
@@ -144,7 +147,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   const reasons:Record<string,string>={'Disabled':'disabled','Specialist required':'personal-case','Provider not connected':'provider-disabled','Provider quota':'provider-quota','Provider unavailable':'provider-unavailable','Outside approved coverage':'no-source','Insufficient evidence':'insufficient-evidence'};
   if(unqualifiedAssessment&&!documentMode){
    qualification='needs_details';rag=false;clarification=true;localClarification=true;const local=fallback();clarificationKey=local.key;answer=semanticUnknown?local.text:clarify(local);
-   console.info('Intake assessment unavailable; retaining unqualified request');
+   console.info('Intake assessment unavailable; retaining unqualified request',error instanceof Error?reasons[error.message]||'processing-error':'processing-error');
   }else console.info(documentMode&&answer?'Document reading unavailable':'Assistant handoff',error instanceof Error?reasons[error.message]||'processing-error':'processing-error');
  }
  await transaction(async db=>{
@@ -188,7 +191,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   }
   const cited=rag?ragSources:faq?[faq]:[];
   const metadata=answer?{kind:documentMode?'document':clarification?'clarify':'ai',...(documentMode?{documents:work.documents.map(file=>({id:file.id,name:file.name}))}:{}),...(clarification?{clarificationKey}:{}),...(rag?{retrieval:'semantic-v1'}:{}),sources:clarification?[]:cited.map(source=>({...answerCitation(source),revision:new Date(source.updated_at).toISOString()+'#'+faqRevision(source).slice(0,12)}))}:{kind:'handoff'};
-  await db.query("INSERT INTO lvd_messages(conversation_id,role,body,internal,actor_key,client_key,metadata) VALUES($1,'assistant',$2,false,'assistant',$3,$4) ON CONFLICT(conversation_id,client_key) DO NOTHING",[id,answer||handoffText,replyKey,JSON.stringify(metadata)]);
+  await db.query("INSERT INTO lvd_messages(conversation_id,role,body,internal,actor_key,client_key,metadata) VALUES($1,'assistant',$2,false,'assistant',$3,$4) ON CONFLICT(conversation_id,client_key) DO NOTHING",[id,answer||handoffText(localQuestion),replyKey,JSON.stringify(metadata)]);
   const finalQualification=qualification==='low'&&conversation.retain_history?'needs_details':qualification;
   await db.query("UPDATE lvd_conversations SET ai_enabled=$2,ai_generation=NULL,ai_started_at=NULL,ai_message_id=NULL,qualification=$4,title=CASE WHEN EXISTS(SELECT 1 FROM lvd_chat_events WHERE conversation_id=$1 AND action='customer.rename') THEN title ELSE COALESCE($5,title) END,low_priority_expires_at=CASE WHEN $4='low' AND $2 THEN clock_timestamp()+interval '2 hours' ELSE NULL END,version=version+$3,updated_at=clock_timestamp() WHERE id=$1",[id,Boolean(answer),answer?0:1,finalQualification,conversationTitle(localQuestion,true,modelTitle)]);
   await db.query('INSERT INTO lvd_chat_events(conversation_id,action,version) SELECT id,$2,version FROM lvd_conversations WHERE id=$1',[id,answer?'ai.reply':'ai.handoff']);

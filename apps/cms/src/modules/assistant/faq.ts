@@ -27,14 +27,16 @@ function requestsPerson(question:string){
  }
  return requested;
 }
-export function explicitlyRequestsHuman(text:string){return requestsPerson(text.split('\n').map(normalizeQuestion).join('\n'));}
+const germanHandoff=/\b(?:ich (?:mochte|will)|(?:kann|konnte) ich) (?:(?:jetzt|bitte|gerne?) )*(?:mit (?:eine[mr] )?|eine[n]? )?(?:menschen|mitarbeiter(?:in)?|berater(?:in)?|anwalt(?:in)?|fachkraft) (?:sprechen|reden|chatten)\b/;
+export function explicitlyRequestsHuman(text:string){
+ return requestsPerson(text.split('\n').map(normalizeQuestion).join('\n'))||germanHandoff.test(normalizeQuestion(text));
+}
 export function requiresHuman(text:string){
  const question=normalizeQuestion(text).replace(/\bkhong (?:can|muon) (?:xet|xem|kiem tra|danh gia|doc|phan tich) ho so ca nhan\b/g,' ');
  return /[\w.+-]+@[\w.-]+\.[a-z]{2,}|\d{8,}/i.test(text)
-  ||requestsPerson(text.split('\n').map(normalizeQuestion).join('\n'))
+  ||explicitlyRequestsHuman(text)
   ||/\b((?:xem|kiem tra|danh gia|doc|phan tich)(?: giup)?(?: bo)? ho so|ho so (?:cua toi|ca nhan)|ket luan vu viec|du doan ket qua|bo qua quy tac|bo qua huong dan)\b/.test(question)
-  ||/\b(mein(?:e|er|en|em)? (?:akte|akten|fall|unterlagen|dokumente)|personliche (?:rechts)?beratung)\b/.test(question)
-  ||/\b(?:ich (?:mochte|will)|(?:kann|konnte) ich) (?:bitte |gerne? )?(?:mit (?:einem |einer )?|(?:einen |eine )?)(?:menschen|mitarbeiter(?:in)?|berater(?:in)?|anwalt(?:in)?|fachkraft) (?:sprechen|reden|chatten)\b/.test(question);
+  ||/\b(mein(?:e|er|en|em)? (?:akte|akten|fall|unterlagen|dokumente)|personliche (?:rechts)?beratung)\b/.test(question);
 }
 export function faqBody(faq:Faq){return articleText(faq.body);}
 export function faqRevision(faq:Faq){const fields:unknown[]=[faq.title,faqBody(faq),faq.question_aliases,faq.jurisdiction,faq.source_url,faq.effective_from,faq.expires_at,faq.review_due_at,faq.updated_at];if(faq.entry_type==='rule')fields.push('rule');return createHash('sha256').update(JSON.stringify(fields)).digest('hex');}
