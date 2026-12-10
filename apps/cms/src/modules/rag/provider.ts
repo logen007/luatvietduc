@@ -2,7 +2,7 @@ import {proposedConversationTitle} from '../chat/conversation-title';
 import {detailKinds,clarificationLanguage,currentIntakeContext,isGeneralExplanation} from '../assistant/clarification';
 import type {Values} from '../integrations/catalog';
 import {answerRuleInstruction,type AnswerRule} from '../assistant/rules';
-import {DIMENSIONS,EMBEDDING_MODEL,MIN_SCORE,vector,completeSourceSelection,type Evidence} from './core';
+import {DIMENSIONS,EMBEDDING_MODEL,MIN_SCORE,vector,completeSourceSelection,type Evidence,type Selection} from './core';
 async function gemini(connection:Values,method:string,body:unknown,timeout:number){
  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+method,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':connection.apiKey},redirect:'error',signal:AbortSignal.timeout(timeout),body:JSON.stringify(body)});
  if(!response.ok)throw new Error(response.status===429?'Provider quota':'Provider unavailable');return response.json();
@@ -11,7 +11,7 @@ export async function embed(text:string,task:'RETRIEVAL_DOCUMENT'|'RETRIEVAL_QUE
  const result=await gemini(connection,EMBEDDING_MODEL+':embedContent',{model:'models/'+EMBEDDING_MODEL,content:{parts:[{text}]},taskType:task,outputDimensionality:DIMENSIONS,...(title?{title}:{})},7000);
  return vector(result.embedding?.values);
 }
-export async function selectPassages(question:string,evidence:Evidence[],connection:Values,maxTokens:number,rules:AnswerRule[]=[],previousAnswer?:string,exactHeading=false){
+export async function selectPassages(question:string,evidence:Evidence[],connection:Values,maxTokens:number,rules:AnswerRule[]=[],previousAnswer?:string,exactHeading=false):Promise<Selection>{
  const sources=evidence.map(({key,title,text})=>({
   key,title,paragraphs:text.split(/\n\s*\n/).map(paragraph=>paragraph.trim()).filter(Boolean),
  }));
