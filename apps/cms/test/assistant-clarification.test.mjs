@@ -218,3 +218,11 @@ test('a deposit or rent receipt request already supplies the intended outcome',a
  const withoutGoal='Về thế chấp bất động sản ở Việt Nam. Đã thực hiện.';
  assert.equal(intakeClarification(withoutGoal)?.key,'property.goal');
 });
+
+test('tax filing by proxy looks up document requirements once the filing country is known',async()=>{
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ const request='Tôi cần xác định giấy tờ khi nộp hồ sơ thuế thay người khác';
+ assert.equal(isPublicSourceLookup(request+', tại Đức và cần người thân thực hiện thay. Người đó đang ở nước ngoài. Cần kiểm tra gì trước?'),true);
+ assert.equal(isPublicSourceLookup(request+'. Cần kiểm tra gì trước?'),false);
+ assert.equal(isPublicSourceLookup(request+' tại Đức. Hồ sơ đã bị từ chối, khiếu nại thế nào?'),false);
+});

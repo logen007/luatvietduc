@@ -172,6 +172,10 @@ export function isPublicSourceLookup(question:string){
   &&/\b(?:dua vao dau|can cu nao|giong nhau|khac nhau|co phai|co tu dong|co the|tinh the nao|tinh tu|tinh thue|tinh giam|tu khi nao|mat chua|la gi|khai niem|neu)\b/.test(latest)
   &&!/\b(?:truong hop cua|ho so cua|cua toi|cua minh|toi dang|toi da|giup toi|mein\w*)\b/.test(text);
  if(publicConcept&&countryState(state.countryText).known)return true;
+ const proxyTaxChecklist=/\b(?:giay to|giay uy quyen)\b/.test(latest)
+  &&/\b(?:nop|gui) (?:ho so|to khai) thue\b[^.!?]*\b(?:thay|ho) (?:nguoi khac|nguoi than)\b/.test(latest)
+  &&!/\b(?:tu choi|khieu nai|tranh chap|tinh (?:giup|minh)|so thue (?:phai|can) nop)\b/.test(latest);
+ if(proxyTaxChecklist&&countryState(state.countryText).known)return true;
  const residenceReplacement=/\b(?:cap lai|doi|thay|dinh chinh)\b.*\b(?:the|giay) cu tru\b/.test(latest)
   &&/\b(?:bi hong|bi mat|ghi sai|sai thong tin)\b/.test(latest);
  if(residenceReplacement&&countryState(state.countryText).known
