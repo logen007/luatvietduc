@@ -81,6 +81,10 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   if(requiresHuman(localQuestion))throw new Error('Specialist required');
   const acknowledgement=work.previousAnswer&&!work.clarificationCount?acknowledgementText(work.question):null;
   const contextualQuestion=questionWithHistory(work.intakeQuestion,work.context);
+  // A clearly requested country outside the catalog cannot have approved
+  // evidence. Escalate before asking for unrelated details or calling Gemini.
+  if(!acknowledgement&&work.consented&&!initial?.retracted&&!isVagueIntakeReply(work.question)
+    &&!sourceScopes(work.country,contextualQuestion).length)throw new Error('Outside approved coverage');
   const exact=work.consented&&!initial?.retracted&&!acknowledgement&&!requiresHuman(contextualQuestion)
    ?await findExactArticleSection(work.question,work.country,contextualQuestion):null;
   const required=semanticUnknown||exact?null:initial;

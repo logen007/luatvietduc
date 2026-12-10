@@ -193,3 +193,20 @@ test('asking about declaring remuneration is tax intake; contract clarification 
  const previous=['Đây là hợp đồng về việc gì và các bên có vai trò nào? Không cần nêu tên.'];
  assert.doesNotMatch(unrepeatedClarification({key:'contract.kind',text:previous[0]},previous,contract),/kỳ thi/);
 });
+
+test('payment receipt question keeps the stated completed transfer',async()=>{
+ const {intakeClarification}=await import('../src/modules/assistant/clarification.ts');
+ const question='Tôi cần yêu cầu biên nhận tiền thuê đã chuyển khoản, do cơ quan Đức cấp nhưng cần dùng tại Việt Nam. Chủ nhà đổi tài khoản nhận. Cần kiểm tra gì trước?';
+ assert.notEqual(intakeClarification(question)?.key?.split('.').at(-1),'timeline');
+ const unknown='Tôi hỏi hợp đồng vay ở Việt Nam. Tôi chưa biết đã chuyển khoản chưa.';
+ assert.equal(intakeClarification(unknown)?.key,'contract.timeline');
+});
+
+test('prior change of address does not turn a delivery question into a residence application',async()=>{
+ const {currentIntakeContext,isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ const question='Tôi cần xác định ý nghĩa mốc thời gian trong tin nhắn xác nhận giao hàng, đã nộp tại Việt Nam nhưng sau đó chuyển nơi cư trú sang Đức. Múi giờ thiết bị khác múi giờ giao dịch. Cần kiểm tra gì trước?';
+ assert.notEqual(currentIntakeContext(question).topic,'residence');
+ assert.equal(currentIntakeContext(question).countryKnown,true);
+ assert.equal(isPublicSourceLookup('Tôi cần thay giấy cư trú bị hỏng, ở Việt Nam. Ảnh và ngày hết hạn vẫn nhìn thấy. Cần kiểm tra gì trước?'),true);
+ assert.equal(isPublicSourceLookup('Tôi cần thay giấy cư trú bị hỏng. Cần kiểm tra gì trước?'),false);
+});

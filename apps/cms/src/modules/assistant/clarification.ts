@@ -38,14 +38,14 @@ const country:Slot={key:'country',text:['Việc này liên quan đến quốc gi
 const marriageRegistration=/\b(?:dang ky ket hon|eheschliessung|heirat)\b/;
 const registrationCountry:Pair=['Bạn định đăng ký kết hôn ở Việt Nam hay ở Đức? Hồ sơ cần chuẩn bị tùy nơi đăng ký.','Möchten Sie in Vietnam oder in Deutschland heiraten? Die nötigen Unterlagen hängen vom Ort der Eheschließung ab.'];
 const slotText=(slot:Slot,question:string)=>slot.key==='country'&&marriageRegistration.test(normalized(question))?registrationCountry:slot.text;
-const timelineStage=/\b(du dinh|du kien|dang tim hieu|chua bat dau|chua (?:thuc hien|ky|nop|trien khai)|(?:vua|moi) (?:thuc hien|ky|nop|mua|ban)|chuan bi|da (?:thuc hien|ky|nop|mua|ban|ket hon|trien khai)|dang (?:trien khai|thuc hien|kinh doanh)|geplant|planung|vorbereitung|bereits|noch nicht (?:begonnen|gestartet|unterschrieben|eingereicht))\b/;
+const timelineStage=/\b(du dinh|du kien|dang tim hieu|chua bat dau|chua (?:thuc hien|ky|nop|trien khai)|(?:vua|moi) (?:thuc hien|ky|nop|mua|ban)|chuan bi|da (?:thuc hien|ky|nop|mua|ban|ket hon|trien khai|chuyen khoan|thanh toan)|dang (?:trien khai|thuc hien|kinh doanh)|geplant|planung|vorbereitung|bereits|noch nicht (?:begonnen|gestartet|unterschrieben|eingereicht))\b/;
 const timelineDate=/\b((?:ngay|thang) \d{1,2}|nam 20\d\d|(?:hom|tuan|thang|nam) (?:qua|nay|truoc|sau|toi)|gestern|heute|morgen|(?:am|bis zum|frist bis) \d{1,2}|(?:nachste|letzte)(?:n|r)? (?:woche|monat|jahr))\b/;
 function timelineKnown(value:string){
  let stage=false,date=false;
  for(const clause of value.split(/[\n;,]/)){
   const text=normalized(clause.normalize('NFC').replace(/vi[eệ]t nam/giu,'Vietnam'));
   const uncertain=/\b(chua ro|khong ro|chua biet|khong biet|chua xac dinh|weiss nicht|weiß nicht|unklar|unbekannt)\b/.test(text);
-  const stageUnclear=uncertain&&/\b(thoi diem|giai doan|bat dau|thuc hien|ky|nop|zeitpunkt|beginn|begonnen|stadium|passiert|geschehen)\b/.test(text);
+  const stageUnclear=uncertain&&/\b(thoi diem|giai doan|bat dau|thuc hien|ky|nop|chuyen khoan|thanh toan|zeitpunkt|beginn|begonnen|stadium|passiert|geschehen)\b/.test(text);
   const dateUnclear=uncertain&&/\b(thoi diem|thoi han|ngay|thang|nam|zeitpunkt|frist|termin)\b/.test(text);
   if(stageUnclear)stage=false;else if(timelineStage.test(text))stage=true;
   if(dateUnclear)date=false;else if(timelineDate.test(text))date=true;
@@ -117,7 +117,8 @@ function findTopic(value:string){
  // Preserve the tax/rent distinction before removing Vietnamese accents.
  let text=normalized(value.normalize('NFC').replace(/(?<!\p{L})thì(?!\p{L})/giu,'THEN').replace(/(?<!\p{L})thuế(?!\p{L})/giu,'Steuer').replace(/(?<!\p{L})thuê(?!\p{L})/giu,'Miete'));
  if(/\b(khong phai|nicht)\b/.test(text))text=text.replace(/\b(?:khong phai|nicht)\b.*?(?=\b(?:ma|sondern|stattdessen)\b|[,;.!?]|$)/g,' ').split(/\b(?:ma|sondern|stattdessen)\b/).at(-1)||text;
- text=text.replace(taxResidency,'steuer');
+ text=text.replace(taxResidency,'steuer')
+  .replace(/\b(?:sau do|sau khi) (?:da )?(?:chuyen|doi) noi cu tru\b/g,'sau khi doi dia chi');
  return topics.map(topic=>({topic,index:topic.match.exec(text)?.index??Infinity})).sort((a,b)=>a.index-b.index).find(match=>match.index<Infinity)?.topic;
 }
 function intakeState(question:string){
@@ -171,6 +172,10 @@ export function isPublicSourceLookup(question:string){
   &&/\b(?:dua vao dau|can cu nao|giong nhau|khac nhau|co phai|co tu dong|co the|tinh the nao|tinh tu|tinh thue|tinh giam|tu khi nao|mat chua|la gi|khai niem|neu)\b/.test(latest)
   &&!/\b(?:truong hop cua|ho so cua|cua toi|cua minh|toi dang|toi da|giup toi|mein\w*)\b/.test(text);
  if(publicConcept&&countryState(state.countryText).known)return true;
+ const residenceReplacement=/\b(?:cap lai|doi|thay|dinh chinh)\b.*\b(?:the|giay) cu tru\b/.test(latest)
+  &&/\b(?:bi hong|bi mat|ghi sai|sai thong tin)\b/.test(latest);
+ if(residenceReplacement&&countryState(state.countryText).known
+  &&!/\b(?:bi tu choi|khieu nai|tranh chap|ho so cua toi)\b/.test(text))return true;
  const checklist=/\b(?:giay(?: to)? gi|giay to nao|can (?:gi|mang|nop|xuat trinh|khai)|tu khi nao|thoi diem nao|(?:lam|nop|den) o dau|o dau|mat bao lau|ai co the|nho (?:nguoi than|nguoi khac) (?:di )?(?:nop|nhan)|unterlagen|dokumente|welche|ab wann)\b/;
  return countryState(state.countryText).known
   &&/\b(?:cong chung|chung thuc|sao y|mo tai khoan|giay khai sinh|cap doi the can cuoc|doi the can cuoc|ket hon|beglaubigung|kontoeroffnung)\b/.test(text)

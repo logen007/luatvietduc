@@ -503,3 +503,12 @@ for(const [body,previousQuestion] of [
  assert.equal(state.replies[0].body,quote);
  assert.equal(state.replies[0].metadata.sources[0].id,source.id);
 });
+
+test('clear out-of-catalog country hands off without fruitless model intake or retrieval',async t=>{
+ const state=fixture(t,{body:'Tôi cần tìm nơi xác nhận chữ ký ủy quyền dùng ở nước ngoài, tại Áo, không phải Đức. Bên tiếp nhận chưa yêu cầu công chứng nội dung. Cần kiểm tra gì trước?'});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'handoff');
+ assert.equal(state.assessments,0);
+ assert.equal(state.embeddings,0);
+ assert.equal(state.conversation.ai_enabled,false);
+});
