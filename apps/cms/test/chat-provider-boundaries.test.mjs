@@ -110,7 +110,7 @@ test('bank ID expiry paraphrases and contextual follow-ups use the same approved
  const first='Ở Việt Nam, thẻ căn cước hết hạn thì tài khoản ngân hàng đang dùng có bị ảnh hưởng không?';
  const next='Có thẻ mới rồi thì cần làm gì để giao dịch lại?';
  assert.equal((await findExactArticleSection(first,'VN')).evidence[0].text,body);
- assert.equal((await findExactArticleSection(next,'VN',`Hội thoại trước:\n${first}\nCâu hỏi tiếp: ${next}`)).evidence[0].text,body+'\n\n'+update);
+ assert.equal((await findExactArticleSection(next,'VN',`Hội thoại trước:\n${first}\nCâu hỏi tiếp: ${next}`)).directExcerpt,update);
  assert.equal(await findExactArticleSection(next,'VN'),null);
 });
 

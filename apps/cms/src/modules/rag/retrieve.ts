@@ -8,7 +8,7 @@ import {embed} from './provider';
 import {searchVectors} from './vectors';
 import {MIN_SCORE,type Evidence} from './core';
 const MAX_EVIDENCE_CHARS=48_000;
-export type Retrieval={evidence:Evidence[];sources:Faq[]};
+export type Retrieval={evidence:Evidence[];sources:Faq[];directExcerpt?:string};
 const headingKey=(text:string)=>normalizeQuestion(text.replace(/^\s*\d+(?:\.\d+)*(?:[.)])?\s+/,''));
 function bankIdentityExpiryHeading(question:string,context:string){
  const latest=headingKey(question);
@@ -40,12 +40,13 @@ async function exactArticleSection(question:string,scopes:string[],context:strin
   // what to do with the replacement card in its conclusion.
   const update=bankMatch?.includeUpdate?articleSection(source.body,heading=>headingKey(heading)==='ket luan')?.split(/\n\s*\n/)
    .find(paragraph=>/\bsau khi cap doi the\b.*\bcap nhat thong tin voi ngan hang\b/.test(normalizeQuestion(paragraph))):undefined;
-  const evidence=[text,update].filter(Boolean).join('\n\n');
-  return evidence.length<=MAX_EVIDENCE_CHARS?[{source,text:evidence}]:[];
+  if(bankMatch?.includeUpdate&&!update)return [];
+  const excerpt=update||text;
+  return excerpt.length<=MAX_EVIDENCE_CHARS?[{source,text:excerpt,update}]:[];
  });
  if(matches.length!==1)return null;
- const {source,text}=matches[0];
- return {sources:[source],evidence:[{key:'source-'+source.id,sourceId:source.id,title:source.title,text,revision:source.indexed_revision,score:1}]};
+ const {source,text,update}=matches[0];
+ return {sources:[source],...(update?{directExcerpt:update}:{}),evidence:[{key:'source-'+source.id,sourceId:source.id,title:source.title,text,revision:source.indexed_revision,score:1}]};
 }
 export function findExactArticleSection(question:string,country:string,context=question){
  return exactArticleSection(question,sourceScopes(country,context),context);
