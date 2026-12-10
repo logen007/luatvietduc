@@ -5,7 +5,7 @@ import {formatFaq} from '../src/modules/assistant/format.ts';
 import {pool} from '../src/modules/shared/db.ts';
 import {DIMENSIONS} from '../src/modules/rag/core.ts';
 import {QuickReplies} from '../src/modules/quick-replies/collection.ts';
-import {retrieve} from '../src/modules/rag/retrieve.ts';
+import {findExactArticleSection,retrieve} from '../src/modules/rag/retrieve.ts';
 import {faqRevision} from '../src/modules/assistant/faq.ts';
 
 const connection={apiKey:'synthetic-mock-only-key',model:'synthetic-model'};
@@ -99,6 +99,18 @@ test('a copied article heading uses its verified section without depending on ve
  const [evidence]=result.evidence;
  assert.ok(evidence.text.includes(answer)&&evidence.text.includes(exception));
  assert.ok(!evidence.text.includes(introduction)&&!evidence.text.includes(unrelated));
+});
+
+test('bank ID expiry paraphrases and contextual follow-ups use the same approved subsection',async t=>{
+ const heading='Khi giấy tờ tùy thân hết hạn trong lúc đang sử dụng tài khoản';
+ const body='Ngân hàng yêu cầu cập nhật giấy tờ tùy thân còn hiệu lực.';
+ const source={id:42,title:'Giấy tờ khi giao dịch',body:`<div data-lvd-richtext="1"><h3>3.2. ${heading}</h3><p>${body}</p></div>`,question_aliases:null,jurisdiction:'VN',source_url:'https://example.invalid/bank',updated_at:new Date('2026-11-01'),effective_from:new Date('2020-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null,approved:true,_status:'published',entry_type:'knowledge',article_origin_id:4};
+ t.mock.method(pool,'query',async(_sql,[key])=>({rows:key==='khi giay to tuy than het han trong luc dang su dung tai khoan'?[{...source,indexed_revision:faqRevision(source)}]:[]}));
+ const first='Ở Việt Nam, thẻ căn cước hết hạn thì tài khoản ngân hàng đang dùng có bị ảnh hưởng không?';
+ const next='Có thẻ mới rồi thì cần làm gì để giao dịch lại?';
+ assert.equal((await findExactArticleSection(first,'VN')).evidence[0].text,body);
+ assert.equal((await findExactArticleSection(next,'VN',`Hội thoại trước:\n${first}\nCâu hỏi tiếp: ${next}`)).evidence[0].text,body);
+ assert.equal(await findExactArticleSection(next,'VN'),null);
 });
 
 test('retrieval keeps complete long approved articles within the total evidence budget',async t=>{

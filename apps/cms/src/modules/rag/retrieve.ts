@@ -10,10 +10,19 @@ import {MIN_SCORE,type Evidence} from './core';
 const MAX_EVIDENCE_CHARS=48_000;
 export type Retrieval={evidence:Evidence[];sources:Faq[]};
 const headingKey=(text:string)=>normalizeQuestion(text.replace(/^\s*\d+(?:\.\d+)*(?:[.)])?\s+/,''));
-async function exactArticleSection(question:string,scopes:string[]):Promise<Retrieval|null>{
- // Exact headings are for standalone questions. Follow-ups need the full conversation.
+function bankIdentityExpiryHeading(question:string,context:string){
+ const latest=headingKey(question);
+ const previous=context.split("\nCâu hỏi tiếp: ")[0].split("\n\n").at(-1)||"";
+ const full=headingKey(previous+" "+question);
+ const expiredBankID=/\b(?:can cuoc|giay to tuy than|cccd)\b/.test(full)
+  &&/\bhet (?:han|hieu luc)\b/.test(full)&&/\b(?:tai khoan|ngan hang)\b/.test(full);
+ const asksEffects=/\b(?:het han|het hieu luc)\b/.test(latest)&&/\b(?:anh huong|giao dich|rut tien|tai khoan)\b/.test(latest);
+ const asksUpdate=/\b(?:the moi|can cuoc moi|cccd moi)\b/.test(latest)&&/\b(?:cap nhat|giao dich lai|rut tien lai)\b/.test(latest);
+ if(expiredBankID&&(asksEffects||asksUpdate))return headingKey('Khi giấy tờ tùy thân hết hạn trong lúc đang sử dụng tài khoản');
+}
+async function exactArticleSection(question:string,scopes:string[],context:string):Promise<Retrieval|null>{
  if(!/[?？]\s*$/.test(question)||question.length>300||question.includes('\n'))return null;
- const key=headingKey(question.replace(/？\s*$/,'?'));
+ const key=bankIdentityExpiryHeading(question,context)??headingKey(question.replace(/？\s*$/,'?'));
  if(key.length<20)return null;
  const rows=(await pool.query(`SELECT k.*,j.indexed_revision FROM knowledge k
   JOIN lvd_rag_jobs j ON j.source_id=k.id AND j.status='ready' AND j.indexed_revision IS NOT NULL
@@ -32,7 +41,7 @@ async function exactArticleSection(question:string,scopes:string[]):Promise<Retr
  return {sources:[source],evidence:[{key:'source-'+source.id,sourceId:source.id,title:source.title,text,revision:source.indexed_revision,score:1}]};
 }
 export function findExactArticleSection(question:string,country:string,context=question){
- return exactArticleSection(question,sourceScopes(country,context));
+ return exactArticleSection(question,sourceScopes(country,context),context);
 }
 function validSourceURL(source:Faq){
  try{const url=new URL(source.source_url);return url.protocol==='https:'&&!url.username&&!url.password;}catch{return false;}
