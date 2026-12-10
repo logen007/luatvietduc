@@ -20,10 +20,20 @@ function bankIdentityExpiryHeading(question:string,context:string){
  const asksUpdate=/\b(?:the moi|can cuoc moi|cccd moi)\b/.test(latest)&&/\b(?:cap nhat|giao dich lai|rut tien lai)\b/.test(latest);
  if(expiredBankID&&(asksEffects||asksUpdate))return {key:headingKey('Khi giấy tờ tùy thân hết hạn trong lúc đang sử dụng tài khoản'),includeUpdate:asksUpdate};
 }
+function identityCorrectionHeading(question:string,context:string){
+ const latest=headingKey(question);
+ const previous=headingKey(context.split('\nCâu hỏi tiếp: ')[0].split('\n\n').at(-1)||'');
+ const asksWhere=/\bo dau\b/.test(latest)&&/\b(?:sua|dieu chinh|cap doi)\b/.test(latest);
+ if(asksWhere&&/\bgiay khai sinh (?:ghi )?dung\b/.test(latest)
+  &&/\b(?:can cuoc|cccd)\b/.test(previous+' '+latest)&&!/\bho chieu\b/.test(latest)){
+  return headingKey('Điều chỉnh thông tin và cấp đổi thẻ căn cước');
+ }
+}
 async function exactArticleSection(question:string,scopes:string[],context:string):Promise<Retrieval|null>{
  if(!/[?？]\s*$/.test(question)||question.length>300||question.includes('\n'))return null;
  const bankMatch=bankIdentityExpiryHeading(question,context);
- const key=bankMatch?.key??headingKey(question.replace(/？\s*$/,'?'));
+ const correction=identityCorrectionHeading(question,context);
+ const key=bankMatch?.key??correction??headingKey(question.replace(/？\s*$/,'?'));
  if(key.length<20)return null;
  const rows=(await pool.query(`SELECT k.*,j.indexed_revision FROM knowledge k
   JOIN lvd_rag_jobs j ON j.source_id=k.id AND j.status='ready' AND j.indexed_revision IS NOT NULL
@@ -42,11 +52,11 @@ async function exactArticleSection(question:string,scopes:string[],context:strin
    .find(paragraph=>/\bsau khi cap doi the\b.*\bcap nhat thong tin voi ngan hang\b/.test(normalizeQuestion(paragraph))):undefined;
   if(bankMatch?.includeUpdate&&!update)return [];
   const excerpt=update||text;
-  return excerpt.length<=MAX_EVIDENCE_CHARS?[{source,text:excerpt,update}]:[];
+  return excerpt.length<=MAX_EVIDENCE_CHARS?[{source,text:excerpt,direct: update||(correction&&excerpt.length<=7000?excerpt:undefined)}]:[];
  });
  if(matches.length!==1)return null;
- const {source,text,update}=matches[0];
- return {sources:[source],...(update?{directExcerpt:update}:{}),evidence:[{key:'source-'+source.id,sourceId:source.id,title:source.title,text,revision:source.indexed_revision,score:1}]};
+ const {source,text,direct}=matches[0];
+ return {sources:[source],...(direct?{directExcerpt:direct}:{}),evidence:[{key:'source-'+source.id,sourceId:source.id,title:source.title,text,revision:source.indexed_revision,score:1}]};
 }
 export function findExactArticleSection(question:string,country:string,context=question){
  return exactArticleSection(question,sourceScopes(country,context),context);

@@ -114,6 +114,17 @@ test('bank ID expiry paraphrases and contextual follow-ups use the same approved
  assert.equal(await findExactArticleSection(next,'VN'),null);
 });
 
+test('identity correction follow-up uses the approved card subsection with its qualifications',async t=>{
+ const heading='Điều chỉnh thông tin và cấp đổi thẻ căn cước';
+ const body='Nộp tại cơ quan tiếp nhận có thẩm quyền nếu đã triển khai.';
+ const source={id:43,title:'Giấy tờ không khớp',body:`<div data-lvd-richtext="1"><h3>4.1. ${heading}</h3><p>${body}</p></div>`,question_aliases:null,jurisdiction:'VN',source_url:'https://example.invalid/identity',updated_at:new Date('2026-11-01'),effective_from:new Date('2020-01-01'),review_due_at:new Date('2099-01-01'),expires_at:null,approved:true,_status:'published',entry_type:'knowledge',article_origin_id:7};
+ t.mock.method(pool,'query',async(_sql,[key])=>({rows:key==='dieu chinh thong tin va cap doi the can cuoc'?[{...source,indexed_revision:faqRevision(source)}]:[]}));
+ const next='Nếu giấy khai sinh đúng thì sửa thông tin trên thẻ ở đâu?';
+ const context=`Hội thoại trước:\nNăm sinh trên căn cước và giấy khai sinh khác nhau.\nCâu hỏi tiếp: ${next}`;
+ assert.equal((await findExactArticleSection(next,'VN',context)).directExcerpt,body);
+ assert.equal(await findExactArticleSection(next,'VN'),null);
+});
+
 test('retrieval keeps complete long approved articles within the total evidence budget',async t=>{
  const values=Array.from({length:DIMENSIONS},(_,index)=>index===0?1:0);
  const rows=[1,2,3].map(id=>{
