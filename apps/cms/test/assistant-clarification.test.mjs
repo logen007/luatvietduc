@@ -210,3 +210,11 @@ test('prior change of address does not turn a delivery question into a residence
  assert.equal(isPublicSourceLookup('Tôi cần thay giấy cư trú bị hỏng, ở Việt Nam. Ảnh và ngày hết hạn vẫn nhìn thấy. Cần kiểm tra gì trước?'),true);
  assert.equal(isPublicSourceLookup('Tôi cần thay giấy cư trú bị hỏng. Cần kiểm tra gì trước?'),false);
 });
+
+test('a deposit or rent receipt request already supplies the intended outcome',async()=>{
+ const {intakeClarification}=await import('../src/modules/assistant/clarification.ts');
+ const question='Tôi cần yêu cầu biên nhận tiền thuê đã chuyển khoản, do cơ quan Đức cấp nhưng cần dùng tại Việt Nam. Chủ nhà đổi tài khoản nhận. Cần kiểm tra gì trước?';
+ assert.equal(intakeClarification(question),null);
+ const withoutGoal='Về thế chấp bất động sản ở Việt Nam. Đã thực hiện.';
+ assert.equal(intakeClarification(withoutGoal)?.key,'property.goal');
+});

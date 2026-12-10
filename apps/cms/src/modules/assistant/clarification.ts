@@ -53,7 +53,7 @@ function timelineKnown(value:string){
  return stage||date;
 }
 const timeline:Slot={key:'timeline',text:texts.timeline,known:timelineKnown};
-const goalKnown=/\b(dieu kien|thu tuc|giay to|giay phep|chi phi|rui ro|quyen|nghia vu|muc tieu|muon biet|can biet|quy trinh|voraussetzung\w*|verfahren|genehmigung|kosten|risik\w*|rechte|pflichten|ziel|mochte wissen)\b/;
+const goalKnown=/\b(?:(?:xin|yeu cau|lay) (?:ban sao|trich luc|bien nhan)|dieu kien|thu tuc|giay to|giay phep|chi phi|rui ro|quyen|nghia vu|muc tieu|muon biet|can biet|quy trinh|voraussetzung\w*|verfahren|genehmigung|kosten|risik\w*|rechte|pflichten|ziel|mochte wissen)\b/;
 // A fact is not complete forever: an explicit later uncertainty reopens only
 // that fact. Uncertainty about costs/procedure must not erase a known choice.
 function orderedFact(pattern:RegExp,subject:string){
