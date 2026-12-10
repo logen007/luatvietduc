@@ -133,6 +133,16 @@ test('public document checklists with known jurisdiction reach source search wit
  }
 });
 
+test('general tax residence questions with known jurisdiction reach source lookup',async()=>{
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ const question='Cách tính thuế tiền lương ở Việt Nam có giống nhau giữa hai diện cư trú không?';
+ assert.equal(isPublicSourceLookup('Người chịu thuế theo diện cư trú ở Việt Nam có phải tính cả khoản thu nhập từ Đức không?'),true);
+ assert.equal(isPublicSourceLookup('Ở Việt Nam, đủ 183 ngày được xét theo khoảng thời gian nào?'),true);
+ assert.equal(isPublicSourceLookup('Hội thoại trước:\n'+question+'\nCâu hỏi tiếp: Diện không cư trú có được giảm trừ gia cảnh không?'),true);
+ assert.equal(isPublicSourceLookup('Đủ 183 ngày được xét theo khoảng thời gian nào?'),false);
+ assert.equal(isPublicSourceLookup('Tôi đã ở Việt Nam 183 ngày, tính giúp số thuế phải nộp.'),false);
+});
+
 test('declining personal case assessment does not trigger staff-only handling',async()=>{
  const {requiresHuman}=await import('../src/modules/assistant/faq.ts');
  assert.equal(requiresHuman('Tôi chỉ hỏi để hiểu khái niệm cư trú thuế, không cần xét hồ sơ cá nhân.'),false);

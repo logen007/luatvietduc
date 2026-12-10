@@ -161,6 +161,11 @@ export function isGeneralExplanation(question:string){
 export function isPublicSourceLookup(question:string){
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
+ // Public tax questions may name a criterion or income type without using the phrase 'tax residency'.
+ const publicTaxQuestion=/\b(?:cu tru thue|dien (?:khong )?cu tru|thue tien luong|183 ngay)\b/.test(text)
+  &&/\b(?:thu nhap|luong|giam tru gia canh|183 ngay|ky tinh thue|khai niem|quoc tich|cho o thuong xuyen)\b/.test(latest)
+  &&!/\b(?:truong hop cua|ho so cua|cua toi|cua minh|toi dang|toi da|toi o|toi co|giup toi|tinh (?:giup|minh)|so thue (?:phai|can) nop|mein\w*)\b/.test(text);
+ if(publicTaxQuestion&&countryState(state.countryText).known)return true;
  const publicConcept=/\b(?:cu tru thue|thue thu nhap|tinh thue|thue tien luong|quyet toan|quoc tich)\b/.test(text)
   &&/\b(?:dua vao dau|can cu nao|giong nhau|khac nhau|co phai|co tu dong|co the|tinh the nao|tinh tu|tinh thue|tinh giam|tu khi nao|mat chua|la gi|khai niem|neu)\b/.test(latest)
   &&!/\b(?:truong hop cua|ho so cua|cua toi|cua minh|toi dang|toi da|giup toi|mein\w*)\b/.test(text);
