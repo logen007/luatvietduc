@@ -47,8 +47,6 @@ export async function testRagMatrix(payload:Payload,owner:User,support:User){
   if(mode==='invented')value={kind:'answer',passages:[{key:prompt.sources[0].key,paragraphIndex:999999}]};
   if(mode==='wrong-source')value={kind:'answer',passages:[{key:'source-999999999',paragraphIndex:0}]};
   if(mode==='omit-condition')value.passages=value.passages.slice(0,1);
-  if(mode==='fragment'||mode==='fragment-without-condition')value.passages[0].quote=value.passages[0].quote.slice(0,35);
-  if(mode==='fragment-without-condition')value.passages=value.passages.slice(0,1);
   return json({candidates:[{finishReason:mode==='truncated'?'MAX_TOKENS':'STOP',content:{parts:[{text:mode==='bad-json'?'not-json':JSON.stringify(value)}]}}]});
  };
  async function article(title:string,body:string,country:'VN'|'DE'|'BOTH'='BOTH',extra:any={}){
@@ -163,11 +161,9 @@ export async function testRagMatrix(payload:Payload,owner:User,support:User){
    long=await turn(long,'Còn bộ dữ liệu '+(turnIndex%2?'BETA':'ALPHA')+' thì sao? Lượt '+turnIndex);
    assert.equal(long.result.messages.length,turnIndex*2);assert.equal(last(long).metadata.kind,'ai');assert.equal(last(long).metadata.sources[0].id,id);assert.ok(prompts.at(-1).question.includes('MATRIX-ANCHOR'));
   }
-  // Exact unambiguous fragments may restore only their original whole paragraph.
-  allowed=[k.id];selected=[k.id];mode='fragment';result=await start('Xin giải thích bộ dữ liệu BETA?');assert.equal(last(result).metadata.kind,'ai');assert.equal(last(result).body,texts.private,'Restored text preserves the entire original answer and its exception');
-  for(const repairedMode of ['omit-condition','fragment-without-condition']){
-   allowed=[k.id];selected=[k.id];mode=repairedMode;result=await start('Xin giải thích bộ dữ liệu BETA?');assert.equal(last(result).metadata.kind,'ai');assert.equal(last(result).body,texts.private,'Only exact mandatory source paragraphs are restored');
-  }
+  // Selection by index can restore a mandatory paragraph from the same source.
+  allowed=[k.id];selected=[k.id];mode='omit-condition';result=await start('Xin giải thích bộ dữ liệu BETA?');
+  assert.equal(last(result).metadata.kind,'ai');assert.equal(last(result).body,texts.private,'Only exact mandatory source paragraphs are restored');
   // Provider response failures never become unsupported customer answers.
   for(const failure of ['invented','wrong-source','truncated','bad-json','quota','handoff']){
    allowed=[k.id];selected=[k.id];mode=failure;result=await start('Xin giải thích bộ dữ liệu BETA?');assert.equal(last(result).metadata.kind,'handoff',failure);assert.equal(result.result.conversation.aiEnabled,false);
