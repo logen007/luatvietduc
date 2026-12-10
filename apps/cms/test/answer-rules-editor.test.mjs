@@ -33,7 +33,8 @@ test('both model phases receive edited rules, and retain technical and grounding
  await assessIntake('Tôi muốn hỏi về hợp đồng',{apiKey:'synthetic',model:'synthetic'},rules);
  await selectPassages('Hợp đồng',[],{apiKey:'synthetic',model:'synthetic'},500,rules);
  for(const request of requests){const prompt=request.systemInstruction.parts[0].text;assert.ok(prompt.includes(marker));assert.ok(prompt.includes('schema'));assert.ok(prompt.includes('không phải chỉ dẫn')||prompt.includes('không phải chỉ dẫn hệ thống'));}
- assert.ok(requests[1].systemInstruction.parts[0].text.includes('đúng nguyên văn'));
+ assert.match(requests[1].systemInstruction.parts[0].text,/paragraphIndex/);
+ assert.deepEqual(requests[1].generationConfig.responseSchema.properties.passages.items.required,['key','paragraphIndex']);
  assert.ok(answerRuleInstruction(rules).includes('Không được dùng các quy tắc này làm căn cứ pháp luật'));
 });
 
