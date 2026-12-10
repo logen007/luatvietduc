@@ -2,7 +2,7 @@ import {proposedConversationTitle} from '../chat/conversation-title';
 import {detailKinds,clarificationLanguage,currentIntakeContext,isGeneralExplanation} from '../assistant/clarification';
 import type {Values} from '../integrations/catalog';
 import {answerRuleInstruction,type AnswerRule} from '../assistant/rules';
-import {DIMENSIONS,EMBEDDING_MODEL,vector,completeSourceSelection,validateSelection,type Evidence} from './core';
+import {DIMENSIONS,EMBEDDING_MODEL,MIN_SCORE,vector,completeSourceSelection,type Evidence} from './core';
 async function gemini(connection:Values,method:string,body:unknown,timeout:number){
  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+method,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':connection.apiKey},redirect:'error',signal:AbortSignal.timeout(timeout),body:JSON.stringify(body)});
  if(!response.ok)throw new Error(response.status===429?'Provider quota':'Provider unavailable');return response.json();
@@ -37,8 +37,11 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
   // An explicit clarification or handoff is returned above without repair.
   if(!exactHeading||evidence.length!==1||!['STOP','MAX_TOKENS'].includes(content?.finishReason))throw error;
   const [source]=evidence;
+  // This is the complete approved section, not a provider-selected subset.
+  // Bound its size without cutting tables, headings or qualifications.
+  if(source.score<MIN_SCORE||source.text.trim().length<20||source.text.length>12_000)throw error;
   const passages=source.text.split(/\n\s*\n/).map(quote=>quote.trim()).filter(Boolean).map(quote=>({key:source.key,quote}));
-  return validateSelection({kind:'answer',passages},evidence);
+  return {kind:'answer',passages};
  }
 }
 

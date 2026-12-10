@@ -165,6 +165,9 @@ test('a failed selection can quote the whole exact section, while an explicit ha
  t.mock.method(globalThis,'fetch',async()=>Response.json(generated(selection,'MAX_TOKENS')));
  assert.deepEqual(await selectPassages('Exact heading?',evidence,connection,700,[],undefined,true),selection);
  await assert.rejects(selectPassages('Related question?',evidence,connection,700),/Incomplete response/);
+ const longSection={...evidence[0],text:Array.from({length:9},(_,i)=>'Synthetic approved paragraph number '+i+'.').join('\n\n')};
+ const restored=await selectPassages('Exact heading?',[longSection],connection,700,[],undefined,true);
+ assert.equal(restored.passages.map(entry=>entry.quote).join('\n\n'),longSection.text);
  t.mock.restoreAll();
  t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'handoff'})));
  assert.deepEqual(await selectPassages('Exact heading?',evidence,connection,700,[],undefined,true),{kind:'handoff'});
