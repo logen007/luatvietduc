@@ -15,9 +15,9 @@ function bankIdentityExpiryHeading(question:string,context:string){
  const previous=context.split("\nCâu hỏi tiếp: ")[0].split("\n\n").at(-1)||"";
  const full=headingKey(previous+" "+question);
  const expiredBankID=/\b(?:can cuoc|giay to tuy than|cccd)\b/.test(full)
-  &&/\bhet (?:han|hieu luc)\b/.test(full)&&/\b(?:tai khoan|ngan hang)\b/.test(full);
- const asksEffects=/\b(?:het han|het hieu luc)\b/.test(latest)&&/\b(?:anh huong|giao dich|rut tien|tai khoan)\b/.test(latest);
- const asksUpdate=/\b(?:the moi|can cuoc moi|cccd moi)\b/.test(latest)&&/\b(?:cap nhat|giao dich lai|rut tien lai)\b/.test(latest);
+  &&/\b(?:qua han|het han|het hieu luc)\b/.test(full)&&/\b(?:tai khoan|ngan hang)\b/.test(full);
+ const asksEffects=/\b(?:qua han|het han|het hieu luc)\b/.test(latest)&&/\b(?:anh huong|giao dich|rut tien|tai khoan|bi khoa)\b/.test(latest);
+ const asksUpdate=/\b(?:the moi|the thay the|can cuoc moi|cccd moi)\b/.test(latest)&&/\b(?:cap nhat|giao dich lai|rut tien lai|buoc tiep theo)\b/.test(latest);
  if(expiredBankID&&(asksEffects||asksUpdate))return {key:headingKey('Khi giấy tờ tùy thân hết hạn trong lúc đang sử dụng tài khoản'),includeUpdate:asksUpdate};
 }
 function identityCorrectionHeading(question:string,context:string){

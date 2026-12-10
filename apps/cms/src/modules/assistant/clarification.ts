@@ -156,6 +156,21 @@ export function isGeneralExplanation(question:string){
  if(taxQuestion!==text&&/^(?:khi nao|truong hop nao|dieu kien nao|the nao la|wann|unter welchen voraussetzungen|was bedeutet|was ist)\b/.test(taxQuestion)&&!/\b(toi|minh|cua em|cua anh|ich|mein\w*|thu tuc|ke khai|steuererklarung)\b/.test(taxQuestion))return true;
  return /\b(la gi|co nghia la gi|khai niem|dinh nghia|giai thich khai niem|was (?:ist|sind|bedeutet)|definition|begriff)\b/.test(text)&&!/\b(truong hop (?:cua )?toi|cua toi|toi (?:dang|da|muon)|thu tuc|giay to|thoi han|dieu kien|o dau|quoc gia|viet nam|vietnam|duc|deutschland|mein\w*|ich|verfahren|frist\w*|voraussetzung\w*)\b/.test(text);
 }
+// Public document requirements can be looked up once the place is known.
+// Personal disputes and requests for a case determination still use intake.
+export function isPublicSourceLookup(question:string){
+ const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
+ const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
+ const publicConcept=/\b(?:cu tru thue|thue thu nhap|tinh thue|thue tien luong|quyet toan|quoc tich)\b/.test(text)
+  &&/\b(?:dua vao dau|can cu nao|giong nhau|khac nhau|co phai|co tu dong|co the|tinh the nao|tinh tu|tinh thue|tinh giam|tu khi nao|mat chua|la gi|khai niem|neu)\b/.test(latest)
+  &&!/\b(?:truong hop cua|ho so cua|cua toi|cua minh|toi dang|toi da|giup toi|mein\w*)\b/.test(text);
+ if(publicConcept&&countryState(state.countryText).known)return true;
+ const checklist=/\b(?:giay(?: to)? gi|giay to nao|can (?:gi|mang|nop|xuat trinh|khai)|tu khi nao|thoi diem nao|(?:lam|nop|den) o dau|o dau|mat bao lau|ai co the|unterlagen|dokumente|welche|ab wann)\b/;
+ return countryState(state.countryText).known
+  &&/\b(?:cong chung|chung thuc|sao y|mo tai khoan|giay khai sinh|cap doi the can cuoc|doi the can cuoc|dang ky ket hon|beglaubigung|kontoeroffnung)\b/.test(text)
+  &&checklist.test(latest)
+  &&!/\b(?:cua toi|cua minh|vu viec|tranh chap|khieu nai|tu choi|da nop|ho so ca nhan|mein fall|streit|abgelehnt)\b/.test(text);
+}
 export function clarificationText(kind:DetailKind|'country',question:string){return (kind==='country'?slotText(country,question):texts[kind])[german(question)?1:0];}
 export function nextClarification(question:string,asked:readonly string[]=[],detail?:DetailKind|'country'):Clarification|null{
  if(asked.length>=MAX_CLARIFICATIONS||isGeneralExplanation(question))return null;

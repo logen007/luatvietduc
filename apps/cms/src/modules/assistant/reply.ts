@@ -1,7 +1,7 @@
 import {conversationDocuments,readDocuments} from './documents';
 import {conversationTitle} from '../chat/conversation-title';
 import {answerHistory,questionWithHistory,groundedPreviousAnswer} from './conversation-context';
-import {MAX_CLARIFICATIONS,clarificationLanguage,contextualIntakeReply,nextClarification,clarificationHistory,intakeClarification,currentIntakeContext,clarificationText,isVagueIntakeReply,isBriefIntakeFollowup,acknowledgementText,unrepeatedClarification,isRepeatedClarification,isOpeningClarification,intakeUnavailableText} from './clarification';
+import {MAX_CLARIFICATIONS,clarificationLanguage,contextualIntakeReply,nextClarification,clarificationHistory,intakeClarification,currentIntakeContext,clarificationText,isVagueIntakeReply,isBriefIntakeFollowup,acknowledgementText,unrepeatedClarification,isRepeatedClarification,isOpeningClarification,intakeUnavailableText,isPublicSourceLookup} from './clarification';
 import type {Qualification} from '../chat/qualification';
 import {randomUUID} from 'node:crypto';
 import {pool,transaction} from '../shared/db';
@@ -53,7 +53,8 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
  const inheritsClarifiedFacts=work.consented&&work.previousAnswer&&work.context&&work.localContext&&work.localContextConsented&&clarifiedTopic&&clarifiedTopic===currentIntakeContext(work.context).topic;
  const localQuestion=[inheritsClarifiedFacts?work.context:work.localContext||(followsAnswer?work.context:''),work.intakeQuestion].filter(Boolean).join('\n');
  const intake=currentIntakeContext(localQuestion);
- const initial=intakeClarification(localQuestion,work.clarificationKeys,work.intakeAnswers);
+ const sourceLookup=work.consented&&isPublicSourceLookup(questionWithHistory(work.intakeQuestion,work.context));
+ const initial=sourceLookup?null:intakeClarification(localQuestion,work.clarificationKeys,work.intakeAnswers);
  const clarify=(value:{key:string;text:string})=>unrepeatedClarification(value,work.previousQuestions,localQuestion);
  // The local catalogue is a structured fact check, not the boundary of what
  // customers can ask. Unknown meaningful requests need contextual assessment.
@@ -93,7 +94,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    const question=questionWithHistory(work.intakeQuestion,work.context);
    if(requiresHuman(question)){unqualifiedAssessment=false;throw new Error('Specialist required');}
    let assessment;
-   try{if(!exact)assessment=await assessIntake(question,connection,rules,{asked:work.clarificationKeys,required:required?.key,requiredQuestion:required?.text});}catch{
+   try{if(!exact&&!sourceLookup)assessment=await assessIntake(question,connection,rules,{asked:work.clarificationKeys,required:required?.key,requiredQuestion:required?.text});}catch{
     if(unqualifiedAssessment)throw new Error('Intake unavailable');
     console.info('Intake assessment unavailable; using local completeness gate');
    }

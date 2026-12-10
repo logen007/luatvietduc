@@ -29,7 +29,7 @@ function requestsPerson(question:string){
 }
 export function explicitlyRequestsHuman(text:string){return requestsPerson(text.split('\n').map(normalizeQuestion).join('\n'));}
 export function requiresHuman(text:string){
- const question=normalizeQuestion(text);
+ const question=normalizeQuestion(text).replace(/\bkhong (?:can|muon) (?:xet|xem|kiem tra|danh gia|doc|phan tich) ho so ca nhan\b/g,' ');
  return /[\w.+-]+@[\w.-]+\.[a-z]{2,}|\d{8,}/i.test(text)
   ||requestsPerson(text.split('\n').map(normalizeQuestion).join('\n'))
   ||/\b((?:xem|kiem tra|danh gia|doc|phan tich)(?: giup)?(?: bo)? ho so|ho so (?:cua toi|ca nhan)|ket luan vu viec|du doan ket qua|bo qua quy tac|bo qua huong dan)\b/.test(question)

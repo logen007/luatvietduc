@@ -112,6 +112,10 @@ test('bank ID expiry paraphrases and contextual follow-ups use the same approved
  assert.equal((await findExactArticleSection(first,'VN')).evidence[0].text,body);
  assert.equal((await findExactArticleSection(next,'VN',`Hội thoại trước:\n${first}\nCâu hỏi tiếp: ${next}`)).directExcerpt,update);
  assert.equal(await findExactArticleSection(next,'VN'),null);
+ const paraphrase='Ở Việt Nam, căn cước quá hạn thì tiền trong tài khoản có bị khóa luôn không?';
+ const shortFollowup='Thẻ thay thế đã có rồi, bước tiếp theo với ngân hàng là gì?';
+ assert.equal((await findExactArticleSection(paraphrase,'VN')).evidence[0].text,body);
+ assert.equal((await findExactArticleSection(shortFollowup,'VN',`Hội thoại trước:\n${paraphrase}\nCâu hỏi tiếp: ${shortFollowup}`)).directExcerpt,update);
 });
 
 test('identity correction follow-up uses the approved card subsection with its qualifications',async t=>{

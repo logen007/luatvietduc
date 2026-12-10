@@ -117,3 +117,24 @@ test('marriage registration asks where the couple will register',()=>{
  assert.equal(intakeClarification('Hồ sơ đăng ký kết hôn ở Việt Nam gồm những gì?'),null);
  assert.equal(intakeClarification(question+'\nỞ Việt Nam, cả hai đều là công dân Việt Nam. Vậy cần nộp giấy gì?',['family.country']),null);
 });
+
+
+test('public document checklists with known jurisdiction reach source search without case intake',async()=>{
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ for(const question of ['Mang giấy tờ gì khi đi công chứng hợp đồng mua bán tại Việt Nam?',
+  'Ở Việt Nam, người có hai quốc tịch mở tài khoản bằng giấy tờ Việt Nam thì có cần khai quốc tịch kia không?',
+  'Khi công chứng giấy ủy quyền ở Việt Nam, có thể nộp giấy tờ tùy thân điện tử từ khi nào?',
+  'Cách tính thuế tiền lương ở Việt Nam có giống nhau giữa hai diện cư trú không?',
+  'Nhập quốc tịch Đức có tự động chấm dứt quốc tịch Việt Nam không?']){
+  assert.equal(isPublicSourceLookup(question),true,question);
+ }
+ for(const question of ['Công chứng hợp đồng mua bán mang giấy tờ gì?','Hồ sơ công chứng của tôi đã bị từ chối ở Việt Nam, cần nộp gì?','Tôi muốn ly hôn ở Việt Nam, cần nộp gì?']){
+  assert.equal(isPublicSourceLookup(question),false,question);
+ }
+});
+
+test('declining personal case assessment does not trigger staff-only handling',async()=>{
+ const {requiresHuman}=await import('../src/modules/assistant/faq.ts');
+ assert.equal(requiresHuman('Tôi chỉ hỏi để hiểu khái niệm cư trú thuế, không cần xét hồ sơ cá nhân.'),false);
+ assert.equal(requiresHuman('Tôi muốn bạn kiểm tra giúp hồ sơ cá nhân.'),true);
+});
