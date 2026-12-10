@@ -22,8 +22,8 @@ const texts:Record<DetailKind,Pair>={
  timeline:['Việc này mới là dự định, đang chuẩn bị hay đã thực hiện?','Ist das Vorhaben noch geplant, in Vorbereitung oder bereits umgesetzt?'],
  parties:['Những bên liên quan có vai trò gì? Không cần nêu tên hay thông tin định danh.','Welche Rollen haben die Beteiligten? Namen oder persönliche Angaben sind nicht erforderlich.'],
 };
-const placeText=(value:string)=>normalized(value.normalize('NFC').replace(/(?<!\p{L})mỹ(?!\p{L}| thuật| phẩm)/giu,'USA').replace(/(?<!\p{L})úc(?!\p{L})/giu,'Australien')).replace(/\b(?:anh|ong|chi|ban|chu|cau|bac|co) duc\b/g,'person');
-const countryPattern=/\b(viet nam|vietnam|duc|deutschland|germany|berlin|hamburg|munchen|ha noi|sai gon|ho chi minh|ca hai nuoc|beide(?:n)? lander|canada|usa|australia|australien|(?:o|tai|nuoc|sang|in|nach) (?:anh|my|uc|phap)|frankreich|england|nhat ban|japan|han quoc|korea|schweiz|osterreich)\b/;
+const placeText=(value:string)=>normalized(value.normalize('NFC').replace(/(?<!\p{L})mỹ(?!\p{L}| thuật| phẩm)/giu,'USA').replace(/(?<!\p{L})úc(?!\p{L})/giu,'Australien').replace(/(?<!\p{L})(ở|tại|sang|nước|là)\s+Áo(?!\p{L})/giu,'Österreich')).replace(/\b(?:anh|ong|chi|ban|chu|cau|bac|co) duc\b/g,'person');
+const countryPattern=/\b(viet nam|vietnam|duc|deutschland|germany|berlin|hamburg|munchen|ha noi|sai gon|ho chi minh|ca hai nuoc|beide(?:n)? lander|canada|usa|australia|australien|(?:o|tai|nuoc|sang|in|nach) (?:anh|my|uc|phap)|frankreich|england|nhat ban|japan|han quoc|korea|schweiz|osterreich|austria)\b/;
 const countryReset=/\b(khong (?:phai|o|tai|con)|chua (?:biet|ro|quyet dinh)|khong ro|nuoc khac|quoc gia khac|dia phuong khac|dinh chinh|sua lai|nicht|anderes land|anderen land|noch unklar)\b/;
 function countryState(value:string){
  let known=false,corrected=false;
@@ -99,8 +99,8 @@ const topics:Topic[]=[
   {key:'property.transaction',text:['Bạn muốn hỏi về mua bán, sang tên, thế chấp hay vướng mắc nào của nhà đất?','Geht es um Kauf, Verkauf, Eigentumsübertragung, Miete, Besicherung oder ein anderes Anliegen?'],retry:['Cụ thể bạn muốn làm gì với nhà đất, hoặc đang gặp trở ngại gì?','Was möchten Sie mit der Immobilie konkret tun, oder welches Problem ist aufgetreten?'],known:orderedFact(/\b(mua|ban|thue|the chap|tang cho|sang ten|chuyen nhuong|tranh chap|cap so|tach thua|thu hoi|boi thuong|(?:kauf|verkauf|miet)(?:e|en|t|te|ten)?|hypothek|(?:eigentums)?ubertrag\w*|schenk\w*|streit)\b/,'giao dich|mua ban|sang ten|the chap|vorhaben|geschaft|(?:eigentums)?ubertragung')},
   {key:'property.ownership',text:['Mảnh đất hiện đứng tên ai và đã có giấy chứng nhận chưa? Bạn chỉ cần nói quan hệ, không cần gửi tên hoặc số giấy tờ.','Auf wen ist das Grundstück eingetragen und gibt es einen Eigentumsnachweis? Die Beziehung genügt; Namen oder Dokumentnummern sind nicht nötig.'],retry:['Bạn đang đứng tên trên giấy chứng nhận hay đất vẫn đứng tên người khác? Nếu chưa rõ, cứ nói phần bạn biết nhé.','Sind Sie selbst als Eigentümer eingetragen oder eine andere Person? Wenn Sie unsicher sind, nennen Sie nur die bekannten Angaben.'],known:value=>propertyFacts(value).complete},timeline,
   {key:'property.goal',text:['Bạn muốn làm rõ điều kiện, giấy tờ, thủ tục hay vướng mắc nào của giao dịch?','Welche Voraussetzungen, Unterlagen, Verfahren oder Schwierigkeiten des Geschäfts möchten Sie klären?'],known:goalKnown}]},
- {id:'tax',match:/\b(thue|steuer\w*)\b/,bare:/^(?:thue|steuer\w*)$/,slots:[country,
-  {key:'tax.activity',text:['Vấn đề thuế liên quan đến thu nhập, hoạt động kinh doanh, tài sản hay giao dịch nào?','Geht es um Einkommen, eine Geschäftstätigkeit, Vermögen oder ein bestimmtes Geschäft?'],known:/\b(thu nhap|kinh doanh|tai san|tien luong|einkommen|geschaft|vermogen|gehalt)\b/},timeline,
+ {id:'tax',match:/\b(thue|steuer\w*|ke khai (?:khoan )?(?:thu lao|thu nhap|tien luong))\b/,bare:/^(?:thue|steuer\w*)$/,slots:[country,
+  {key:'tax.activity',text:['Vấn đề thuế liên quan đến thu nhập, hoạt động kinh doanh, tài sản hay giao dịch nào?','Geht es um Einkommen, eine Geschäftstätigkeit, Vermögen oder ein bestimmtes Geschäft?'],known:/\b(thu nhap|thu lao|kinh doanh|tai san|tien luong|einkommen|geschaft|vermogen|gehalt)\b/},timeline,
   {key:'tax.goal',text:['Bạn muốn làm rõ nghĩa vụ, cách kê khai, thời hạn hay vấn đề nào khác?','Geht es um Pflichten, die Erklärung, Fristen oder eine andere Frage?'],known:goalKnown}]},
  {id:'contract',match:/\b(hop dong|dienstleistungsvertrag\w*|vertrag\w*)\b/,bare:/^(?:hop dong|vertrag\w*)$/,slots:[country,
   {key:'contract.kind',text:['Đây là hợp đồng về việc gì và các bên có vai trò nào? Không cần nêu tên.','Worum geht es in dem Vertrag und welche Rollen haben die Parteien? Namen sind nicht erforderlich.'],known:/\b(mua ban|dich vu|vay|thue|kauf|dienstleistung(?:svertrag)?|darlehen|miet)\b/},timeline,
@@ -346,7 +346,7 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  ]:suffix==='timeline'?[
   ['Bạn đã bắt đầu thực hiện việc này chưa?','Haben Sie mit diesem Vorhaben schon begonnen?'],
   ['Việc này vẫn là dự định hay đã có bước nào được thực hiện?','Ist das noch geplant oder wurden bereits Schritte unternommen?'],
- ]:suffix==='kind'?[
+ ]:suffix==='kind'&&state.topic?.id==='exam'?[
   ['Bạn có thể cho biết tên kỳ thi hoặc lĩnh vực được kiểm tra không?','Wie heißt die Prüfung oder welches Fach wird geprüft?'],
  ]:[texts[suffix as DetailKind]||texts.situation,texts.goal];
  const candidates=[initial.text,...(slot?[slot.text,...(slot.retry?[slot.retry]:[])].map(pair=>pair[german(question)?1:0]):[]),...variants.map(pair=>pair[german(question)?1:0])];

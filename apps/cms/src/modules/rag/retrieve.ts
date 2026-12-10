@@ -70,7 +70,7 @@ function estateNotarizationHeading(question:string,context:string){
  if((latest.includes(heading)&&asksDocuments)||(previous.includes(heading)&&asksDraft))return heading;
 }
 async function exactArticleSection(question:string,scopes:string[],context:string):Promise<Retrieval|null>{
- if(question.length>300||question.includes('\n'))return null;
+ if(!scopes.length||question.length>300||question.includes('\n'))return null;
  const bankMatch=bankIdentityExpiryHeading(question,context);
  const correction=identityCorrectionHeading(question,context);
  const notary=notarizedIdentityHeading(question,context);
@@ -169,6 +169,7 @@ async function retrieveLexical(question:string,scopes:string[]):Promise<Retrieva
 }
 export async function retrieve(question:string,country:string,connection:Values,previous:readonly PreviousCitation[]=[],publicLookup=false):Promise<Retrieval>{
  const scopes=sourceScopes(country,question);
+ if(!scopes.length)return {sources:[],evidence:[]};
  const exact=await findExactArticleSection(question,country);
  if(exact)return exact;
  const hits=await searchVectors(await embed(retrievalText(question),'RETRIEVAL_QUERY',connection),scopes);

@@ -18,3 +18,12 @@ test('a person named Đức cannot widen Vietnamese evidence scope, including sh
  assert.deepEqual(sourceScopes('BOTH','So sánh Việt Nam và Đức'),['VN','DE','BOTH']);
  assert.deepEqual(sourceScopes('BOTH','Không phải Việt Nam mà tại Đức'),['DE','BOTH']);
 });
+
+test('explicit Austria does not fall back to Vietnam or Germany evidence',()=>{
+ for(const question of ['Thủ tục tại Áo, không phải Đức','Wie beantrage ich das in Österreich?','Tôi xác nhận lại là Áo.']){
+  assert.deepEqual(sourceScopes('BOTH',question),[]);
+  assert.deepEqual(sourceScopes('BOTH',questionWithHistory(question,'Hồ sơ tại Đức')),[]);
+  assert.deepEqual(sourceScopes('BOTH',questionWithHistory('Hỏi thêm về giấy tờ',question)),[]);
+ }
+ assert.deepEqual(sourceScopes('BOTH','Mua áo tại Việt Nam'),['VN','BOTH']);
+});

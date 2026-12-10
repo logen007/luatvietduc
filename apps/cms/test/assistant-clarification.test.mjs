@@ -184,3 +184,12 @@ test('German staff request and common administrative vocabulary retain German in
  assert.equal(explicitlyRequestsHuman('Ich möchte nicht mit einer Fachkraft sprechen.'),false);
  assert.equal(clarificationLanguage('Ist eine Anmeldung beim Bürgeramt dasselbe wie eine Aufenthaltserlaubnis?'),'de');
 });
+
+test('asking about declaring remuneration is tax intake; contract clarification never asks about exams',async()=>{
+ const {currentIntakeContext,unrepeatedClarification}=await import('../src/modules/assistant/clarification.ts');
+ const remuneration='Tôi cần kiểm tra việc kê khai khoản thù lao theo từng dự án, tại Đức và cần người thân thực hiện thay. Hợp đồng không gọi khoản trả là tiền lương. Cần kiểm tra gì trước?';
+ assert.equal(currentIntakeContext(remuneration).topic,'tax');
+ const contract='Hợp đồng ở Việt Nam có một điều khoản chưa rõ.';
+ const previous=['Đây là hợp đồng về việc gì và các bên có vai trò nào? Không cần nêu tên.'];
+ assert.doesNotMatch(unrepeatedClarification({key:'contract.kind',text:previous[0]},previous,contract),/kỳ thi/);
+});
