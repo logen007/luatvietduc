@@ -277,6 +277,12 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
  const prompt=(key:string,pair:Pair):Clarification=>({key,text:pair[german(state.text)?1:0]});
  if(state.topic){
   for(const slot of state.topic.slots){
+   // A checklist for a known registration location does not depend on
+   // application progress or whether the reader is one of the spouses.
+   if(state.topic.id==='family'&&marriageRegistration.test(text)
+    &&/\b(?:ho so|giay to|giay gi|unterlagen|dokumente)\b/.test(text)
+    &&!/\b(?:ly hon|scheidung|nuoi con|chia tai san|vermogen\w*)\b/.test(text)
+    &&['timeline','parties'].includes(slot.key))continue;
    const key=state.scope+'.'+slot.key.split('.').at(-1),response=answers[key]||answers[slot.key]||'';
    const known=slot.key==='country'?countryState(state.countryText).known:typeof slot.known==='function'?slot.known(state.text):slot.known?.test(text);
    const answered=!slot.known&&partyFacts(response);

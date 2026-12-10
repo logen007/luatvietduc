@@ -114,5 +114,6 @@ test('marriage registration asks where the couple will register',()=>{
  const expected='Bạn định đăng ký kết hôn ở Việt Nam hay ở Đức? Hồ sơ cần chuẩn bị tùy nơi đăng ký.';
  assert.equal(intakeClarification(question)?.text,expected);
  assert.equal(nextClarification(question,[],'country')?.text,expected);
- assert.notEqual(intakeClarification('Hồ sơ đăng ký kết hôn ở Việt Nam gồm những gì?')?.key,'family.country');
+ assert.equal(intakeClarification('Hồ sơ đăng ký kết hôn ở Việt Nam gồm những gì?'),null);
+ assert.equal(intakeClarification(question+'\nỞ Việt Nam, cả hai đều là công dân Việt Nam. Vậy cần nộp giấy gì?',['family.country']),null);
 });
