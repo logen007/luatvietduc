@@ -303,3 +303,13 @@ test('tax residency certificate question rejects passages about physical residen
  assert.deepEqual(await selectPassages(question,[{...source,text:wrong+'\n\n'+matching}],connection,700),{kind:'handoff'});
  assert.deepEqual(await selectPassages(question,[{...source,text:matching}],connection,700),{kind:'answer',passages:[{key:source.key,quote:matching}]});
 });
+
+test('quota logs differentiate time windows without emitting provider details',async t=>{
+ const log=t.mock.method(console,'info',()=>{});
+ const response={error:{message:'PRIVATE-DIAGNOSTICS',details:[
+  {violations:[{quotaId:'GenerateContentRequestsPerProjectPerDay',secret:'PRIVATE-DIAGNOSTICS'}]},
+ ]}};
+ t.mock.method(globalThis,'fetch',async()=>Response.json(response,{status:429}));
+ await assert.rejects(selectPassages('Synthetic question',evidence,connection,700),/Provider quota/);
+ assert.deepEqual(log.mock.calls.map(call=>call.arguments),[['Gemini quota limit','generation','day']]);
+});

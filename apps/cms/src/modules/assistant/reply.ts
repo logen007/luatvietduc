@@ -149,7 +149,13 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   }
   // Bounded operational codes only; no question, transcript or credentials in logs.
   const reasons:Record<string,string>={'Disabled':'disabled','Specialist required':'personal-case','Provider not connected':'provider-disabled','Provider quota':'provider-quota','Provider unavailable':'provider-unavailable','Outside approved coverage':'no-source','Insufficient evidence':'insufficient-evidence'};
-  if(unqualifiedAssessment&&!documentMode){
+  if(error instanceof Error&&error.message==='Provider quota'&&!documentMode){
+   qualification='needs_details';rag=false;clarification=true;localClarification=true;clarificationKey='intake.unavailable';
+   answer=clarificationLanguage(localQuestion)==='de'
+    ?'Die Anfragen sind vorübergehend begrenzt. Bitte versuchen Sie es später in diesem Gespräch erneut oder bitten Sie um Unterstützung durch eine Fachkraft.'
+    :'AI đang tạm giới hạn lượt xử lý. Bạn có thể thử lại sau trong cuộc trò chuyện này hoặc yêu cầu chuyên viên hỗ trợ.';
+   console.info('Assistant retryable','provider-quota');
+  }else if(unqualifiedAssessment&&!documentMode){
    qualification='needs_details';rag=false;clarification=true;localClarification=true;const local=fallback();clarificationKey=local.key;answer=semanticUnknown?local.text:clarify(local);
    console.info('Intake assessment unavailable; retaining unqualified request',error instanceof Error?reasons[error.message]||'processing-error':'processing-error');
   }else console.info(documentMode&&answer?'Document reading unavailable':'Assistant handoff',error instanceof Error?reasons[error.message]||'processing-error':'processing-error');

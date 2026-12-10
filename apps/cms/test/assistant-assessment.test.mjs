@@ -75,6 +75,7 @@ function fixture(t,options={}){
    state.order.push('select');
    return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({kind:'answer',passages:[{key:'source-'+options.source.id,quote:options.quote}]})}]}}]});
   }
+  if(String(url).includes(':embedContent')&&options.quota)return Response.json({}, {status:429});
   if(String(url).includes(':embedContent')){state.embeddings++;state.order.push('embed');assert.equal(c.retain_history,true);return Response.json({embedding:{values:Array(768).fill(1)}});}
   if(String(url).startsWith('http://vectors:6333/'))return Response.json({result:{points:[]}});
   assert.fail('Unexpected network request in synthetic assessment test');
@@ -511,4 +512,13 @@ test('clear out-of-catalog country hands off without fruitless model intake or r
  assert.equal(state.assessments,0);
  assert.equal(state.embeddings,0);
  assert.equal(state.conversation.ai_enabled,false);
+});
+
+test('a quota rejection after intake preserves the conversation and offers a retry',async t=>{
+ const state=fixture(t,{body:'Giấy tờ gì khi đi công chứng hợp đồng mua bán tại Việt Nam?',quota:true});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.equal(state.replies[0].metadata.clarificationKey,'intake.unavailable');
+ assert.match(state.replies[0].body,/tạm giới hạn/);
+ assert.equal(state.conversation.ai_enabled,true);
 });

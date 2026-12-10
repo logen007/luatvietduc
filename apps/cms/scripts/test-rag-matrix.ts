@@ -169,7 +169,12 @@ export async function testRagMatrix(payload:Payload,owner:User,support:User){
   allowed=[k.id];selected=[k.id];mode='omit-condition';result=await start('Xin giải thích bộ dữ liệu BETA?');
   assert.equal(last(result).metadata.kind,'ai');assert.equal(last(result).body,texts.private,'Only exact mandatory source paragraphs are restored');
   // Provider response failures never become unsupported customer answers.
-  for(const failure of ['invented','wrong-source','truncated','bad-json','quota','handoff']){
+  allowed=[k.id];selected=[k.id];mode='quota';result=await start('Xin giải thích bộ dữ liệu BETA?');
+  assert.equal(last(result).metadata.kind,'clarify');assert.equal(result.result.conversation.aiEnabled,true);
+  assert.match(last(result).body,/tạm giới hạn/);
+  mode='answer';result=await turn(result,'Xin giải thích lại bộ dữ liệu BETA?');
+  assert.equal(last(result).metadata.kind,'ai','The same conversation can recover after quota is available again');
+  for(const failure of ['invented','wrong-source','truncated','bad-json','handoff']){
    allowed=[k.id];selected=[k.id];mode=failure;result=await start('Xin giải thích bộ dữ liệu BETA?');assert.equal(last(result).metadata.kind,'handoff',failure);assert.equal(result.result.conversation.aiEnabled,false);
    const beforeCalls=providerCalls;await turn(result,'Xin bổ sung thông tin BETA.');assert.equal(providerCalls,beforeCalls,'A handed-off conversation cannot silently restart AI');
   }

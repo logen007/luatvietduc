@@ -84,7 +84,7 @@ export async function testDialogueCampaign(payload:Payload,owner:User,support:Us
   const vague=['Hay','Thử','Tôi cần','Tôi muốn'][Math.floor(n/5)];
   scenarios.push({group:'09 Hội thoại dài và thiếu dữ kiện',label:`${place} / ${vague}`,steps:[c(vague),c('Về đầu tư','investment.country'),c(place,'investment.form'),c('thành lập GmbH','investment.timeline'),...Array.from({length:10+n%5},(_,i)=>c(['chưa biết ngày nào','không rõ thời hạn','chưa xác định ngày','chưa rõ thời hạn'][i%4],'investment.timeline')),c('chưa thực hiện','investment.goal'),a('muốn biết thủ tục'),a('Chi phí?'),c('Cảm ơn')]});
   const failure=['invented','wrong-source','bad-json','quota','no-source'][Math.floor(n/4)];
-  scenarios.push({group:'10 Không đủ nguồn và lỗi nhà cung cấp',label:`${place} / ${failure} / ${n%4}`,failure:failure==='no-source'?undefined:failure,noSource:failure==='no-source',duplicate:true,staff:true,steps:[c(`Tôi muốn đầu tư ở ${place}`,'investment.form'),c(forms[n%4],'investment.timeline'),c('chưa thực hiện','investment.goal'),h('muốn biết thủ tục')]});
+  scenarios.push({group:'10 Không đủ nguồn và lỗi nhà cung cấp',label:`${place} / ${failure} / ${n%4}`,failure:failure==='no-source'?undefined:failure,noSource:failure==='no-source',duplicate:true,staff:true,steps:[c(`Tôi muốn đầu tư ở ${place}`,'investment.form'),c(forms[n%4],'investment.timeline'),c('chưa thực hiện','investment.goal'),failure==='quota'?c('muốn biết thủ tục','intake.unavailable'):h('muốn biết thủ tục')]});
  }
  assert.equal(scenarios.length,200);
  assert.equal(new Set(scenarios.map(s=>JSON.stringify(s.steps.map(t=>t.body)))).size,200,'All 200 scripts must differ in actual customer turns');
@@ -104,7 +104,7 @@ export async function testDialogueCampaign(payload:Payload,owner:User,support:Us
    const report:any={number:number+1,group:scenario.group,label:scenario.label,provider:'controlled mock; actual backend + isolated PostgreSQL',checks:[],errors:[],messages:[]};
    for(const [position,step] of scenario.steps.entries()){
     try{
-     if(step.kind==='handoff'&&scenario.failure)mode=scenario.failure;
+     if((step.kind==='handoff'||step.key==='intake.unavailable')&&scenario.failure)mode=scenario.failure;
      if(step.kind==='handoff'&&scenario.noSource)allowed=[];
      const before=retrievalCounts(),key=crypto.randomUUID();
      const message=await chat.message(actor,thread.id,{body:step.body,key,aiConsentVersion:CONSENT_VERSION},2000);
@@ -115,7 +115,7 @@ export async function testDialogueCampaign(payload:Payload,owner:User,support:Us
      assert.equal(reply.role,'assistant','A customer turn must receive exactly one response');
      assert.equal(reply.metadata.kind,step.kind,`Turn ${position+1}: ${step.body}`);
      if(step.key)assert.equal(reply.metadata.clarificationKey,step.key,`Turn ${position+1}: ${step.body}`);
-     if(step.kind==='clarify'&&step.key!=='acknowledgement')assert.deepEqual(retrievalCounts(),before,'No source retrieval before completing facts');
+     if(step.kind==='clarify'&&step.key!=='acknowledgement'&&step.key!=='intake.unavailable')assert.deepEqual(retrievalCounts(),before,'No source retrieval before completing facts');
      if(step.kind==='ai'){assert.ok(reply.metadata.sources?.length);assert.equal(reply.metadata.sources[0].id,source);assert.equal(reply.body,source===germanSource.id?texts.german:source===privateDoc.id?texts.private:texts.article,'Keep exact source paragraphs including exceptions');}
      if(step.kind==='clarify')assert.equal(transcript.conversation.aiEnabled,true,'Missing facts must not disable the assistant');
      const repeated=transcript.messages.filter(m=>m.role==='assistant').slice(-2);

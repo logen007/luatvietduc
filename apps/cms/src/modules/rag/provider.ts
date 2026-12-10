@@ -4,9 +4,20 @@ import {detailKinds,clarificationLanguage,currentIntakeContext,isGeneralExplanat
 import type {Values} from '../integrations/catalog';
 import {answerRuleInstruction,type AnswerRule} from '../assistant/rules';
 import {DIMENSIONS,EMBEDDING_MODEL,MIN_SCORE,vector,completeSourceSelection,type Evidence,type Selection} from './core';
+// Read structured quota information, never the upstream message or payload.
+async function logGeminiQuota(response:Response,method:string){
+ const payload=await response.json().catch(()=>null);
+ const details=Array.isArray(payload?.error?.details)?payload.error.details:[];
+ const violations=details.filter((detail:unknown):detail is {violations:unknown[]}=>Boolean(detail&&typeof detail==='object'&&'violations' in detail&&Array.isArray(detail.violations))).flatMap((detail:{violations:unknown[]})=>detail.violations);
+ const identifiers=violations.flatMap((item:unknown)=>item&&typeof item==='object'&&'quotaId' in item&&typeof item.quotaId==='string'?[item.quotaId]:[]);
+ const scope=identifiers.some((id:string)=>/perday|daily/i.test(id))?'day':identifiers.some((id:string)=>/perminute/i.test(id))?'minute':'unspecified';
+ console.info('Gemini quota limit',method.endsWith(':embedContent')?'embedding':'generation',scope);
+}
 async function gemini(connection:Values,method:string,body:unknown,timeout:number){
  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+method,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':connection.apiKey},redirect:'error',signal:AbortSignal.timeout(timeout),body:JSON.stringify(body)});
- if(!response.ok)throw new Error(response.status===429?'Provider quota':'Provider unavailable');return response.json();
+ if(response.status===429){await logGeminiQuota(response,method);throw new Error('Provider quota');}
+ if(!response.ok)throw new Error('Provider unavailable');
+ return response.json();
 }
 export async function embed(text:string,task:'RETRIEVAL_DOCUMENT'|'RETRIEVAL_QUERY',connection:Values,title?:string){
  const result=await gemini(connection,EMBEDDING_MODEL+':embedContent',{model:'models/'+EMBEDDING_MODEL,content:{parts:[{text}]},taskType:task,outputDimensionality:DIMENSIONS,...(title?{title}:{})},7000);
