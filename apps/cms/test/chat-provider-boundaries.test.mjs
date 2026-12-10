@@ -11,6 +11,7 @@ import {faqRevision} from '../src/modules/assistant/faq.ts';
 const connection={apiKey:'synthetic-mock-only-key',model:'synthetic-model'};
 const evidence=[{key:'source-1',sourceId:1,title:'Synthetic approved source',text:'Synthetic approved answer for this question.\n\nSynthetic mandatory exception must remain.',revision:'approved-revision',score:0.95,customerRecord:'PRIVATE-FIELD-MUST-NOT-LEAVE',objectKey:'PRIVATE-OBJECT-KEY'}];
 const selection={kind:'answer',passages:evidence[0].text.split('\n\n').map(quote=>({key:'source-1',quote}))};
+const indexedSelection={kind:'answer',passages:selection.passages.map(({key},paragraphIndex)=>({key,paragraphIndex}))};
 const generated=(value,finishReason='STOP')=>({candidates:[{finishReason,content:{parts:[{text:JSON.stringify(value)}]}}]});
 
 test('mocked RAG request includes only the consented question and whitelisted evidence; rules remain instructions',async t=>{
@@ -20,10 +21,10 @@ test('mocked RAG request includes only the consented question and whitelisted ev
   calls++;assert.equal(url,'https://generativelanguage.googleapis.com/v1beta/models/synthetic-model:generateContent');
   assert.equal(options.redirect,'error');assert.equal(options.headers['x-goog-api-key'],connection.apiKey);assert.ok(options.signal instanceof AbortSignal);
   const body=JSON.parse(options.body),instruction=body.systemInstruction.parts[0].text,prompt=JSON.parse(body.contents[0].parts[0].text);
-  assert.deepEqual(prompt,{question:'Synthetic consented question',sources:[{key:'source-1',title:evidence[0].title,text:evidence[0].text}]});
+  assert.deepEqual(prompt,{question:'Synthetic consented question',sources:[{key:'source-1',title:evidence[0].title,paragraphs:evidence[0].text.split('\n\n')}]});
   assert.ok(instruction.includes(rule.body));assert.ok(!body.contents[0].parts[0].text.includes(rule.body));
   assert.ok(!options.body.includes('PRIVATE-'));assert.equal(body.generationConfig.maxOutputTokens,2000);
-  return Response.json(generated(selection));
+  return Response.json(generated(indexedSelection));
  });
  assert.deepEqual(await selectPassages('Synthetic consented question',evidence,connection,99999,[rule]),selection);assert.equal(calls,1);
 });
@@ -37,7 +38,7 @@ test('provider quotas and outages fail once without exposing response diagnostic
 });
 
 test('malformed, truncated, invented and incomplete model answers fail closed before becoming chat text',async t=>{
- for(const response of [null,{},generated(selection,'MAX_TOKENS'),generated({kind:'answer',passages:[]}),generated({kind:'answer',passages:[{key:'source-1',quote:'Invented unsupported legal conclusion.'}]}),generated({kind:'answer',passages:[{key:'source-1',quote:'approved answer'}]})]){
+ for(const response of [null,{},generated(selection,'MAX_TOKENS'),generated({kind:'answer',passages:[]}),generated({kind:'answer',passages:[{key:'source-1',paragraphIndex:99}]}),generated({kind:'answer',passages:[{key:'source-1',quote:'Invented unsupported legal conclusion.'}]}),generated({kind:'answer',passages:[{key:'source-1',quote:'approved answer'}]})]){
   let calls=0;t.mock.method(globalThis,'fetch',async()=>{calls++;return Response.json(response);});
   await assert.rejects(selectPassages('Synthetic question',evidence,connection,700));assert.equal(calls,1);t.mock.restoreAll();
  }
@@ -142,7 +143,7 @@ test('quick reply catalog permits enabled templates to specialists and reserves 
 });
 
 test('a correct model paragraph can restore the exact mandatory exception without a second provider request',async t=>{
- let calls=0;t.mock.method(globalThis,'fetch',async()=>{calls++;return Response.json(generated({...selection,passages:selection.passages.slice(0,1)}));});
+ let calls=0;t.mock.method(globalThis,'fetch',async()=>{calls++;return Response.json(generated({...indexedSelection,passages:indexedSelection.passages.slice(0,1)}));});
  assert.deepEqual(await selectPassages('Synthetic question',evidence,connection,700),selection);assert.equal(calls,1);
 });
 
