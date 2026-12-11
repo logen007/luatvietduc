@@ -383,7 +383,11 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  const last=previous[0]||'',recent=previous.slice(0,3).map(normalized),state=intakeState(question);
  const suffix=initial.key.split('.').at(-1),slot=state.topic?.slots.find(slot=>slot.key.split('.').at(-1)===suffix);
  const cancellation=suffix==='timeline'&&cancellingContract.test(normalized(state.text));
- const variants:Pair[]=cancellation?[
+ const contractDocument=initial.key==='contract.kind'&&/\b(?:lich su sua doi hop dong|(?:ban sao|ban chup)\b[^.!?]*\bhop dong)\b/.test(normalized(state.text));
+ const variants:Pair[]=contractDocument?[
+  ['Bạn cho biết hợp đồng này thuộc nhóm lao động, thuê nhà, mua bán hay dịch vụ được không?','Geht es um einen Arbeits-, Miet-, Kauf- oder Dienstleistungsvertrag?'],
+  ['Hợp đồng này dùng cho việc gì? Nếu chưa rõ tên loại hợp đồng, bạn có thể mô tả mục đích ký.','Wofür wurde der Vertrag geschlossen? Falls die Vertragsart unklar ist, beschreiben Sie den Zweck.'],
+ ]:cancellation?[
   ['Bên cung cấp đã nhận được yêu cầu hủy hợp đồng của bạn chưa?','Hat der Anbieter Ihren Widerruf oder Ihre Kündigung schon erhalten?'],
   ['Bạn mới cân nhắc hủy hay đã báo cho bên cung cấp qua email, tin nhắn hoặc cách khác?','Erwägen Sie den Widerruf noch oder haben Sie ihn dem Anbieter schon mitgeteilt?'],
  ]:suffix==='country'?[
@@ -404,7 +408,7 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  ]:suffix==='kind'&&state.topic?.id==='exam'?[
   ['Bạn có thể cho biết tên kỳ thi hoặc lĩnh vực được kiểm tra không?','Wie heißt die Prüfung oder welches Fach wird geprüft?'],
  ]:[texts[suffix as DetailKind]||texts.situation,texts.goal];
- const candidates=[initial.text,...(slot&&!cancellation?[slot.text,...(slot.retry?[slot.retry]:[])].map(pair=>pair[german(question)?1:0]):[]),...variants.map(pair=>pair[german(question)?1:0])];
+ const candidates=[initial.text,...(slot&&!cancellation&&!contractDocument?[slot.text,...(slot.retry?[slot.retry]:[])].map(pair=>pair[german(question)?1:0]):[]),...variants.map(pair=>pair[german(question)?1:0])];
  return candidates.find(value=>!recent.includes(normalized(value)))||candidates.find(value=>normalized(value)!==normalized(last))||initial.text;
 }
 

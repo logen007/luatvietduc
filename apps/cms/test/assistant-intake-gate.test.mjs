@@ -182,3 +182,16 @@ test('repeat cancellation questions stay about sending the cancellation across l
   previous.unshift(question);
  }
 });
+
+test('contract version follow-ups keep asking about the contract instead of the general goal',()=>{
+ const request='Tôi cần xác minh lịch sử sửa đổi hợp đồng điện tử tại Việt Nam. Hai bên lưu hai phiên bản khác nhau.';
+ const initial=intakeClarification(request);
+ const previous=[initial.text];
+ for(let index=0;index<4;index++){
+  const question=unrepeatedClarification(initial,previous,request+'\nChỉ còn hai bản điện tử.');
+  assert.match(question,/hợp đồng/);
+  assert.doesNotMatch(question,/cần tư vấn về việc gì|việc gì đã xảy ra/i);
+  assert.notEqual(question,previous[0]);
+  previous.unshift(question);
+ }
+});
