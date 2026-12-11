@@ -142,3 +142,13 @@ test('the stage question distinguishes using a service from sending a cancellati
  const request='Tôi cần kiểm tra việc hủy hợp đồng đặt dịch vụ từ xa, tại Việt Nam sau khi cơ quan tiếp nhận yêu cầu bổ sung. Đã dùng một phần dịch vụ.';
  assert.equal(intakeClarification(request+'\nLý do yêu cầu chỉ được nói miệng.')?.text,'Bạn đã gửi yêu cầu hủy hợp đồng cho bên cung cấp chưa?');
 });
+
+test('an heir abroad does not unset the stated filing country when returning to the same matter',()=>{
+ const opening='Tôi cần xác định hồ sơ khi người thừa kế đang ở nước khác, do cơ quan Đức cấp nhưng cần dùng tại Việt Nam.';
+ const followup='Quay lại việc xác định hồ sơ khi người thừa kế đang ở nước khác. Cần xác minh gì trước?';
+ const state=currentIntakeContext(opening+'\n'+followup);
+ assert.equal(state.topic,'inheritance');
+ assert.equal(state.countryKnown,true);
+ assert.notEqual(intakeClarification(opening+'\n'+followup)?.key,'inheritance.situation');
+ assert.equal(currentIntakeContext(opening+'\nĐính chính, quốc gia xử lý chưa xác định.').countryKnown,false);
+});

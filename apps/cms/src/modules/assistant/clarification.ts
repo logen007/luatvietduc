@@ -28,7 +28,7 @@ const countryReset=/\b(khong (?:phai|o|tai|con)|chua (?:biet|ro|quyet dinh)|khon
 function countryState(value:string){
  let known=false,corrected=false;
  for(const line of value.split('\n')){
-  let text=placeText(line);
+  let text=placeText(line).replace(/\bnguoi thua ke (?:dang )?(?:song |cu tru )?o nuoc khac\b/g,'nguoi thua ke o nuoc ngoai');
   if(countryReset.test(text)&&(countryPattern.test(text)||/\b(quoc gia|nuoc|dia phuong|land|ort)\b/.test(text))){known=false;corrected=true;text=text.replace(/\b(?:khong (?:phai|o|tai|con)|nicht(?: mehr)?(?: in)?|not(?: in)?)\b.*?(?=\b(?:ma|nhung|sondern|but|instead|thay vao do)\b|[,;.!?]|$)/g,' ');}
   if(countryPattern.test(text))known=true;
  }
@@ -89,7 +89,7 @@ const topics:Topic[]=[
   {key:'residence.purpose',text:['Mục đích dự định là học tập, làm việc, đoàn tụ hay việc khác?','Geht es um Studium, Arbeit, Familiennachzug oder einen anderen Aufenthaltszweck?'],known:orderedFact(/\b(hoc|lam viec|doan tu|du lich|studium|arbeit|familiennachzug|reise)\b/,'muc dich(?: cu tru)?|ly do|aufenthaltszweck|zweck')},timeline,
   {key:'residence.goal',text:['Bạn muốn làm rõ điều kiện, thủ tục hay vướng mắc nào về cư trú hoặc quốc tịch?','Welche Voraussetzungen, Verfahren oder Fragen zu Aufenthalt oder Staatsangehörigkeit möchten Sie klären?'],known:goalKnown}]},
  {id:'inheritance',match:/\b(thua ke|di chuc|erbrecht|erbschaft|testament)\b/,bare:/^(?:thua ke|di chuc|erbrecht|erbschaft|testament)$/,slots:[country,
-  {key:'inheritance.situation',text:['Bạn đang tìm hiểu việc lập di chúc hay việc phân chia di sản đã phát sinh?','Geht es um die Erstellung eines Testaments oder um einen bereits eingetretenen Erbfall?'],known:/\b(lap di chuc|phan chia|di san|da mat|erstellung|erbfall|verstorben)\b/},
+  {key:'inheritance.situation',text:['Bạn đang tìm hiểu việc lập di chúc hay việc phân chia di sản đã phát sinh?','Geht es um die Erstellung eines Testaments oder um einen bereits eingetretenen Erbfall?'],known:/\b(lap di chuc|phan chia|di san|nguoi thua ke|da mat|erstellung|erbfall|verstorben)\b/},
   {key:'parties',text:texts.parties,known:value=>partyFacts(value)},timeline]},
  {id:'family',match:/\b(ket hon|ly hon|hon nhan|heirat|scheidung|ehe)\b/,bare:/^(?:ket hon|ly hon|hon nhan|heirat|scheidung|ehe)$/,slots:[country,
   {key:'family.situation',text:['Bạn đang tìm hiểu việc đăng ký, chấm dứt hôn nhân hay vấn đề liên quan đến con hoặc tài sản?','Geht es um Eheschließung, Scheidung oder Fragen zu Kindern oder Vermögen?'],known:value=>/\b(dang ky|cham dut|con|tai san|eheschlie|kind\w*|vermogen\w*)\b/.test(normalized(value.normalize('NFC').replace(/(?<!\p{L})còn(?!\p{L})/giu,'remaining')))},{...timeline,known:value=>timelineKnown(value)||/\b(da ly hon|da co (?:quyet dinh|ban an)|bereits geschieden|rechtskraftig geschieden)\b/.test(normalized(value))},{key:'parties',text:texts.parties,known:value=>partyFacts(value)}]},
