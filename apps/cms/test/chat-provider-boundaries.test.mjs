@@ -313,3 +313,19 @@ test('quota logs differentiate time windows without emitting provider details',a
  await assert.rejects(selectPassages('Synthetic question',evidence,connection,700),/Provider quota/);
  assert.deepEqual(log.mock.calls.map(call=>call.arguments),[['Gemini quota limit','generation','day']]);
 });
+
+test('overtime and performance bonus comparisons require evidence for both payments',async t=>{
+ const question='Phân biệt tiền làm thêm với khoản thưởng theo hiệu quả ở Việt Nam.';
+ const unrelated='Tiền thù lao cung cấp dịch vụ được phân loại theo đăng ký kinh doanh.';
+ const overtime='Tiền làm thêm giờ có căn cứ xác định riêng.';
+ const bonus='Khoản thưởng theo hiệu quả được đối chiếu riêng.';
+ const source={...evidence[0],text:[unrelated,overtime,bonus].join('\n\n')};
+ let indexes=[0];
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:indexes.map(paragraphIndex=>({key:source.key,paragraphIndex}))})));
+ assert.deepEqual(await selectPassages(question,[{...source,text:unrelated}],connection,700),{kind:'handoff'});
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ indexes=[1,2];
+ const result=await selectPassages(question,[source],connection,700);
+ assert.equal(result.kind,'answer');
+ assert.deepEqual(result.passages.map(p=>p.quote),[overtime,bonus]);
+});

@@ -27,11 +27,16 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  // A certificate of tax residence is distinct from the criteria for being a resident.
  const certificate=/\b(?:giay (?:chung nhan|xac nhan) (?:tinh trang )?cu tru thue|(?:steuerliche )?ansassigkeitsbescheinigung|tax residenc[ey] certificate)\b/;
  const latest=question.split('\nCâu hỏi tiếp: ').at(-1)||question;
- const requiresCertificate=certificate.test(normalizeQuestion(latest));
- if(requiresCertificate){
-  evidence=evidence.filter(source=>certificate.test(normalizeQuestion(source.text)));
-  if(!evidence.length)return {kind:'handoff'};
- }
+ const inquiry=normalizeQuestion(latest);
+ const overtime=/\b(?:lam them(?: gio)?|tang ca|uberstunden)\b/;
+ const bonus=/\b(?:tien thuong|khoan thuong|thuong (?:theo |hieu qua)|leistungspramie|bonuszahlung)\b/;
+ const comparesPay=/\b(?:phan biet|so sanh|khac nhau|unterschied|vergleich)\b/.test(inquiry)&&overtime.test(inquiry)&&bonus.test(inquiry);
+ const coversRequest=(value:string)=>{
+  const text=normalizeQuestion(value);
+  return (!certificate.test(inquiry)||certificate.test(text))&&(!comparesPay||overtime.test(text)&&bonus.test(text));
+ };
+ if(!coversRequest(evidence.map(source=>source.text).join('\n')))return {kind:'handoff'};
+ if(certificate.test(inquiry))evidence=evidence.filter(source=>certificate.test(normalizeQuestion(source.text)));
  const sources=evidence.map(({key,title,text})=>({
   key,title,paragraphs:text.split(/\n\s*\n/).map(paragraph=>paragraph.trim()).filter(Boolean),
  }));
@@ -52,7 +57,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    });
   }
   const validated=completeSourceSelection(selection,evidence);
-  if(requiresCertificate&&validated.kind==='answer'&&!validated.passages.some(passage=>certificate.test(normalizeQuestion(passage.quote))))return {kind:'handoff'};
+  if(validated.kind==='answer'&&!coversRequest(validated.passages.map(passage=>passage.quote).join('\n')))return {kind:'handoff'};
   return validated;
  }catch(error){
   // Only a unique exact heading can fall back to its entire approved section.
@@ -63,7 +68,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
   // Bound its size without cutting tables, headings or qualifications.
   if(source.score<MIN_SCORE||source.text.trim().length<20||source.text.length>12_000)throw error;
   const passages=source.text.split(/\n\s*\n/).map(quote=>quote.trim()).filter(Boolean).map(quote=>({key:source.key,quote}));
-  return {kind:'answer',passages};
+  return coversRequest(source.text)?{kind:'answer',passages}:{kind:'handoff'};
  }
 }
 
