@@ -183,6 +183,11 @@ export function isPublicSourceLookup(question:string){
   &&/\b(?:dua vao dau|can cu nao|giong nhau|khac nhau|co phai|co tu dong|co the|tinh the nao|tinh tu|tinh thue|tinh giam|tu khi nao|mat chua|la gi|khai niem|neu)\b/.test(latest)
   &&!/\b(?:truong hop cua|ho so cua|cua toi|cua minh|toi dang|toi da|giup toi|mein\w*)\b/.test(text);
  if(publicConcept&&countryState(state.countryText).known)return true;
+ const taxDocumentComparison=/\b(?:phan biet|so sanh|khac nhau)\b/.test(latest)
+  &&/\b(?:chung tu nop phat|chung tu thue nop thua)\b/.test(latest)
+  &&/\b(?:thue goc|bien nhan nop tien)\b/.test(latest)
+  &&!/\b(?:tu choi|khieu nai|tranh chap|tinh (?:giup|minh)|so thue (?:phai|can) nop)\b/.test(latest);
+ if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxChecklist=/\b(?:giay to|giay uy quyen)\b/.test(latest)
   &&/\b(?:nop|gui) (?:ho so|to khai) thue\b[^.!?]*\b(?:thay|ho) (?:nguoi khac|nguoi than)\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap|tinh (?:giup|minh)|so thue (?:phai|can) nop)\b/.test(latest);

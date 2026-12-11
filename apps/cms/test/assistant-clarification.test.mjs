@@ -268,3 +268,13 @@ test('an overseas heir asking which documents to prepare reaches approved source
  assert.equal(isPublicSourceLookup(question+'. Cần kiểm tra gì trước?'),false);
  assert.equal(isPublicSourceLookup(question+', ở Việt Nam. Đang có tranh chấp.'),false);
 });
+
+test('distinguishing named tax payments or receipts reaches sources once the country is known',async()=>{
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ const fine='Tôi cần phân biệt chứng từ nộp phạt với thuế gốc đã nộp';
+ const overpayment='Tôi cần phân biệt chứng từ thuế nộp thừa và biên nhận nộp tiền';
+ assert.equal(isPublicSourceLookup(fine+', tại Đức và cần người thân thực hiện thay.'),true);
+ assert.equal(isPublicSourceLookup(overpayment+', do cơ quan Đức cấp nhưng cần dùng tại Việt Nam.'),true);
+ assert.equal(isPublicSourceLookup(fine),false);
+ assert.equal(isPublicSourceLookup(fine+' tại Đức để khiếu nại.'),false);
+});
