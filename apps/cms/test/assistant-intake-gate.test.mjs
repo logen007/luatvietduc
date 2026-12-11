@@ -130,3 +130,15 @@ test('general explanations do not require personal country, locality, dates or p
  for(const question of ['Ly hôn là gì?', 'Hợp đồng có nghĩa là gì?', 'Khái niệm thừa kế', 'Was ist eine Scheidung?', 'Was bedeutet ein Vertrag?'])assert.equal(intakeClarification(question),null,question);
  assert.equal(intakeClarification('Tôi muốn ly hôn, cần biết thủ tục')?.key,'family.country');
 });
+
+test('a change of workplace in a contract is routed as an employment matter',()=>{
+ const request='Tôi cần xác minh hợp đồng bị thay đổi địa điểm làm việc, đã nộp tại Việt Nam nhưng sau đó chuyển nơi cư trú sang Đức.';
+ assert.equal(currentIntakeContext(request).topic,'work');
+ assert.equal(intakeClarification(request)?.key,'work.relationship');
+ assert.equal(currentIntakeContext('Tôi hỏi về hợp đồng tại Việt Nam. Địa điểm làm việc của tôi ở Đức.').topic,'contract');
+});
+
+test('the stage question distinguishes using a service from sending a cancellation request',()=>{
+ const request='Tôi cần kiểm tra việc hủy hợp đồng đặt dịch vụ từ xa, tại Việt Nam sau khi cơ quan tiếp nhận yêu cầu bổ sung. Đã dùng một phần dịch vụ.';
+ assert.equal(intakeClarification(request+'\nLý do yêu cầu chỉ được nói miệng.')?.text,'Bạn đã gửi yêu cầu hủy hợp đồng cho bên cung cấp chưa?');
+});
