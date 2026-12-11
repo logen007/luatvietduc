@@ -31,9 +31,17 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const overtime=/\b(?:lam them(?: gio)?|tang ca|uberstunden)\b/;
  const bonus=/\b(?:tien thuong|khoan thuong|thuong (?:theo |hieu qua)|leistungspramie|bonuszahlung)\b/;
  const comparesPay=/\b(?:phan biet|so sanh|khac nhau|unterschied|vergleich)\b/.test(inquiry)&&overtime.test(inquiry)&&bonus.test(inquiry);
+ const coOwnership=/\b(?:dong so huu|so huu chung|mit(?:eigentum|eigentumer\w*)|gemeinschaftliches eigentum)\b/;
+ const marriageRecord=/\b(?:giay (?:chung nhan )?ket hon|giay chung nhan dang ky ket hon|eheurkunde|heiratsurkunde)\b/;
+ const documentComparison=/\bgiay to (?:nao|gi) can doi chieu\b/.test(inquiry);
+ const activeText=documentComparison?normalizeQuestion(currentIntakeContext(question.replace(/\nCâu hỏi tiếp: /g,'\n')).text):inquiry;
+ const requiresMarriageRecord=marriageRecord.test(activeText);
+ const headingOnly=(quote:string)=>/^\d+(?:\.\d+)+(?:\.)?\s+[^\n.!?]+$/u.test(quote.trim());
  const coversRequest=(value:string)=>{
   const text=normalizeQuestion(value);
-  return (!certificate.test(inquiry)||certificate.test(text))&&(!comparesPay||overtime.test(text)&&bonus.test(text));
+  return (!certificate.test(inquiry)||certificate.test(text))&&(!comparesPay||overtime.test(text)&&bonus.test(text))
+   &&(!coOwnership.test(inquiry)||coOwnership.test(text))
+   &&(!requiresMarriageRecord||marriageRecord.test(text));
  };
  if(!coversRequest(evidence.map(source=>source.text).join('\n')))return {kind:'handoff'};
  if(certificate.test(inquiry))evidence=evidence.filter(source=>certificate.test(normalizeQuestion(source.text)));
@@ -57,7 +65,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    });
   }
   const validated=completeSourceSelection(selection,evidence);
-  if(validated.kind==='answer'&&!coversRequest(validated.passages.map(passage=>passage.quote).join('\n')))return {kind:'handoff'};
+  if(validated.kind==='answer'&&(validated.passages.every(passage=>headingOnly(passage.quote))||!coversRequest(validated.passages.map(passage=>passage.quote).join('\n'))))return {kind:'handoff'};
   return validated;
  }catch(error){
   // Only a unique exact heading can fall back to its entire approved section.

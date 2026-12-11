@@ -329,3 +329,31 @@ test('overtime and performance bonus comparisons require evidence for both payme
  assert.equal(result.kind,'answer');
  assert.deepEqual(result.passages.map(p=>p.quote),[overtime,bonus]);
 });
+
+test('co-ownership questions cannot be answered with a general passage about publishing a will',async t=>{
+ const question='Tôi cần kiểm tra cơ quan tiếp nhận yêu cầu liên quan đến tài sản đồng sở hữu. Một đồng sở hữu không phải người thừa kế.';
+ const unrelated='Công chứng viên có thể công bố nội dung di chúc.';
+ const matching='Khi tài sản thuộc sở hữu chung, phạm vi của từng chủ sở hữu cần được xác định.';
+ const source={...evidence[0],text:unrelated+'\n\n'+matching};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[{...source,text:unrelated}],connection,700),{kind:'handoff'});
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});
+
+test('a marriage record follow-up cannot receive headings or excerpts about identity cards alone',async t=>{
+ const inquiry='Hội thoại trước:\nTôi cần sửa lỗi đánh máy tên trên giấy kết hôn tại Việt Nam.\nCâu hỏi tiếp: Chỉ hỏi giấy tờ nào cần đối chiếu.';
+ const heading='5.2. Hồ sơ và cách nộp, kể cả khi đang ở Đức';
+ const identity='Thông tin trên thẻ căn cước phải được đối chiếu với giấy tờ có liên quan.';
+ const marriage='Khi tên trên giấy chứng nhận kết hôn ghi sai, cần xác minh hồ sơ đăng ký.';
+ const source={...evidence[0],text:[heading,identity,marriage].join('\n\n')};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(inquiry,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.deepEqual(await selectPassages(inquiry,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=2;
+ assert.equal((await selectPassages(inquiry,[source],connection,700)).kind,'answer');
+});
