@@ -195,3 +195,12 @@ test('contract version follow-ups keep asking about the contract instead of the 
   previous.unshift(question);
  }
 });
+
+test('an asset list before division does not imply inheritance',()=>{
+ const opening='Tôi cần xác lập danh mục tài sản trước khi chia. Một tài sản do người khác quản lý.';
+ assert.equal(intakeClarification(opening)?.key,'asset-division.country');
+ const located=opening+'\nNơi xử lý là Việt Nam.';
+ assert.equal(intakeClarification(located)?.key,'asset-division.basis');
+ assert.equal(intakeClarification(located+'\nĐây là tài sản đồng sở hữu.'),null);
+ assert.equal(currentIntakeContext('Tôi muốn làm thủ tục chia di sản thừa kế tại Việt Nam.').topic,'inheritance');
+});

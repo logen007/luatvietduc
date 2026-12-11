@@ -46,6 +46,8 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const witnesses=/\b(?:lam chung|nhan chung|zeug\w*)\b/;
  const wills=/\b(?:di chuc|testament\w*)\b/;
  const requiresWillWitness=witnesses.test(activeText)&&wills.test(activeText);
+ const enrollmentRecord=/\b(?:ho so nhap hoc|ho so nhap truong|giay to nhap hoc|einschreibungsunterlagen|anmeldeunterlagen)\b/;
+ const requiresEnrollmentRecord=enrollmentRecord.test(activeText)&&/\b(?:doi|cap nhat|dinh chinh|cai chinh|sua)\b/.test(activeText);
  const headingOnly=(quote:string)=>/^\d+(?:\.\d+)+(?:\.)?\s+[^\n.!?]+$/u.test(quote.trim());
  const coversRequest=(value:string)=>{
   const text=normalizeQuestion(value);
@@ -55,6 +57,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    &&(!requiresResidenceRecord||residenceRecord.test(text))
    &&(!requiresParentRelationship||parentRelationship.test(text))
    &&(!requiresWillWitness||witnesses.test(text)&&wills.test(text))
+   &&(!requiresEnrollmentRecord||enrollmentRecord.test(text))
    &&(!proxyFiling.test(inquiry)||filingAuthority.test(text));
  };
  if(!coversRequest(evidence.map(source=>source.text).join('\n')))return {kind:'handoff'};

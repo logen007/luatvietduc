@@ -410,3 +410,15 @@ test('a general excerpt about wills is insufficient for a question about the wit
  paragraphIndex=1;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });
+
+test('admission record corrections cannot be answered by excerpts about name changes after marriage',async t=>{
+ const inquiry='Hội thoại trước:\nTôi cần đổi thông tin cá nhân trên hồ sơ nhập học, ở Việt Nam. Tên mới đã có trên hộ chiếu.\nCâu hỏi tiếp: Tôi chỉ hỏi giấy tờ nào cần đối chiếu.';
+ const unrelated='Khi thay đổi họ tên do kết hôn, người yêu cầu có thể làm thủ tục hộ tịch.';
+ const matching='Khi sửa họ tên trên hồ sơ nhập học, đơn vị tiếp nhận đối chiếu giấy tờ đã nộp.';
+ const source={...evidence[0],text:unrelated+'\n\n'+matching};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(inquiry,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(inquiry,[source],connection,700)).kind,'answer');
+});
