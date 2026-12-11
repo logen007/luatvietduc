@@ -36,12 +36,15 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const documentComparison=/\bgiay to (?:nao|gi) can doi chieu\b/.test(inquiry);
  const activeText=documentComparison?normalizeQuestion(currentIntakeContext(question.replace(/\nCâu hỏi tiếp: /g,'\n')).text):inquiry;
  const requiresMarriageRecord=marriageRecord.test(activeText);
+ const proxyFiling=/\b(?:nop|gui) (?:ho so|to khai) thue\b[^.!?]*\b(?:thay|ho) (?:nguoi khac|nguoi than)\b/;
+ const filingAuthority=/\b(?:uy quyen|dai dien|nop thay|nop ho|vollmacht\w*|vertretung\w*)\b/;
  const headingOnly=(quote:string)=>/^\d+(?:\.\d+)+(?:\.)?\s+[^\n.!?]+$/u.test(quote.trim());
  const coversRequest=(value:string)=>{
   const text=normalizeQuestion(value);
   return (!certificate.test(inquiry)||certificate.test(text))&&(!comparesPay||overtime.test(text)&&bonus.test(text))
    &&(!coOwnership.test(inquiry)||coOwnership.test(text))
-   &&(!requiresMarriageRecord||marriageRecord.test(text));
+   &&(!requiresMarriageRecord||marriageRecord.test(text))
+   &&(!proxyFiling.test(inquiry)||filingAuthority.test(text));
  };
  if(!coversRequest(evidence.map(source=>source.text).join('\n')))return {kind:'handoff'};
  if(certificate.test(inquiry))evidence=evidence.filter(source=>certificate.test(normalizeQuestion(source.text)));

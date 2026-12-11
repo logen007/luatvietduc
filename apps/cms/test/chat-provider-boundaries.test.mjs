@@ -357,3 +357,16 @@ test('a marriage record follow-up cannot receive headings or excerpts about iden
  paragraphIndex=2;
  assert.equal((await selectPassages(inquiry,[source],connection,700)).kind,'answer');
 });
+
+test('proxy tax filing rejects an excerpt about ordinary personal filing credentials',async t=>{
+ const question='Quay lại việc xác định giấy tờ khi nộp hồ sơ thuế thay người khác. Có thể nêu hai bước cần xác minh không?';
+ const ordinary='Đăng ký cùng hồ sơ khai thuế. Điều kiện là bạn có tài khoản và xác thực được theo lộ trình của cơ quan thuế.';
+ const proxy='Người đại diện cần đối chiếu giấy ủy quyền với thủ tục của cơ quan tiếp nhận.';
+ const source={...evidence[0],text:ordinary+'\n\n'+proxy};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[{...source,text:ordinary}],connection,700),{kind:'handoff'});
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});
