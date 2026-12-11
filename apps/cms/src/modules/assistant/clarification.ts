@@ -221,6 +221,10 @@ export function isPublicSourceLookup(question:string){
   &&/\b(?:doi|thay doi) ca lam\b/.test(scheduleRequest)&&/\bthoi gio lam viec\b/.test(scheduleRequest)
   &&!/\b(?:tu choi|khieu nai|tranh chap|danh gia ho so)\b/.test(scheduleRequest);
  if(workScheduleComparison&&countryState(state.countryText).known)return true;
+ const cancellationChecklist=/\b(?:huy|cham dut) hop dong\b[^.!?\n]*\bdich vu tu xa\b/.test(text)
+  &&/\b(?:buoc (?:dau tien|tiep theo|can xac minh)|can kiem tra gi truoc)\b/.test(latest)
+  &&!/\b(?:khieu nai|tranh chap|yeu cau boi thuong|co quyen huy|huy co hieu luc)\b/.test(text);
+ if(cancellationChecklist&&countryState(state.countryText).known)return true;
  const birthRecordCorrection=/\b(?:bo sung|dinh chinh|cai chinh)\b[^.!?]*\b(?:giay khai sinh|ho tich)\b/.test(latest)
   &&/\b(?:quoc tich|thieu thong tin|khong ghi|ghi sai)\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(latest);

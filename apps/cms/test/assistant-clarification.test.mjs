@@ -290,3 +290,13 @@ test('a general question about witnesses to wills can look up sources once the c
  assert.equal(isPublicSourceLookup(question),false);
  assert.equal(isPublicSourceLookup(question+' tại Việt Nam để giải quyết tranh chấp.'),false);
 });
+
+test('remote service cancellation checklist can consult sources before collecting cancellation status',async()=>{
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ const matter='Tôi cần kiểm tra việc hủy hợp đồng đặt dịch vụ từ xa, tại Việt Nam. Đã dùng một phần dịch vụ.';
+ assert.equal(isPublicSourceLookup(matter+' Cần kiểm tra gì trước?'),true);
+ assert.equal(isPublicSourceLookup(matter+'\nLý do yêu cầu chỉ được nói miệng.\nCâu hỏi tiếp: Có thể nêu hai bước cần xác minh theo thứ tự không?'),true);
+ assert.equal(isPublicSourceLookup(matter+' Tôi có quyền hủy không? Cần kiểm tra gì trước?'),false);
+ assert.equal(isPublicSourceLookup(matter.replace('tại Việt Nam','ở nước chưa xác định')+' Cần kiểm tra gì trước?'),false);
+ assert.equal(isPublicSourceLookup(matter+'\nTôi chuyển sang hỏi hồ sơ đăng ký kết hôn. Cần kiểm tra gì trước?'),false);
+});
