@@ -159,3 +159,10 @@ test('a work schedule comparison uses employment intake even when the wording en
  assert.equal(intakeClarification(request)?.key,'work.relationship');
  assert.equal(currentIntakeContext('Tôi hỏi về hợp đồng thuê nhà tại Việt Nam.').topic,'contract');
 });
+
+test('contract clarifications ask the missing category in terms of the requested copy or revision',()=>{
+ const copy='Tôi cần kiểm tra quyền nhận bản sao hợp đồng vừa ký, ở Việt Nam. Hợp đồng ký điện tử.';
+ assert.match(intakeClarification(copy+'\nChỉ còn bản chụp tài liệu gốc.')?.text,/cần bản sao.*lao động.*thuê nhà/);
+ const revision='Tôi cần xác minh lịch sử sửa đổi hợp đồng điện tử tại Việt Nam. Hai bên lưu hai phiên bản khác nhau.';
+ assert.match(intakeClarification(revision)?.text,/Hai bản hợp đồng/);
+});
