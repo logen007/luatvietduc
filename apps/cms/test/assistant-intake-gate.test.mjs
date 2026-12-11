@@ -152,3 +152,10 @@ test('an heir abroad does not unset the stated filing country when returning to 
  assert.notEqual(intakeClarification(opening+'\n'+followup)?.key,'inheritance.situation');
  assert.equal(currentIntakeContext(opening+'\nĐính chính, quốc gia xử lý chưa xác định.').countryKnown,false);
 });
+
+test('a work schedule comparison uses employment intake even when the wording ends with a generic contract',()=>{
+ const request='Tôi cần phân biệt thay đổi ca làm với thay đổi thời giờ làm việc theo hợp đồng, ở Việt Nam. Ca mới được báo bằng tin nhắn.';
+ assert.equal(currentIntakeContext(request).topic,'work');
+ assert.equal(intakeClarification(request)?.key,'work.relationship');
+ assert.equal(currentIntakeContext('Tôi hỏi về hợp đồng thuê nhà tại Việt Nam.').topic,'contract');
+});

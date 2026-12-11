@@ -244,3 +244,11 @@ test('updating residence documents after a name change looks up procedural sourc
  assert.equal(isPublicSourceLookup(request+'. Cần kiểm tra gì trước?'),false);
  assert.equal(isPublicSourceLookup(request+', ở Việt Nam. Cơ quan từ chối, tôi muốn khiếu nại.'),false);
 });
+
+test('a birth record correction reaches procedural sources without a residence-purpose question',async()=>{
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ const question='Tôi cần bổ sung quốc tịch của trẻ trên giấy khai sinh';
+ assert.equal(isPublicSourceLookup(question+', do cơ quan Việt Nam cấp để dùng tại Đức. Giấy khai sinh đã cấp không ghi quốc tịch.'),true);
+ assert.equal(isPublicSourceLookup(question+'. Cần kiểm tra gì trước?'),false);
+ assert.equal(isPublicSourceLookup(question+' tại Việt Nam. Tôi muốn khiếu nại vì đã bị từ chối.'),false);
+});

@@ -93,7 +93,7 @@ const topics:Topic[]=[
   {key:'parties',text:texts.parties,known:value=>partyFacts(value)},timeline]},
  {id:'family',match:/\b(ket hon|ly hon|hon nhan|heirat|scheidung|ehe)\b/,bare:/^(?:ket hon|ly hon|hon nhan|heirat|scheidung|ehe)$/,slots:[country,
   {key:'family.situation',text:['Bạn đang tìm hiểu việc đăng ký, chấm dứt hôn nhân hay vấn đề liên quan đến con hoặc tài sản?','Geht es um Eheschließung, Scheidung oder Fragen zu Kindern oder Vermögen?'],known:value=>/\b(dang ky|cham dut|con|tai san|eheschlie|kind\w*|vermogen\w*)\b/.test(normalized(value.normalize('NFC').replace(/(?<!\p{L})còn(?!\p{L})/giu,'remaining')))},{...timeline,known:value=>timelineKnown(value)||/\b(da ly hon|da co (?:quyet dinh|ban an)|bereits geschieden|rechtskraftig geschieden)\b/.test(normalized(value))},{key:'parties',text:texts.parties,known:value=>partyFacts(value)}]},
- {id:'work',match:/\b(lao dong|viec lam|hop dong lao dong|hop dong(?=[^.!?\n]{0,60}\bdia diem lam viec\b)|sa thai|arbeits\w*|kundigung)\b/,bare:/^(?:lao dong|viec lam|hop dong lao dong|sa thai|arbeits\w*|kundigung)$/,slots:[country,
+ {id:'work',match:/\b(lao dong|viec lam|hop dong lao dong|hop dong(?=[^.!?\n]{0,60}\bdia diem lam viec\b)|ca lam(?: viec)?|thoi gio lam viec|sa thai|arbeits\w*|kundigung)\b/,bare:/^(?:lao dong|viec lam|hop dong lao dong|sa thai|arbeits\w*|kundigung)$/,slots:[country,
   {key:'work.relationship',text:['Bạn hỏi với vai trò người lao động hay người sử dụng lao động? Hợp đồng đã được ký chưa?','Fragen Sie als Arbeitnehmer oder Arbeitgeber? Wurde der Vertrag bereits unterschrieben?'],known:/\b(nguoi lao dong|nguoi su dung lao dong|nhan vien|chu doanh nghiep|arbeitnehmer|arbeitgeber|mitarbeiter)\b/},timeline,
   {key:'work.goal',text:['Bạn muốn làm rõ việc ký hợp đồng, tiền lương, chấm dứt công việc hay vấn đề nào khác?','Geht es um Vertragsabschluss, Vergütung, Beendigung der Arbeit oder eine andere Frage?'],known:goalKnown}]},
  {id:'exam',match:/\b(thi(?: (?:mai|khong|chua|truot|do|bang|tieng|lai|nghe|tot nghiep|dai hoc))?|ky thi|phuc khao|prufung\w*|fuhrerscheinprufung|durchgefallen|bestehen)\b/,bare:/^(?:thi|ky thi|thi khong do|thi truot|prufung\w*)$/,slots:[
@@ -188,6 +188,10 @@ export function isPublicSourceLookup(question:string){
   &&/\bban dich\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(latest);
  if(receivingOfficeTranslation&&countryState(latest).known)return true;
+ const birthRecordCorrection=/\b(?:bo sung|dinh chinh|cai chinh)\b[^.!?]*\b(?:giay khai sinh|ho tich)\b/.test(latest)
+  &&/\b(?:quoc tich|thieu thong tin|khong ghi|ghi sai)\b/.test(latest)
+  &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(latest);
+ if(birthRecordCorrection&&countryState(state.countryText).known)return true;
  const residenceReplacement=/\b(?:cap lai|doi|thay|dinh chinh|cap nhat)\b[^.!?]*\b(?:the|giay(?: to)?) cu tru\b/.test(latest)
   &&/\b(?:bi hong|bi mat|ghi sai|sai thong tin|doi ten|doi ho ten)\b/.test(latest);
  if(residenceReplacement&&countryState(state.countryText).known
