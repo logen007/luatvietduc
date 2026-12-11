@@ -383,3 +383,16 @@ test('residence document updates reject excerpts only about name changes in iden
  paragraphIndex=1;
  assert.equal((await selectPassages(inquiry,[source],connection,700)).kind,'answer');
 });
+
+test('proof of a parent-child relationship is distinct from proof that two names identify the same person',async t=>{
+ const opening='Tôi cần chứng minh quan hệ mẹ con bằng hồ sơ hộ tịch tại Việt Nam. Tên người mẹ có khác dấu giữa hai giấy.';
+ const inquiry='Hội thoại trước:\n'+opening+'\nCâu hỏi tiếp: Nơi nhận cần tài liệu để đối chiếu.';
+ const identity='Thông tin trên hai giấy tờ khác nhau cần được đối chiếu để xác định cùng một người.';
+ const relationship='Thông tin đăng ký khai sinh có thể được đối chiếu khi xác minh quan hệ mẹ con.';
+ const source={...evidence[0],text:identity+'\n\n'+relationship};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ for(const question of [opening,inquiry])assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(inquiry,[source],connection,700)).kind,'answer');
+});
