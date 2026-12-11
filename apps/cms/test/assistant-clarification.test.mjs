@@ -235,3 +235,12 @@ test('translation requirements follow the receiving country when the user change
  assert.equal(isPublicSourceLookup(earlier+'\n'+followup.replace('ở Đức ','')),false);
  assert.equal(isPublicSourceLookup('Cơ quan nhận ở Đức từ chối bản dịch. Khiếu nại về yêu cầu công chứng thế nào?'),false);
 });
+
+test('updating residence documents after a name change looks up procedural sources',async()=>{
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ const request='Tôi cần cập nhật giấy tờ cư trú khi đổi tên';
+ assert.equal(isPublicSourceLookup(request+', ở Việt Nam. Đã có quyết định đổi tên nhưng chưa đổi hộ chiếu. Cần kiểm tra gì trước?'),true);
+ assert.equal(isPublicSourceLookup(request+', do cơ quan Việt Nam cấp để dùng tại Đức. Đã có quyết định đổi tên nhưng chưa đổi hộ chiếu.'),true);
+ assert.equal(isPublicSourceLookup(request+'. Cần kiểm tra gì trước?'),false);
+ assert.equal(isPublicSourceLookup(request+', ở Việt Nam. Cơ quan từ chối, tôi muốn khiếu nại.'),false);
+});

@@ -181,8 +181,8 @@ export function isPublicSourceLookup(question:string){
   &&/\bban dich\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(latest);
  if(receivingOfficeTranslation&&countryState(latest).known)return true;
- const residenceReplacement=/\b(?:cap lai|doi|thay|dinh chinh)\b.*\b(?:the|giay) cu tru\b/.test(latest)
-  &&/\b(?:bi hong|bi mat|ghi sai|sai thong tin)\b/.test(latest);
+ const residenceReplacement=/\b(?:cap lai|doi|thay|dinh chinh|cap nhat)\b[^.!?]*\b(?:the|giay(?: to)?) cu tru\b/.test(latest)
+  &&/\b(?:bi hong|bi mat|ghi sai|sai thong tin|doi ten|doi ho ten)\b/.test(latest);
  if(residenceReplacement&&countryState(state.countryText).known
   &&!/\b(?:bi tu choi|khieu nai|tranh chap|ho so cua toi)\b/.test(text))return true;
  const checklist=/\b(?:giay(?: to)? gi|giay to nao|can (?:gi|mang|nop|xuat trinh|khai)|tu khi nao|thoi diem nao|(?:lam|nop|den) o dau|o dau|mat bao lau|ai co the|nho (?:nguoi than|nguoi khac) (?:di )?(?:nop|nhan)|unterlagen|dokumente|welche|ab wann)\b/;
