@@ -203,6 +203,9 @@ export function isPublicSourceLookup(question:string){
   &&/\bban dich\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(latest);
  if(receivingOfficeTranslation&&countryState(latest).known)return true;
+ const willWitnessQuestion=/\b(?:vai tro|dieu kien|ai co the)\b[^.!?]*\b(?:nguoi )?lam chung\b/.test(latest)
+  &&/\bdi chuc\b/.test(latest)&&!/\b(?:tu choi|khieu nai|tranh chap|ket luan vu viec)\b/.test(latest);
+ if(willWitnessQuestion&&countryState(state.countryText).known)return true;
  const absentHeirChecklist=/\b(?:ho so|giay to)\b[^.!?]*\bnguoi thua ke\b/.test(latest)
   &&/\b(?:o nuoc khac|o nuoc ngoai|khong the ve)\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap|ket luan vu viec)\b/.test(latest);

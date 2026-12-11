@@ -398,3 +398,15 @@ test('proof of a parent-child relationship is distinct from proof that two names
  paragraphIndex=1;
  assert.equal((await selectPassages(inquiry,[source],connection,700)).kind,'answer');
 });
+
+test('a general excerpt about wills is insufficient for a question about the witness role',async t=>{
+ const question='Vai trò người làm chứng khi có nhiều bản di chúc là gì?';
+ const general='Người lập có thể thay đổi nội dung di chúc.';
+ const witness='Vai trò người làm chứng phải được xem xét theo hình thức lập di chúc.';
+ const source={...evidence[0],text:general+'\n\n'+witness};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});

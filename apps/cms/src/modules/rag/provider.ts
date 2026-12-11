@@ -43,6 +43,9 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const filingAuthority=/\b(?:uy quyen|dai dien|nop thay|nop ho|vollmacht\w*|vertretung\w*)\b/;
  const parentRelationship=/\b(?:(?:quan he|moi quan he) (?:cha con|me con|cha me con)|(?:xac dinh|nhan) (?:cha|me),? (?:me,? )?con|eltern-kind-verhaltnis|abstammung)\b/;
  const requiresParentRelationship=parentRelationship.test(activeText);
+ const witnesses=/\b(?:lam chung|nhan chung|zeug\w*)\b/;
+ const wills=/\b(?:di chuc|testament\w*)\b/;
+ const requiresWillWitness=witnesses.test(activeText)&&wills.test(activeText);
  const headingOnly=(quote:string)=>/^\d+(?:\.\d+)+(?:\.)?\s+[^\n.!?]+$/u.test(quote.trim());
  const coversRequest=(value:string)=>{
   const text=normalizeQuestion(value);
@@ -51,6 +54,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    &&(!requiresMarriageRecord||marriageRecord.test(text))
    &&(!requiresResidenceRecord||residenceRecord.test(text))
    &&(!requiresParentRelationship||parentRelationship.test(text))
+   &&(!requiresWillWitness||witnesses.test(text)&&wills.test(text))
    &&(!proxyFiling.test(inquiry)||filingAuthority.test(text));
  };
  if(!coversRequest(evidence.map(source=>source.text).join('\n')))return {kind:'handoff'};

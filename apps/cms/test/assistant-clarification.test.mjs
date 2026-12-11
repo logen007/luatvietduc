@@ -278,3 +278,11 @@ test('distinguishing named tax payments or receipts reaches sources once the cou
  assert.equal(isPublicSourceLookup(fine),false);
  assert.equal(isPublicSourceLookup(fine+' tại Đức để khiếu nại.'),false);
 });
+
+test('a general question about witnesses to wills can look up sources once the country is known',async()=>{
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ const question='Tôi cần xác định vai trò người làm chứng khi có nhiều bản di chúc';
+ assert.equal(isPublicSourceLookup(question+', tại Việt Nam. Các bản có ngày lập khác nhau.'),true);
+ assert.equal(isPublicSourceLookup(question),false);
+ assert.equal(isPublicSourceLookup(question+' tại Việt Nam để giải quyết tranh chấp.'),false);
+});
