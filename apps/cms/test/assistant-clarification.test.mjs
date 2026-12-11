@@ -260,3 +260,11 @@ test('comparing a shift change with contract working hours does not require the 
  assert.equal(isPublicSourceLookup(question),false);
  assert.equal(isPublicSourceLookup(question+' ở Việt Nam để khiếu nại.'),false);
 });
+
+test('an overseas heir asking which documents to prepare reaches approved sources when the filing country is known',async()=>{
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ const question='Tôi cần xác định hồ sơ khi người thừa kế đang ở nước khác';
+ assert.equal(isPublicSourceLookup(question+', ở Việt Nam. Không thể về trong thời gian xử lý.'),true);
+ assert.equal(isPublicSourceLookup(question+'. Cần kiểm tra gì trước?'),false);
+ assert.equal(isPublicSourceLookup(question+', ở Việt Nam. Đang có tranh chấp.'),false);
+});

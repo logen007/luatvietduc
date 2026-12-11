@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {intakeClarification,clarificationHistory,currentIntakeContext} from '../src/modules/assistant/clarification.ts';
+import {intakeClarification,clarificationHistory,currentIntakeContext,unrepeatedClarification} from '../src/modules/assistant/clarification.ts';
 test('vague fragments, tests, acknowledgements and unknown requests always ask before retrieval',()=>{
  for(const text of ['Em muốn hỏi một tí','Tôi muốn nhờ tư vấn một chút','nó kiểu như vậy đó','hôm nay trời rất đẹp ngoài phố','Hay','Hay quá','Cảm ơn','hôm nay trời đẹp','nói thế cũng được','Thử','test','???','ok','abc','Tôi muốn','không biết','xin chào','asdfasdf','Sao vậy','nó ấy','giúp tôi với'])assert.ok(intakeClarification(text),text);
 });
@@ -165,4 +165,18 @@ test('contract clarifications ask the missing category in terms of the requested
  assert.match(intakeClarification(copy+'\nChỉ còn bản chụp tài liệu gốc.')?.text,/cần bản sao.*lao động.*thuê nhà/);
  const revision='Tôi cần xác minh lịch sử sửa đổi hợp đồng điện tử tại Việt Nam. Hai bên lưu hai phiên bản khác nhau.';
  assert.match(intakeClarification(revision)?.text,/Hai bản hợp đồng/);
+});
+
+test('repeat cancellation questions stay about sending the cancellation across later turns',()=>{
+ const request='Tôi cần kiểm tra việc hủy hợp đồng đặt dịch vụ từ xa tại Việt Nam. Đã dùng một phần dịch vụ.';
+ const initial=intakeClarification(request);
+ assert.equal(initial?.key,'contract.timeline');
+ const previous=[initial.text];
+ const followup=request+'\nLý do yêu cầu chỉ được nói miệng.';
+ for(let index=0;index<4;index++){
+  const question=unrepeatedClarification(initial,previous,followup);
+  assert.match(question,/hủy/);
+  assert.notEqual(question,previous[0]);
+  previous.unshift(question);
+ }
 });

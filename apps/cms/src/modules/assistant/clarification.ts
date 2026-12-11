@@ -192,6 +192,10 @@ export function isPublicSourceLookup(question:string){
   &&/\bban dich\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(latest);
  if(receivingOfficeTranslation&&countryState(latest).known)return true;
+ const absentHeirChecklist=/\b(?:ho so|giay to)\b[^.!?]*\bnguoi thua ke\b/.test(latest)
+  &&/\b(?:o nuoc khac|o nuoc ngoai|khong the ve)\b/.test(latest)
+  &&!/\b(?:tu choi|khieu nai|tranh chap|ket luan vu viec)\b/.test(latest);
+ if(absentHeirChecklist&&countryState(state.countryText).known)return true;
  const workScheduleComparison=/\b(?:phan biet|so sanh|khac nhau)\b/.test(latest)
   &&/\b(?:doi|thay doi) ca lam\b/.test(latest)&&/\bthoi gio lam viec\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap|danh gia ho so)\b/.test(latest);
@@ -367,7 +371,11 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
 export function unrepeatedClarification(initial:Clarification,previous:readonly string[],question:string):string{
  const last=previous[0]||'',recent=previous.slice(0,3).map(normalized),state=intakeState(question);
  const suffix=initial.key.split('.').at(-1),slot=state.topic?.slots.find(slot=>slot.key.split('.').at(-1)===suffix);
- const variants:Pair[]=suffix==='country'?[
+ const cancellation=suffix==='timeline'&&cancellingContract.test(normalized(state.text));
+ const variants:Pair[]=cancellation?[
+  ['Bên cung cấp đã nhận được yêu cầu hủy hợp đồng của bạn chưa?','Hat der Anbieter Ihren Widerruf oder Ihre Kündigung schon erhalten?'],
+  ['Bạn mới cân nhắc hủy hay đã báo cho bên cung cấp qua email, tin nhắn hoặc cách khác?','Erwägen Sie den Widerruf noch oder haben Sie ihn dem Anbieter schon mitgeteilt?'],
+ ]:suffix==='country'?[
   ['Bạn cho biết quốc gia nơi sự việc xảy ra nhé?','In welchem Land findet die Angelegenheit statt?'],
   ['Sự việc diễn ra ở Việt Nam, Đức hay một nước khác?','Geht es um Vietnam, Deutschland oder ein anderes Land?'],
  ]:suffix==='owner'?[
@@ -382,7 +390,7 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  ]:suffix==='kind'&&state.topic?.id==='exam'?[
   ['Bạn có thể cho biết tên kỳ thi hoặc lĩnh vực được kiểm tra không?','Wie heißt die Prüfung oder welches Fach wird geprüft?'],
  ]:[texts[suffix as DetailKind]||texts.situation,texts.goal];
- const candidates=[initial.text,...(slot?[slot.text,...(slot.retry?[slot.retry]:[])].map(pair=>pair[german(question)?1:0]):[]),...variants.map(pair=>pair[german(question)?1:0])];
+ const candidates=[initial.text,...(slot&&!cancellation?[slot.text,...(slot.retry?[slot.retry]:[])].map(pair=>pair[german(question)?1:0]):[]),...variants.map(pair=>pair[german(question)?1:0])];
  return candidates.find(value=>!recent.includes(normalized(value)))||candidates.find(value=>normalized(value)!==normalized(last))||initial.text;
 }
 
