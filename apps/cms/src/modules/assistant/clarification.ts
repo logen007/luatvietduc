@@ -98,6 +98,12 @@ const topics:Topic[]=[
  {id:'family',match:/\b(ket hon|ly hon|hon nhan|heirat|scheidung|ehe)\b/,bare:/^(?:ket hon|ly hon|hon nhan|heirat|scheidung|ehe)$/,slots:[country,
   {key:'family.situation',text:['Bạn đang tìm hiểu việc đăng ký, chấm dứt hôn nhân hay vấn đề liên quan đến con hoặc tài sản?','Geht es um Eheschließung, Scheidung oder Fragen zu Kindern oder Vermögen?'],known:value=>/\b(dang ky|cham dut|con|tai san|eheschlie|kind\w*|vermogen\w*)\b/.test(normalized(value.normalize('NFC').replace(/(?<!\p{L})còn(?!\p{L})/giu,'remaining')))},{...timeline,known:value=>timelineKnown(value)||/\b(da ly hon|da co (?:quyet dinh|ban an)|bereits geschieden|rechtskraftig geschieden)\b/.test(normalized(value))},{key:'parties',text:texts.parties,known:value=>partyFacts(value)}]},
  {id:'work',match:/\b(lao dong|viec lam|hop dong lao dong|hop dong(?=[^.!?\n]{0,60}\bdia diem lam viec\b)|ca lam(?: viec)?|thoi gio lam viec|sa thai|arbeits\w*|kundigung)\b/,bare:/^(?:lao dong|viec lam|hop dong lao dong|sa thai|arbeits\w*|kundigung)$/,slots:[country,
+  {key:'work.workplace',text:['Địa điểm làm việc mới theo thông báo ở quốc gia nào?','In welchem Land liegt der neue Arbeitsort laut Mitteilung?'],known:value=>{
+   const text=normalized(value);
+   const changing=/\b(?:doi|thay doi) dia diem lam viec\b/.test(text);
+   const crossBorder=/\bviet nam\b/.test(text)&&/\b(?:duc|deutschland)\b/.test(text);
+   return !changing||!crossBorder||/\b(?:dia diem|noi) lam viec(?: moi)? (?:o|tai) (?:viet nam|duc)\b/.test(text);
+  }},
   {key:'work.relationship',text:['Bạn hỏi với vai trò người lao động hay người sử dụng lao động? Hợp đồng đã được ký chưa?','Fragen Sie als Arbeitnehmer oder Arbeitgeber? Wurde der Vertrag bereits unterschrieben?'],known:/\b(nguoi lao dong|nguoi su dung lao dong|nhan vien|chu doanh nghiep|arbeitnehmer|arbeitgeber|mitarbeiter)\b/},timeline,
   {key:'work.goal',text:['Bạn muốn làm rõ việc ký hợp đồng, tiền lương, chấm dứt công việc hay vấn đề nào khác?','Geht es um Vertragsabschluss, Vergütung, Beendigung der Arbeit oder eine andere Frage?'],known:goalKnown}]},
  {id:'exam',match:/\b(thi(?: (?:mai|khong|chua|truot|do|bang|tieng|lai|nghe|tot nghiep|dai hoc))?|ky thi|phuc khao|prufung\w*|fuhrerscheinprufung|durchgefallen|bestehen)\b/,bare:/^(?:thi|ky thi|thi khong do|thi truot|prufung\w*)$/,slots:[
@@ -383,6 +389,9 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  ]:suffix==='country'?[
   ['Bạn cho biết quốc gia nơi sự việc xảy ra nhé?','In welchem Land findet die Angelegenheit statt?'],
   ['Sự việc diễn ra ở Việt Nam, Đức hay một nước khác?','Geht es um Vietnam, Deutschland oder ein anderes Land?'],
+ ]:suffix==='workplace'?[
+  ['Thông báo ghi nơi làm việc mới ở Việt Nam, Đức hay nước khác?','Nennt die Mitteilung Vietnam, Deutschland oder ein anderes Land als neuen Arbeitsort?'],
+  ['Bạn dự kiến sẽ làm việc tại nước nào sau khi đổi địa điểm?','In welchem Land sollen Sie nach dem Wechsel arbeiten?'],
  ]:suffix==='owner'?[
   ['Người đứng tên là bạn, người thân hay một bên khác?','Sind Sie selbst, Angehörige oder eine andere Person eingetragen?'],
   ['Bạn biết ai đang đứng tên không? Nếu chưa rõ, cứ nói mình chưa biết nhé.','Wissen Sie, wer eingetragen ist? Falls nicht, sagen Sie einfach, dass Sie es noch nicht wissen.'],

@@ -30,11 +30,12 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const inquiry=normalizeQuestion(latest);
  const overtime=/\b(?:lam them(?: gio)?|tang ca|uberstunden)\b/;
  const bonus=/\b(?:tien thuong|khoan thuong|thuong (?:theo |hieu qua)|leistungspramie|bonuszahlung)\b/;
- const comparesPay=/\b(?:phan biet|so sanh|khac nhau|unterschied|vergleich)\b/.test(inquiry)&&overtime.test(inquiry)&&bonus.test(inquiry);
  const coOwnership=/\b(?:dong so huu|so huu chung|mit(?:eigentum|eigentumer\w*)|gemeinschaftliches eigentum)\b/;
  const marriageRecord=/\b(?:giay (?:chung nhan )?ket hon|giay chung nhan dang ky ket hon|eheurkunde|heiratsurkunde)\b/;
  const documentComparison=/\b(?:giay to (?:nao|gi) can doi chieu|du kien (?:co the|can) doi chieu|tai lieu de doi chieu)\b/.test(inquiry);
- const activeText=documentComparison?normalizeQuestion(currentIntakeContext(question.replace(/\nCâu hỏi tiếp: /g,'\n')).text):inquiry;
+ const referencesPriorMatter=/\b(?:truong hop vua noi|viec vua noi|nhu (?:da )?mo ta|nhu (?:da )?noi|wie zuvor beschrieben|im genannten fall)\b/.test(inquiry);
+ const activeText=documentComparison||referencesPriorMatter?normalizeQuestion(currentIntakeContext(question.replace(/\nCâu hỏi tiếp: /g,'\n')).text):inquiry;
+ const comparesPay=/\b(?:phan biet|so sanh|khac nhau|unterschied|vergleich)\b/.test(activeText)&&overtime.test(activeText)&&bonus.test(activeText);
  const requiresMarriageRecord=marriageRecord.test(activeText);
  const residenceRecord=/\b(?:(?:giay(?: to)?|the) (?:xac nhan (?:thong tin ve )?)?cu tru|aufenthaltstitel|aufenthaltserlaubnis|meldebescheinigung)\b/;
  const requiresResidenceRecord=residenceRecord.test(activeText)&&/\b(?:cap nhat|cap lai|doi|dinh chinh|thay)\b/.test(activeText);

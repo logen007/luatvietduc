@@ -324,6 +324,8 @@ test('overtime and performance bonus comparisons require evidence for both payme
  t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:indexes.map(paragraphIndex=>({key:source.key,paragraphIndex}))})));
  assert.deepEqual(await selectPassages(question,[{...source,text:unrelated}],connection,700),{kind:'handoff'});
  assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ const followup='Hội thoại trước:\n'+question+'\nCâu hỏi tiếp: Tôi đã xác định được nơi xử lý là Việt Nam. Với trường hợp vừa nói, thông tin nào còn cần làm rõ?';
+ assert.deepEqual(await selectPassages(followup,[source],connection,700),{kind:'handoff'});
  indexes=[1,2];
  const result=await selectPassages(question,[source],connection,700);
  assert.equal(result.kind,'answer');

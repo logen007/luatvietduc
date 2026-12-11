@@ -134,7 +134,9 @@ test('general explanations do not require personal country, locality, dates or p
 test('a change of workplace in a contract is routed as an employment matter',()=>{
  const request='Tôi cần xác minh hợp đồng bị thay đổi địa điểm làm việc, đã nộp tại Việt Nam nhưng sau đó chuyển nơi cư trú sang Đức.';
  assert.equal(currentIntakeContext(request).topic,'work');
- assert.equal(intakeClarification(request)?.key,'work.relationship');
+ assert.equal(intakeClarification(request)?.key,'work.workplace');
+ assert.match(intakeClarification(request)?.text,/Địa điểm làm việc mới/);
+ assert.equal(intakeClarification(request+'\nNơi làm việc mới ở Đức.')?.key,'work.relationship');
  assert.equal(currentIntakeContext('Tôi hỏi về hợp đồng tại Việt Nam. Địa điểm làm việc của tôi ở Đức.').topic,'contract');
 });
 
