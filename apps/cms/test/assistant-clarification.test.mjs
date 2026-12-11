@@ -226,3 +226,12 @@ test('tax filing by proxy looks up document requirements once the filing country
  assert.equal(isPublicSourceLookup(request+'. Cần kiểm tra gì trước?'),false);
  assert.equal(isPublicSourceLookup(request+' tại Đức. Hồ sơ đã bị từ chối, khiếu nại thế nào?'),false);
 });
+
+test('translation requirements follow the receiving country when the user changes the question',async()=>{
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ const earlier='Tôi cần kiểm tra quyền nhận bản sao hợp đồng vừa ký, do cơ quan Việt Nam cấp để dùng tại Đức.';
+ const followup='Nơi nhận ở Đức mới nói cần bản dịch để đọc nội dung. Có cần hỏi thêm họ về hình thức của bản dịch không?';
+ assert.equal(isPublicSourceLookup(earlier+'\n'+followup),true);
+ assert.equal(isPublicSourceLookup(earlier+'\n'+followup.replace('ở Đức ','')),false);
+ assert.equal(isPublicSourceLookup('Cơ quan nhận ở Đức từ chối bản dịch. Khiếu nại về yêu cầu công chứng thế nào?'),false);
+});
