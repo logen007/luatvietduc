@@ -7,7 +7,7 @@ import {randomUUID} from 'node:crypto';
 import {pool,transaction} from '../shared/db';
 import {activeValues,readRow} from '../integrations/store';
 import {HttpError,isCustomer,type Actor} from '../chat/service';
-import {findFaq,eligible,matchesQuestion,requiresHuman,explicitlyRequestsHuman,faqRevision,type Faq} from './faq';
+import {findFaq,eligible,matchesQuestion,requiresHuman,explicitlyRequestsHuman,declinesHumanContact,faqRevision,type Faq} from './faq';
 import {sourceScopes,sourceInScope,passageInScope} from './scope';
 import {formatFaq} from './format';
 import {CONSENT_VERSION} from '../rag/core';
@@ -160,6 +160,13 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
     ?'Die Anfragen sind vorübergehend begrenzt. Bitte versuchen Sie es später in diesem Gespräch erneut oder bitten Sie um Unterstützung durch eine Fachkraft.'
     :'AI đang tạm giới hạn lượt xử lý. Bạn có thể thử lại sau trong cuộc trò chuyện này hoặc yêu cầu chuyên viên hỗ trợ.';
    console.info('Assistant retryable','provider-quota');
+  }else if(!documentMode&&error instanceof Error&&['Outside approved coverage','Insufficient evidence'].includes(error.message)
+   &&declinesHumanContact(localQuestion)){
+   qualification='needs_details';rag=false;clarification=true;localClarification=true;clarificationKey='intake.no-source';
+   answer=clarificationLanguage(localQuestion)==='de'
+    ?'Ich habe keine geprüfte Quelle gefunden, die diese Frage direkt beantwortet. Sie können hier weiterfragen.'
+    :'Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp câu hỏi này. Bạn có thể hỏi tiếp tại đây.';
+   console.info('Assistant retained without source',reasons[error.message]);
   }else if(unqualifiedAssessment&&!documentMode){
    qualification='needs_details';rag=false;clarification=true;localClarification=true;const local=fallback();clarificationKey=local.key;answer=semanticUnknown?local.text:clarify(local);
    console.info('Intake assessment unavailable; retaining unqualified request',error instanceof Error?reasons[error.message]||'processing-error':'processing-error');

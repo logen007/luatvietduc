@@ -551,3 +551,12 @@ test('environment-backed assessment is retained unless an administrator saves a 
  await changed.run();
  assert.equal(changed.replies[0].body,intakeUnavailableText(options.body));
 });
+
+test('missing approved evidence does not transfer a customer who expressly declined specialist contact',async t=>{
+ const state=fixture(t,{body:'Tôi chưa cần gặp chuyên viên. Đăng ký kết hôn tại Áo cần giấy tờ gì?'});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.equal(state.replies[0].metadata.clarificationKey,'intake.no-source');
+ assert.deepEqual(Array.from(state.replies[0].metadata.sources),[]);
+ assert.equal(state.conversation.ai_enabled,true);
+});

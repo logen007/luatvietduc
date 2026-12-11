@@ -31,6 +31,9 @@ const germanHandoff=/\b(?:ich (?:mochte|will)|(?:kann|konnte) ich) (?:(?:jetzt|b
 export function explicitlyRequestsHuman(text:string){
  return requestsPerson(text.split('\n').map(normalizeQuestion).join('\n'))||germanHandoff.test(normalizeQuestion(text));
 }
+export function declinesHumanContact(text:string){
+ return !explicitlyRequestsHuman(text)&&normalizeQuestion(text).replace(declined,' ')!==normalizeQuestion(text);
+}
 export function requiresHuman(text:string){
  const question=normalizeQuestion(text).replace(/\bkhong (?:can|muon) (?:xet|xem|kiem tra|danh gia|doc|phan tich) ho so ca nhan\b/g,' ');
  return /[\w.+-]+@[\w.-]+\.[a-z]{2,}|\d{8,}/i.test(text)
