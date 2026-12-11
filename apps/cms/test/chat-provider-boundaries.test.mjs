@@ -370,3 +370,16 @@ test('proxy tax filing rejects an excerpt about ordinary personal filing credent
  paragraphIndex=1;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });
+
+test('residence document updates reject excerpts only about name changes in identity records',async t=>{
+ const opening='Tôi cần cập nhật giấy tờ cư trú khi đổi tên tại Việt Nam. Đã có quyết định đổi tên.';
+ const inquiry='Hội thoại trước:\n'+opening+'\nCâu hỏi tiếp: Tôi muốn biết giấy tờ nào cần đối chiếu.';
+ const identity='Thông tin trên thẻ căn cước phải được đối chiếu với cơ sở dữ liệu quốc gia.';
+ const residence='Để cập nhật thẻ cư trú sau khi đổi tên, hãy đối chiếu hồ sơ với nơi cấp thẻ.';
+ const source={...evidence[0],text:identity+'\n\n'+residence};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ for(const question of [opening,inquiry])assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(inquiry,[source],connection,700)).kind,'answer');
+});

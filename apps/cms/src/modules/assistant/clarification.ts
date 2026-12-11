@@ -192,6 +192,10 @@ export function isPublicSourceLookup(question:string){
   &&/\bban dich\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(latest);
  if(receivingOfficeTranslation&&countryState(latest).known)return true;
+ const workScheduleComparison=/\b(?:phan biet|so sanh|khac nhau)\b/.test(latest)
+  &&/\b(?:doi|thay doi) ca lam\b/.test(latest)&&/\bthoi gio lam viec\b/.test(latest)
+  &&!/\b(?:tu choi|khieu nai|tranh chap|danh gia ho so)\b/.test(latest);
+ if(workScheduleComparison&&countryState(state.countryText).known)return true;
  const birthRecordCorrection=/\b(?:bo sung|dinh chinh|cai chinh)\b[^.!?]*\b(?:giay khai sinh|ho tich)\b/.test(latest)
   &&/\b(?:quoc tich|thieu thong tin|khong ghi|ghi sai)\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(latest);

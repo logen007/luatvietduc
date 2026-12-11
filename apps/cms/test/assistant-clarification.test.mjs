@@ -252,3 +252,11 @@ test('a birth record correction reaches procedural sources without a residence-p
  assert.equal(isPublicSourceLookup(question+'. Cần kiểm tra gì trước?'),false);
  assert.equal(isPublicSourceLookup(question+' tại Việt Nam. Tôi muốn khiếu nại vì đã bị từ chối.'),false);
 });
+
+test('comparing a shift change with contract working hours does not require the reader to specify their role',async()=>{
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ const question='Tôi cần phân biệt thay đổi ca làm với thay đổi thời giờ làm việc theo hợp đồng';
+ assert.equal(isPublicSourceLookup(question+', ở Việt Nam. Ca mới được báo bằng tin nhắn.'),true);
+ assert.equal(isPublicSourceLookup(question),false);
+ assert.equal(isPublicSourceLookup(question+' ở Việt Nam để khiếu nại.'),false);
+});

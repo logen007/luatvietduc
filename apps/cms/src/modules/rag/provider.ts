@@ -33,9 +33,11 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const comparesPay=/\b(?:phan biet|so sanh|khac nhau|unterschied|vergleich)\b/.test(inquiry)&&overtime.test(inquiry)&&bonus.test(inquiry);
  const coOwnership=/\b(?:dong so huu|so huu chung|mit(?:eigentum|eigentumer\w*)|gemeinschaftliches eigentum)\b/;
  const marriageRecord=/\b(?:giay (?:chung nhan )?ket hon|giay chung nhan dang ky ket hon|eheurkunde|heiratsurkunde)\b/;
- const documentComparison=/\bgiay to (?:nao|gi) can doi chieu\b/.test(inquiry);
+ const documentComparison=/\b(?:giay to (?:nao|gi) can doi chieu|du kien (?:co the|can) doi chieu)\b/.test(inquiry);
  const activeText=documentComparison?normalizeQuestion(currentIntakeContext(question.replace(/\nCâu hỏi tiếp: /g,'\n')).text):inquiry;
  const requiresMarriageRecord=marriageRecord.test(activeText);
+ const residenceRecord=/\b(?:(?:giay(?: to)?|the) (?:xac nhan (?:thong tin ve )?)?cu tru|aufenthaltstitel|aufenthaltserlaubnis|meldebescheinigung)\b/;
+ const requiresResidenceRecord=residenceRecord.test(activeText)&&/\b(?:cap nhat|cap lai|doi|dinh chinh|thay)\b/.test(activeText);
  const proxyFiling=/\b(?:nop|gui) (?:ho so|to khai) thue\b[^.!?]*\b(?:thay|ho) (?:nguoi khac|nguoi than)\b/;
  const filingAuthority=/\b(?:uy quyen|dai dien|nop thay|nop ho|vollmacht\w*|vertretung\w*)\b/;
  const headingOnly=(quote:string)=>/^\d+(?:\.\d+)+(?:\.)?\s+[^\n.!?]+$/u.test(quote.trim());
@@ -44,6 +46,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
   return (!certificate.test(inquiry)||certificate.test(text))&&(!comparesPay||overtime.test(text)&&bonus.test(text))
    &&(!coOwnership.test(inquiry)||coOwnership.test(text))
    &&(!requiresMarriageRecord||marriageRecord.test(text))
+   &&(!requiresResidenceRecord||residenceRecord.test(text))
    &&(!proxyFiling.test(inquiry)||filingAuthority.test(text));
  };
  if(!coversRequest(evidence.map(source=>source.text).join('\n')))return {kind:'handoff'};
