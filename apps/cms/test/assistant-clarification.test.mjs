@@ -257,6 +257,10 @@ test('comparing a shift change with contract working hours does not require the 
  const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
  const question='Tôi cần phân biệt thay đổi ca làm với thay đổi thời giờ làm việc theo hợp đồng';
  assert.equal(isPublicSourceLookup(question+', ở Việt Nam. Ca mới được báo bằng tin nhắn.'),true);
+ const opening=question+', ở Việt Nam. Ca mới được báo bằng tin nhắn.';
+ for(const followup of ['Tôi chưa cần gặp chuyên viên; chỉ hỏi giấy tờ nào cần đối chiếu.','Hãy chỉ cho tôi dữ kiện có thể đối chiếu.','Tóm tắt giúp bước đầu tiên và nguồn nào hỗ trợ trực tiếp.'])
+  assert.equal(isPublicSourceLookup('Hội thoại trước:\n'+opening+'\nCâu hỏi tiếp: '+followup),true);
+ assert.equal(isPublicSourceLookup(opening+'\nTôi muốn hỏi về chia tài sản khi ly hôn, giấy tờ nào cần đối chiếu?'),false);
  assert.equal(isPublicSourceLookup(question),false);
  assert.equal(isPublicSourceLookup(question+' ở Việt Nam để khiếu nại.'),false);
 });

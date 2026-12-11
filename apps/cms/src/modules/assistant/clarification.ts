@@ -215,9 +215,11 @@ export function isPublicSourceLookup(question:string){
   &&/\b(?:o nuoc khac|o nuoc ngoai|khong the ve)\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap|ket luan vu viec)\b/.test(latest);
  if(absentHeirChecklist&&countryState(state.countryText).known)return true;
- const workScheduleComparison=/\b(?:phan biet|so sanh|khac nhau)\b/.test(latest)
-  &&/\b(?:doi|thay doi) ca lam\b/.test(latest)&&/\bthoi gio lam viec\b/.test(latest)
-  &&!/\b(?:tu choi|khieu nai|tranh chap|danh gia ho so)\b/.test(latest);
+ const scheduleFollowup=/\b(?:giay to (?:nao|gi) can doi chieu|du kien (?:co the|can) doi chieu|tom tat (?:giup )?buoc dau tien)\b/.test(latest);
+ const scheduleRequest=scheduleFollowup&&state.topic?.id==='work'?text:latest;
+ const workScheduleComparison=/\b(?:phan biet|so sanh|khac nhau)\b/.test(scheduleRequest)
+  &&/\b(?:doi|thay doi) ca lam\b/.test(scheduleRequest)&&/\bthoi gio lam viec\b/.test(scheduleRequest)
+  &&!/\b(?:tu choi|khieu nai|tranh chap|danh gia ho so)\b/.test(scheduleRequest);
  if(workScheduleComparison&&countryState(state.countryText).known)return true;
  const birthRecordCorrection=/\b(?:bo sung|dinh chinh|cai chinh)\b[^.!?]*\b(?:giay khai sinh|ho tich)\b/.test(latest)
   &&/\b(?:quoc tich|thieu thong tin|khong ghi|ghi sai)\b/.test(latest)
