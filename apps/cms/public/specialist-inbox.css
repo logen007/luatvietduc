@@ -144,3 +144,7 @@ html.lvd-admin .operator-workspace.is-embedded{margin:0;max-width:none;border:0;
 .operator-workspace.has-details>.operator-details{animation:operator-details-enter .24s cubic-bezier(.22,1,.36,1) both}
 @keyframes operator-details-enter{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}
 @media(prefers-reduced-motion:reduce){.operator-workspace{transition:none}.operator-workspace.has-details>.operator-details{animation:none}}
+
+.operator-inbox-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.operator-workspace .operator-empty-inbox{padding:3px 7px;border-radius:4px;font-size:12px;white-space:nowrap;color:var(--op-muted)}
+.operator-inbox .operator-inbox-action-result{font-size:12px;margin:0 0 8px;color:var(--op-muted)}

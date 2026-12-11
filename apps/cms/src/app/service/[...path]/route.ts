@@ -1,4 +1,4 @@
-import {deleteInboxConversation,deleteCustomerConversation} from '../../../modules/chat/delete-conversation';
+import {deleteInboxConversation,deleteCustomerConversation,emptyInboxBatch} from '../../../modules/chat/delete-conversation';
 import {renameCustomerConversation} from '../../../modules/chat/rename-conversation';
 import {articleImportRequest} from '../../../modules/content/article-import';
 import {rolePreviewRequest} from '../../../modules/identity/role-preview';
@@ -71,7 +71,8 @@ async function route(
     if (method === "POST") {
       data=await readJsonRequest(req,path==='knowledge-articles'?96000:16000);
       await chat.rateLimit(
-        user ? "user:" + user.id : "guest:" + actor.guestHash,
+        user ? (path==="inbox/empty"?"inbox-empty:":"user:") + user.id : "guest:" + actor.guestHash,
+        path==="inbox/empty"?300:60,
       );
       await chat.rateLimit("global-post", 600);
     }
@@ -99,6 +100,8 @@ async function route(
       result = await chat.createConversation(actor, data,{assistantEnabled:(await settings()).customerAIEnabled!==false&&Boolean(await activeValues('ai'))});
     } else if(path === "inbox" && method === "GET")
       result=await specialistInbox(actor,{view:url.searchParams.get("view")||undefined,query:url.searchParams.get("q")||undefined,page:Number(url.searchParams.get("page")||1)});
+    else if(path === "inbox/empty" && method === "POST")
+      result=await emptyInboxBatch(actor,data);
     else if (path === "queue" && method === "GET")
       result = await chat.queue(actor);
     else if (
