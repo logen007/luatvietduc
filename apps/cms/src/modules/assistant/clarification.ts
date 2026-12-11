@@ -39,7 +39,7 @@ const marriageRegistration=/\b(?:dang ky ket hon|eheschliessung|heirat)\b/;
 const registrationCountry:Pair=['Bạn định đăng ký kết hôn ở Việt Nam hay ở Đức? Hồ sơ cần chuẩn bị tùy nơi đăng ký.','Möchten Sie in Vietnam oder in Deutschland heiraten? Die nötigen Unterlagen hängen vom Ort der Eheschließung ab.'];
 const cancellingContract=/\b(?:huy|cham dut) hop dong\b/;
 const contractCancellationStage:Pair=['Bạn đã gửi yêu cầu hủy hợp đồng cho bên cung cấp chưa?','Haben Sie dem Anbieter den Widerruf oder die Kündigung bereits mitgeteilt?'];
-function slotText(slot:Slot,question:string){
+function slotText(slot:Slot,question:string):Pair{
  const text=normalized(question);
  if(slot.key==='country'&&marriageRegistration.test(text))return registrationCountry;
  if(slot.key==='timeline'&&cancellingContract.test(text))return contractCancellationStage;
