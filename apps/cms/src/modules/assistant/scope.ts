@@ -22,3 +22,12 @@ export function sourceScopes(country:string,question=''){
  return mentionedScopes(question)||['VN','DE','BOTH'];
 }
 export const sourceInScope=(scope:string,country:string,question='')=>sourceScopes(country,question).includes(scope);
+
+// A shared article can contain passages that apply in only one jurisdiction.
+export function passageInScope(passage:string,country:string,question:string){
+ const scopes=sourceScopes(country,question);
+ const text=passage.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
+ const vietnam=/\b(?:\d+\/\d{4}\/(?:nd-cp|tt-btc|qh\d+)|(?:phap luat|luat|co quan thue) (?:cua )?viet nam)\b/.test(text);
+ const germany=/\b(?:estg|aufenthg|bgb|sgb|(?:phap luat|luat) (?:cua )?duc)\b/.test(text);
+ return scopes.length>0&&(!vietnam||scopes.includes('VN'))&&(!germany||scopes.includes('DE'));
+}

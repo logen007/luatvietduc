@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {sourceScopes,sourceInScope} from '../src/modules/assistant/scope.ts';
+import {sourceScopes,sourceInScope,passageInScope} from '../src/modules/assistant/scope.ts';
 import {questionWithHistory} from '../src/modules/assistant/conversation-context.ts';
 test('shared articles may cover both laws without mandatory visitor classification',()=>{
  assert.deepEqual(sourceScopes('BOTH'),['VN','DE','BOTH']);assert.ok(sourceInScope('BOTH','VN'));assert.ok(sourceInScope('BOTH','DE'));assert.equal(sourceInScope('VN','DE'),false);
@@ -26,4 +26,13 @@ test('explicit Austria does not fall back to Vietnam or Germany evidence',()=>{
   assert.deepEqual(sourceScopes('BOTH',questionWithHistory('Hỏi thêm về giấy tờ',question)),[]);
  }
  assert.deepEqual(sourceScopes('BOTH','Mua áo tại Việt Nam'),['VN','BOTH']);
+});
+
+test('shared article excerpts cannot cite Vietnamese regulations for a German filing request',()=>{
+ const passage='Tổ chức chi trả thu nhập đăng ký thuế thay theo Nghị định 252/2026/NĐ-CP và Thông tư 90/2026/TT-BTC.';
+ const question=questionWithHistory('Có thể nêu hai bước cần xác minh không?','Tôi cần giấy tờ nộp hồ sơ thuế thay người khác tại Đức.');
+ assert.equal(passageInScope(passage,'BOTH',question),false);
+ assert.equal(passageInScope(passage,'BOTH','Hồ sơ tại Việt Nam'),true);
+ assert.equal(passageInScope(passage,'BOTH','So sánh hồ sơ Việt Nam và Đức'),true);
+ assert.equal(passageInScope('Die Erklärung ist nach dem EStG einzureichen.','BOTH',question),true);
 });

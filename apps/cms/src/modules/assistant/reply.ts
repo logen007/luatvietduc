@@ -8,7 +8,7 @@ import {pool,transaction} from '../shared/db';
 import {activeValues,readRow} from '../integrations/store';
 import {HttpError,isCustomer,type Actor} from '../chat/service';
 import {findFaq,eligible,matchesQuestion,requiresHuman,explicitlyRequestsHuman,faqRevision,type Faq} from './faq';
-import {sourceScopes,sourceInScope} from './scope';
+import {sourceScopes,sourceInScope,passageInScope} from './scope';
 import {formatFaq} from './format';
 import {CONSENT_VERSION} from '../rag/core';
 import {findExactArticleSection,retrieve} from '../rag/retrieve';
@@ -128,6 +128,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    if(!found.evidence.length)throw new Error('Outside approved coverage');
    const selection=exact?.directExcerpt?{kind:'answer' as const,passages:[{key:exact.evidence[0].key,quote:exact.directExcerpt}]}:await selectPassages(question,found.evidence,connection,policy.aiMaxOutputTokens||700,rules,exact?undefined:groundedPreviousAnswer(work.previousAnswer,found.sources),Boolean(exact));
    if(selection.kind==='answer'){
+    if(selection.passages.some(passage=>!passageInScope(passage.quote,work.country,question)))throw new Error('Insufficient evidence');
     const used=new Set(selection.passages.map(p=>p.key));
     ragSources=found.sources.filter(source=>used.has('source-'+source.id));
     answer=selection.passages.map(p=>p.quote).join('\n\n');
