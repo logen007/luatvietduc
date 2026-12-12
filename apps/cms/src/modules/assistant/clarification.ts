@@ -491,6 +491,7 @@ export function isPublicSourceLookup(question:string){
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
  if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
+ if(countryState(state.countryText).known&&rentalRepairPreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;
@@ -1069,6 +1070,10 @@ export function rentalRepairPreparation(question:string):string|null{
  if(!/\b(?:bao hong|hong thiet bi)\b/.test(text)||!/\bnha thue\b/.test(text)
   ||!/\b(?:chuan bi|kiem tra|doi chieu|xac minh|buoc dau tien)\b/.test(text)
   ||/\b(?:tranh chap|khieu nai|boi thuong|ai phai tra|tu choi sua)\b/.test(text))return null;
+ const latest=normalized(state.text.split('\n').at(-1)||'');
+ if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi tên thiết bị, dấu hiệu hỏng và thời điểm phát hiện so với lần bảo trì. Còn cần kiểm tra hợp đồng hoặc thông báo bảo trì để biết đầu mối nhận báo hỏng. Mình chưa tìm thấy nguồn đã duyệt xác nhận quy trình cụ thể.';
+ if(/\b(?:hai buoc|theo thu tu)\b/.test(latest))return '1. Đối chiếu thời điểm phát hiện hỏng với ngày bảo trì và ghi lại thiết bị có hoạt động sau bảo trì hay không. 2. Xem hợp đồng hoặc thông báo bảo trì ghi ai nhận báo hỏng và qua kênh nào. Khi báo, mô tả dấu hiệu và thời điểm phát hiện.';
+ if(/\b(?:thong tin|du kien) nao (?:con )?can lam ro\b/.test(latest))return 'Cần làm rõ thiết bị nào bị hỏng, dấu hiệu cụ thể và thiết bị có hoạt động sau lần bảo trì hay không. Nếu có hợp đồng thuê hoặc thông báo bảo trì, kiểm tra giấy nào ghi đầu mối báo sự cố.';
  return 'Mình chưa tìm thấy nguồn đã duyệt về quy trình báo hỏng này. Để chuẩn bị, bạn có thể ghi lại tên thiết bị, dấu hiệu và thời điểm phát hiện hỏng, rồi đối chiếu với mục báo sự cố trong hợp đồng thuê và thông báo bảo trì nếu có. Thiết bị nào đang bị hỏng?';
 }
 

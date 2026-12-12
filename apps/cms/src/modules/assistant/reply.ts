@@ -164,7 +164,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   const reasons:Record<string,string>={'Disabled':'disabled','Specialist required':'personal-case','Provider not connected':'provider-disabled','Provider quota':'provider-quota','Provider unavailable':'provider-unavailable','Outside approved coverage':'no-source','Insufficient evidence':'insufficient-evidence'};
   const missingEvidence=!documentMode&&error instanceof Error&&['Outside approved coverage','Insufficient evidence'].includes(error.message);
   const currentQuestion=questionWithHistory(work.intakeQuestion,work.context);
-  const practicalPreparation=missingEvidence?(remoteCancellationPreparation(currentQuestion)||electronicCopyPreparation(currentQuestion)||workSchedulePreparation(currentQuestion)||residenceNameChangePreparation(currentQuestion)||damagedResidenceDocumentPreparation(currentQuestion)||proxyTaxPreparation(currentQuestion)||documentEvidencePreparation(currentQuestion)):null;
+  const practicalPreparation=missingEvidence?(remoteCancellationPreparation(currentQuestion)||electronicCopyPreparation(currentQuestion)||workSchedulePreparation(currentQuestion)||residenceNameChangePreparation(currentQuestion)||damagedResidenceDocumentPreparation(currentQuestion)||proxyTaxPreparation(currentQuestion)||documentEvidencePreparation(currentQuestion)||rentalRepairPreparation(currentQuestion)):null;
   if(error instanceof Error&&error.message==='Provider quota'&&!documentMode){
    qualification='needs_details';rag=false;clarification=true;localClarification=true;clarificationKey='intake.unavailable';
    answer=clarificationLanguage(localQuestion)==='de'
@@ -176,9 +176,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    answer=clarificationLanguage(localQuestion)==='de'
     ?'Ich habe keine geprüfte Quelle gefunden, die diese Frage direkt beantwortet. Sie können hier weiterfragen.'
     :'Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp câu hỏi này. Bạn có thể hỏi tiếp tại đây.';
-   const repairPreparation=rentalRepairPreparation(currentQuestion);
    if(practicalPreparation&&!isRepeatedClarification(practicalPreparation,work.previousQuestions))answer=practicalPreparation;
-   else if(repairPreparation&&!isRepeatedClarification(repairPreparation,work.previousQuestions))answer=repairPreparation;
    else if(isRepeatedClarification(answer,work.previousQuestions)){
     const de=clarificationLanguage(localQuestion)==='de';
     if(asksForSummary){
