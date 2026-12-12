@@ -36,6 +36,8 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const referencesPriorMatter=/\b(?:truong hop vua noi|viec vua noi|nhu (?:da )?mo ta|nhu (?:da )?noi|wie zuvor beschrieben|im genannten fall)\b/.test(inquiry);
  const activeText=documentComparison||referencesPriorMatter?normalizeQuestion(currentIntakeContext(question.replace(/\nCâu hỏi tiếp: /g,'\n')).text):inquiry;
  const comparesPay=/\b(?:phan biet|so sanh|khac nhau|unterschied|vergleich)\b/.test(activeText)&&overtime.test(activeText)&&bonus.test(activeText);
+ const pageJoinSeal=/\b(?:dau |dong dau )?giap lai\b/;
+ const requiresPageJoinSeal=pageJoinSeal.test(activeText);
  const requiresMarriageRecord=marriageRecord.test(activeText);
  const residenceRecord=/\b(?:(?:giay(?: to)?|the) (?:xac nhan (?:thong tin ve )?)?cu tru|aufenthaltstitel|aufenthaltserlaubnis|meldebescheinigung)\b/;
  const requiresResidenceRecord=residenceRecord.test(activeText)&&/\b(?:cap nhat|cap lai|doi|dinh chinh|thay)\b/.test(activeText);
@@ -54,7 +56,8 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const coversRequest=(value:string)=>{
   const text=normalizeQuestion(value);
   return (!certificate.test(inquiry)||certificate.test(text))&&(!comparesPay||overtime.test(text)&&bonus.test(text))
-   &&(!coOwnership.test(inquiry)||coOwnership.test(text))
+   &&(!coOwnership.test(activeText)||coOwnership.test(text))
+   &&(!requiresPageJoinSeal||pageJoinSeal.test(text))
    &&(!requiresMarriageRecord||marriageRecord.test(text))
    &&(!requiresResidenceRecord||residenceRecord.test(text))
    &&(!requiresParentRelationship||parentRelationship.test(text))

@@ -254,6 +254,9 @@ test('a birth record correction reaches procedural sources without a residence-p
  const question='Tôi cần bổ sung quốc tịch của trẻ trên giấy khai sinh';
  assert.equal(isPublicSourceLookup(question+', do cơ quan Việt Nam cấp để dùng tại Đức. Giấy khai sinh đã cấp không ghi quốc tịch.'),true);
  assert.equal(isPublicSourceLookup(question+'. Cần kiểm tra gì trước?'),false);
+ const context=question+', ở một nước chưa xác định. Giấy khai sinh đã cấp không ghi quốc tịch. Cần kiểm tra gì trước?';
+ assert.equal(isPublicSourceLookup(context+'\nCâu hỏi tiếp: Tôi đã xác định được nơi xử lý là Việt Nam. Với trường hợp vừa nói, thông tin nào còn cần làm rõ?'),true);
+ assert.equal(isPublicSourceLookup(context+'\nCâu hỏi tiếp: Tôi chuyển sang hỏi về đổi ca làm. Thông tin nào còn cần làm rõ?'),false);
  assert.equal(isPublicSourceLookup(question+' tại Việt Nam. Tôi muốn khiếu nại vì đã bị từ chối.'),false);
 });
 

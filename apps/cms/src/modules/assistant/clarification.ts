@@ -231,6 +231,11 @@ export function residenceNameChangePreparation(question:string):string|null{
  return 'Mình chưa tìm thấy nguồn đã duyệt cho thứ tự cập nhật giấy tờ trong trường hợp này. Để chuẩn bị, bạn có thể đối chiếu họ tên trên quyết định đổi tên, hộ chiếu hiện tại và giấy tờ cư trú. Hãy ghi lại giấy tờ nào còn tên cũ để hỏi nơi tiếp nhận cần cập nhật giấy tờ nào trước.';
 }
 
+const willWitnessAndRepresentation=(text:string)=>
+ /\b(?:nguoi )?lam chung\b/.test(text)&&/\bdi chuc\b/.test(text)
+ &&/\b(?:nguoi than (?:thuc hien|lam|nop) thay|uy quyen cho nguoi than)\b/.test(text)
+ &&!/\b(?:tranh chap|khieu nai|ket luan vu viec|nguoi than nop (?:don|ho so)|nguoi than nhan ho so)\b/.test(text);
+
 // Public document requirements can be looked up once the place is known.
 // Personal disputes and requests for a case determination still use intake.
 export function isPublicSourceLookup(question:string){
@@ -261,7 +266,7 @@ export function isPublicSourceLookup(question:string){
  if(receivingOfficeTranslation&&countryState(latest).known)return true;
  const willWitnessQuestion=/\b(?:vai tro|dieu kien|ai co the)\b[^.!?]*\b(?:nguoi )?lam chung\b/.test(latest)
   &&/\bdi chuc\b/.test(latest)&&!/\b(?:tu choi|khieu nai|tranh chap|ket luan vu viec)\b/.test(latest);
- if(willWitnessQuestion&&countryState(state.countryText).known)return true;
+ if(willWitnessQuestion&&!willWitnessAndRepresentation(latest)&&countryState(state.countryText).known)return true;
  const absentHeirChecklist=/\b(?:ho so|giay to)\b[^.!?]*\bnguoi thua ke\b/.test(latest)
   &&/\b(?:o nuoc khac|o nuoc ngoai|khong the ve)\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap|ket luan vu viec)\b/.test(latest);
@@ -271,9 +276,11 @@ export function isPublicSourceLookup(question:string){
  if(isWorkScheduleComparison(scheduleRequest)&&countryState(state.countryText).known)return true;
  if(remoteCancellationChecklist(text,latest)&&countryState(state.countryText).known)return true;
  if(state.topic?.id==='contract'&&electronicCopyChecklist(text,latest)&&countryState(state.countryText).known)return true;
- const birthRecordCorrection=/\b(?:bo sung|dinh chinh|cai chinh)\b[^.!?]*\b(?:giay khai sinh|ho tich)\b/.test(latest)
-  &&/\b(?:quoc tich|thieu thong tin|khong ghi|ghi sai)\b/.test(latest)
-  &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(latest);
+ const birthRecordFollowup=checklistFollowup||/\b(?:thong tin (?:nao|gi) con can lam ro|buoc can xac minh)\b/.test(latest);
+ const birthRecordRequest=birthRecordFollowup?text:latest;
+ const birthRecordCorrection=/\b(?:bo sung|dinh chinh|cai chinh)\b[^.!?]*\b(?:giay khai sinh|ho tich)\b/.test(birthRecordRequest)
+  &&/\b(?:quoc tich|thieu thong tin|khong ghi|ghi sai)\b/.test(birthRecordRequest)
+  &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(birthRecordRequest);
  if(birthRecordCorrection&&countryState(state.countryText).known)return true;
  const residenceRequest=checklistFollowup&&state.topic?.id==='residence'?text:latest;
  if(residenceReplacement(residenceRequest,text)&&countryState(state.countryText).known)return true;
@@ -405,6 +412,10 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
  const receivingCoOwnedDocument=/\b(?:co quan tiep nhan|noi tiep nhan|noi nhan)\b/.test(text)
   &&/\b(?:tai san dong so huu|tai san so huu chung)\b/.test(text)
   &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec|giay chung nhan|van ban thoa thuan|ban an|quyet dinh)\b/.test(text);
+ if(willWitnessAndRepresentation(text)&&!asked.includes('intake.will-witness-task'))return prompt('intake.will-witness-task',[
+  'Bạn muốn kiểm tra vai trò người làm chứng cho các bản di chúc, hay muốn biết người thân có thể thay bạn làm một thủ tục cụ thể? Nếu là thủ tục, bạn cho biết người thân cần làm việc gì.',
+  'Möchten Sie die Rolle der Zeugen bei den Testamenten klären oder wissen, ob ein Angehöriger einen bestimmten Schritt für Sie übernehmen kann? Falls es um einen Verfahrensschritt geht, nennen Sie bitte die Aufgabe.',
+ ]);
  if(receivingCoOwnedDocument&&!asked.includes('intake.co-owned-document'))return prompt('intake.co-owned-document',[
   'Bạn muốn dùng loại giấy tờ nào tại nơi tiếp nhận: giấy chứng nhận quyền sở hữu, văn bản thỏa thuận của các đồng sở hữu hay giấy tờ khác? Chỉ cần cho biết tên loại giấy tờ.',
   'Welche Unterlage möchten Sie bei der zuständigen Stelle verwenden: einen Eigentumsnachweis, eine Vereinbarung der Miteigentümer oder ein anderes Dokument? Die Art der Unterlage genügt.',

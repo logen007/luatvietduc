@@ -608,3 +608,11 @@ test('residence name-change follow-up offers a document comparison without guess
  assert.match(state.replies[0].body,/đối chiếu họ tên trên quyết định đổi tên, hộ chiếu hiện tại và giấy tờ cư trú/);
  assert.deepEqual(Array.from(state.replies[0].metadata.sources),[]);
 });
+
+test('a will-witness question combined with representation asks which task the relative will perform',async t=>{
+ const state=fixture(t,{body:'Tôi cần xác định vai trò người làm chứng khi có nhiều bản di chúc, tại Đức và cần người thân thực hiện thay. Các bản có ngày lập khác nhau. Cần kiểm tra gì trước?'});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.equal(state.replies[0].metadata.clarificationKey,'intake.will-witness-task');
+ assert.match(state.replies[0].body,/người thân cần làm việc gì/);
+});

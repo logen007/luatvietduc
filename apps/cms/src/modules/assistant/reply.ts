@@ -65,8 +65,8 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
  // The local catalogue is a structured fact check, not the boundary of what
  // customers can ask. Unknown meaningful requests need contextual assessment.
  const contextualShortReply=work.clarificationCount>0&&work.meaningfulHistory&&work.localContextConsented&&/^(có|không|vâng|ja|nein|doch)[.!?…]*$/i.test(work.question.trim());
- const documentTypeNeeded=initial?.key==='intake.co-owned-document';
- const semanticUnknown=work.consented&&!intake.topic&&!documentTypeNeeded&&/[\p{L}\p{N}]/u.test(work.question)&&(!isVagueIntakeReply(work.question)&&!isBriefIntakeFollowup(work.question)||contextualShortReply);
+ const specificFactNeeded=initial?.key==='intake.co-owned-document'||initial?.key==='intake.will-witness-task';
+ const semanticUnknown=work.consented&&!intake.topic&&!specificFactNeeded&&/[\p{L}\p{N}]/u.test(work.question)&&(!isVagueIntakeReply(work.question)&&!isBriefIntakeFollowup(work.question)||contextualShortReply);
  const fallback=()=>semanticUnknown?{key:'intake.unavailable',text:intakeUnavailableText(localQuestion)}:initial||{key:'intake.goal',text:clarificationText('goal',work.question)};
 
  const admitReady=async()=>Boolean((await pool.query("UPDATE lvd_conversations SET qualification='ready',retain_history=true,low_priority_expires_at=NULL WHERE id=$1 AND state='queued' AND ai_enabled AND ai_generation=$2 AND version=$3 AND $4::bigint=(SELECT max(id) FROM lvd_messages WHERE conversation_id=$1 AND role='user')",[id,token,work.version,messageId])).rowCount);
@@ -93,7 +93,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   const exact=work.consented&&!initial?.retracted&&!acknowledgement&&!requiresHuman(contextualQuestion)
    ?await findExactArticleSection(work.question,work.country,contextualQuestion):null;
   const required=semanticUnknown||exact?null:initial;
-  const semanticIntake=work.consented&&initial&&!initial.retracted&&!documentTypeNeeded&&(semanticUnknown||!isVagueIntakeReply(work.question)&&work.clarificationCount>0&&work.clarificationKeys.some(key=>key.split('.')[0]===initial.key.split('.')[0]));
+  const semanticIntake=work.consented&&initial&&!initial.retracted&&!specificFactNeeded&&(semanticUnknown||!isVagueIntakeReply(work.question)&&work.clarificationCount>0&&work.clarificationKeys.some(key=>key.split('.')[0]===initial.key.split('.')[0]));
   if(acknowledgement){qualification='needs_details';answer=acknowledgement;clarificationKey='acknowledgement';clarification=true;localClarification=true;}else if(initial&&!semanticIntake&&!exact){qualification=!work.retainHistory&&!work.meaningfulHistory&&!intake.topic&&isVagueIntakeReply(work.question)?'low':'needs_details';answer=clarify(initial);clarificationKey=initial.key;clarification=true;localClarification=true;}else{
   unqualifiedAssessment=Boolean(initial)||semanticUnknown||work.consented&&!work.retainHistory&&!intake.topic;
   providerVersion=(await readRow('ai'))?.version;

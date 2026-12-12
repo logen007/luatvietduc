@@ -434,3 +434,27 @@ test('work schedule follow-ups reject identity-record excerpts',async t=>{
  paragraphIndex=1;
  assert.equal((await selectPassages(inquiry,[source],connection,700)).kind,'answer');
 });
+
+test('co-owned property summary cannot cite an unrelated testament procedure',async t=>{
+ const inquiry='Hội thoại trước:\nTôi cần kiểm tra cơ quan tiếp nhận yêu cầu liên quan đến tài sản đồng sở hữu tại Việt Nam. Một đồng sở hữu không phải người thừa kế.\nCâu hỏi tiếp: Tóm tắt giúp bước đầu tiên, dữ kiện vẫn còn thiếu và nguồn nào hỗ trợ trực tiếp.';
+ const testament='Xác định thời điểm mở thừa kế và công bố di chúc.';
+ const coOwnership='Đối chiếu loại giấy tờ liên quan đến tài sản đồng sở hữu.';
+ const source={...evidence[0],text:testament+'\n\n'+coOwnership};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(inquiry,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(inquiry,[source],connection,700)).kind,'answer');
+});
+
+test('a question about a seal across copied pages rejects generic copy certification excerpts',async t=>{
+ const question='Tôi cần kiểm tra dấu giáp lai bản sao nhiều trang, đã nộp tại Việt Nam. Trang bổ sung không có dấu. Cần kiểm tra gì trước?';
+ const generic='Bạn xuất trình bản chính giấy tờ làm cơ sở chứng thực và bản sao cần chứng thực.';
+ const directlyRelated='Kiểm tra dấu giáp lai trên các tờ của bản sao nhiều trang.';
+ const source={...evidence[0],text:generic+'\n\n'+directlyRelated};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});
