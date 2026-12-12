@@ -453,3 +453,13 @@ test('filing tax papers on behalf of someone stays a document lookup', () => {
  assert.match(proxyTaxPreparation(followup),/chưa tìm thấy nguồn đã duyệt/);
  assert.equal(proxyTaxPreparation(opening+'\nTôi cần khiếu nại vì cơ quan từ chối.'),null);
 });
+
+test('an insurance contribution gap asks for evidence by period', () => {
+ const opening = 'Tôi cần xác định chứng từ cho thời gian gián đoạn đóng bảo hiểm. Người lao động chuyển đơn vị.';
+ const initial = intakeClarification(opening);
+ assert.equal(initial.key, 'intake.insurance-contribution-gap');
+ assert.match(initial.text, /tháng cuối.*tháng đầu/);
+ const fallback = {key:'work.goal',text:'Bạn muốn làm rõ việc ký hợp đồng, tiền lương hay vấn đề nào khác?'};
+ const summary = unrepeatedClarification(fallback,[initial.text],opening+'\nTóm tắt giúp bước đầu tiên.');
+ assert.match(summary,/tháng nào chưa được ghi nhận và nơi nào có chứng từ/);
+});

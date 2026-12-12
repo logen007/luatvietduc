@@ -51,6 +51,7 @@ const foreignMarriageRecording=(text:string)=>/\bghi nhan (?:viec )?ket hon o nu
 const refundOfficeAfterMove=(text:string)=>/\b(?:co quan|noi) tiep nhan ho so hoan thue\b/.test(text)&&/\b(?:doi|chuyen) noi cu tru\b/.test(text);
 const multipleWageStatements=(text:string)=>/\bchung tu\b/.test(text)&&/\btien cong\b/.test(text)&&/\bhai (?:to chuc|noi|ben) chi tra\b/.test(text);
 const workplaceChangeByEmail=(text:string)=>/\b(?:doi|thay doi) dia diem lam viec\b/.test(text)&&/\b(?:email|thu dien tu)\b/.test(text);
+const insuranceContributionGap=(text:string)=>/\b(?:gian doan|thieu) (?:thoi gian )?dong bao hiem\b/.test(text)&&/\b(?:chung tu|xac nhan|doi chieu)\b/.test(text);
 function slotText(slot:Slot,question:string):Pair{
  const text=normalized(question);
  if(slot.key==='country'&&marriageRegistration.test(text))return registrationCountry;
@@ -454,6 +455,10 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
   'Trước hết, ghi lại nước cấp bằng, hạng bằng và ngày hết hạn. Bạn cần dùng bằng để lái xe, đổi sang bằng của nước nơi ở mới hay bổ sung hồ sơ đã nộp?',
   'Notieren Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Möchten Sie damit fahren, ihn am neuen Wohnort umtauschen oder bereits eingereichte Unterlagen ergänzen?',
  ]);
+ if(insuranceContributionGap(text)&&!asked.includes('intake.insurance-contribution-gap'))return prompt('intake.insurance-contribution-gap',[
+  'Đối chiếu tháng cuối ghi nhận ở đơn vị cũ, tháng đầu ở đơn vị mới và các tháng còn thiếu. Bạn đã có bản ghi quá trình đóng của cả hai giai đoạn hay chỉ có chứng từ từ một đơn vị?',
+  'Vergleichen Sie den letzten erfassten Monat beim früheren und den ersten beim neuen Arbeitgeber. Haben Sie Beitragsnachweise für beide Zeiträume oder nur von einer Stelle?',
+ ]);
  if(workplaceChangeByEmail(text)&&!asked.includes('intake.workplace-change-email'))return prompt('intake.workplace-change-email',[
   'Đối chiếu địa điểm trong hợp đồng với địa điểm ghi trong email. Email có nêu rõ nơi làm việc mới và ngày bắt đầu áp dụng không?',
   'Vergleichen Sie den Arbeitsort im Vertrag mit der E-Mail. Nennt die E-Mail den neuen Arbeitsort und den Beginn der Änderung?',
@@ -597,6 +602,21 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Prüfen Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Klären Sie danach, welche Nachweise die zuständige Stelle für Nutzung oder Umtausch verlangt.',
   ];
   return summaryRequested?summary[locale]:history.includes(normalized(verify[locale]))?receiver[locale]:verify[locale];
+ }
+ if(initial.key!=='intake.insurance-contribution-gap'&&insuranceContributionGap(text)){
+  const compare:Pair=[
+   'Bạn có thể ghi lại tháng bắt đầu, tháng kết thúc và đơn vị liên quan cho từng giai đoạn. Đối chiếu các mốc đó với bản ghi quá trình đóng để xác định tháng còn thiếu.',
+   'Notieren Sie Beginn, Ende und zuständige Stelle für jeden Zeitraum. Vergleichen Sie diese Daten mit dem Beitragsverlauf, um die fehlenden Monate zu bestimmen.',
+  ];
+  const verify:Pair=[
+   'Với tháng còn thiếu, hãy kiểm tra chứng từ nào thể hiện đơn vị đã ghi nhận khoản đóng. Nếu chứng từ và bản ghi khác nhau, hỏi đơn vị liên quan về đúng tháng đó.',
+   'Prüfen Sie für fehlende Monate, welcher Beleg die Beitragsmeldung zeigt. Weichen Beleg und Beitragsverlauf ab, fragen Sie bei der zuständigen Stelle nach dem konkreten Monat.',
+  ];
+  const summary:Pair=[
+   'Bước đầu là so tháng cuối ở đơn vị cũ với tháng đầu ở đơn vị mới. Còn cần xác minh tháng nào chưa được ghi nhận và nơi nào có chứng từ cho tháng đó.',
+   'Vergleichen Sie zuerst den letzten Monat beim früheren Arbeitgeber mit dem ersten beim neuen. Zu klären bleibt, welche Monate fehlen und wo es Belege dafür gibt.',
+  ];
+  return summaryRequested||history.includes(normalized(verify[locale]))?summary[locale]:history.includes(normalized(compare[locale]))?verify[locale]:compare[locale];
  }
  if(initial.key!=='intake.multiple-wage-statements'&&multipleWageStatements(text)){
   const comparison:Pair=[
