@@ -412,6 +412,13 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
  const receivingCoOwnedDocument=/\b(?:co quan tiep nhan|noi tiep nhan|noi nhan)\b/.test(text)
   &&/\b(?:tai san dong so huu|tai san so huu chung)\b/.test(text)
   &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec|giay chung nhan|van ban thoa thuan|ban an|quyet dinh)\b/.test(text);
+ const inheritanceNameChange=/\b(?:chung minh|xac nhan) quan he thua ke\b/.test(text)
+  &&/\b(?:doi ho|doi ten|ho ten da doi)\b/.test(text)
+  &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec)\b/.test(text);
+ if(inheritanceNameChange&&!asked.includes('intake.inheritance-name-change'))return prompt('intake.inheritance-name-change',[
+  'Trước tiên, bạn đối chiếu tên trên giấy tờ chứng minh quan hệ với tên trên giấy tờ hiện tại, rồi kiểm tra quyết định đổi họ có ghi cả tên cũ và tên mới không. Nơi nhận hồ sơ đã cho biết họ muốn đối chiếu loại giấy tờ nào chưa? Bạn chỉ cần nêu loại giấy tờ.',
+  'Vergleichen Sie zunächst den Namen im Nachweis der familiären Beziehung mit dem aktuellen Namen und prüfen Sie, ob der Namensänderungsbescheid beide Namen nennt. Hat die Empfangsstelle angegeben, welche Unterlagen sie vergleichen möchte? Die Art des Dokuments genügt.',
+ ]);
  const travelInsuranceDates=/\bbao hiem du lich\b/.test(text)
   &&/\b(?:doi lich trinh|thay doi lich trinh)\b/.test(text)
   &&/\b(?:ghi ngay cu|ngay bao hiem cu|thoi han bao hiem cu)\b/.test(text)

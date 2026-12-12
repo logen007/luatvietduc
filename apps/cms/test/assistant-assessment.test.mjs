@@ -625,3 +625,11 @@ test('changed itinerary with old insurance dates asks about coverage dates befor
  assert.match(state.replies[0].body,/nơi đã nhận hồ sơ/);
  assert.match(state.replies[0].body,/đối chiếu ngày đi và ngày về mới/);
 });
+
+test('inheritance relationship after a name change asks for the records that connect both names',async t=>{
+ const state=fixture(t,{body:'Tôi cần chứng minh quan hệ thừa kế khi họ tên đã đổi, do cơ quan Đức cấp nhưng cần dùng tại Việt Nam. Có quyết định đổi họ cấp tại nước khác. Cần kiểm tra gì trước?'});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.equal(state.replies[0].metadata.clarificationKey,'intake.inheritance-name-change');
+ assert.match(state.replies[0].body,/tên cũ và tên mới/);
+});
