@@ -305,6 +305,9 @@ const birthExtractForEnrollment=(text:string)=>/\btrich luc (?:giay )?khai sinh\
 const scholarshipProgramChange=(text:string)=>/\bhoc bong\b/.test(text)
  &&/\b(?:doi|thay doi) chuong trinh hoc\b/.test(text)&&/\b(?:quyet dinh|giay to)\b/.test(text);
 
+const translationAndNotarizationComparison=(text:string)=>/\b(?:phan biet|so sanh)\b/.test(text)
+ &&/\bcong chung (?:hop dong|giao dich)\b/.test(text)&&/\b(?:xac nhan|chung thuc) chu ky nguoi dich\b/.test(text);
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
@@ -323,6 +326,11 @@ export function documentEvidencePreparation(question:string):string|null{
   return followup
    ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
    :'Bạn có thể xác định cơ quan cấp và tệp điện tử gốc có chữ ký số. Hỏi nơi nhận họ muốn kiểm tra tệp gốc bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách chứng nhận cụ thể.';
+ }
+ if(translationAndNotarizationComparison(text)&&(followup||translationAndNotarizationComparison(latest)||/\b(?:bao gia|ban dich|tu kiem tra|hai buoc)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là tách hai mục trong báo giá theo tài liệu được xử lý: hợp đồng và bản dịch. Còn cần hỏi bên lập báo giá họ sẽ thực hiện việc gì ở mỗi mục và nơi nhận có yêu cầu cả hai không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của hồ sơ này.';
+  if(/\b(?:tu kiem tra|hai buoc)\b/.test(latest))return 'Đối chiếu tên từng dịch vụ với tài liệu đi kèm, rồi hỏi nơi nhận họ cần xác minh hợp đồng hay chữ ký người dịch. Giữ riêng thông tin của từng mục để kiểm tra chi phí và giấy tờ cần nộp.';
+  return 'Ghi riêng mục công chứng hợp đồng và mục xác nhận chữ ký người dịch trên báo giá. Hỏi đơn vị cung cấp họ xử lý giấy nào ở từng mục, rồi kiểm tra với nơi nhận họ cần mục nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
  if(scholarshipProgramChange(text)&&(followup||scholarshipProgramChange(latest)||/\b(?:tu kiem tra|hai buoc)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu tên chương trình trong quyết định học bổng với xác nhận chương trình mới. Còn cần hỏi đơn vị cấp học bổng họ yêu cầu thông báo, hồ sơ cập nhật hay quyết định mới. Mình chưa tìm thấy nguồn đã duyệt xác nhận việc đổi chương trình ảnh hưởng thế nào đến học bổng này.';
@@ -440,7 +448,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text))&&documentEvidencePreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;
@@ -787,6 +795,10 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Bước đầu là đối chiếu chỗ sai trên giấy kết hôn với hộ chiếu và giấy khai sinh. Còn cần xác minh với nơi tiếp nhận họ yêu cầu bản giấy nào để kiểm tra chỗ sai.',
    'Vergleichen Sie zuerst die fehlerhafte Stelle mit Reisepass und Geburtsurkunde. Klären Sie dann, welches Dokument die zuständige Stelle für die Prüfung benötigt.',
   ];
+  if(history.includes(normalized(summary[locale])))return [
+   'Khi hỏi nơi giữ sổ, nêu năm đăng ký, loại giấy đang có và mục họ tên cần đối chiếu. Hỏi họ cần bản chính, bản sao hay thêm giấy tờ thể hiện tên đúng. Chưa có nguồn đã duyệt xác nhận hồ sơ cụ thể cho trường hợp này.',
+   'Nennen Sie der registerführenden Stelle das Jahr der Eheschließung, das vorhandene Dokument und das abweichende Namensfeld. Fragen Sie nach Original, Kopie oder einem Beleg zum richtigen Namen. Eine geprüfte Quelle zu den konkreten Unterlagen liegt nicht vor.',
+  ][locale];
   return summaryRequested||history.includes(normalized(verify[locale]))?summary[locale]:history.includes(normalized(compare[locale]))?verify[locale]:compare[locale];
  }
  if(initial.key!=='intake.rent-management-fees'&&rentAndManagementFees(text)){

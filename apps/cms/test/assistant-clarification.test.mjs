@@ -648,3 +648,19 @@ test('scholarship preparation checks the award decision before drawing conclusio
  assert.match(documentEvidencePreparation(opening+'\nTôi muốn tự kiểm tra trước.'),/thời gian hỗ trợ.*nghĩa vụ thông báo/);
  assert.match(documentEvidencePreparation(opening+'\nTóm tắt giúp bước đầu tiên.'),/quyết định học bổng.*xác nhận chương trình mới/);
 });
+
+test('a combined service quote keeps the contract and translator signature distinct', () => {
+ const opening='Tôi cần phân biệt công chứng hợp đồng với xác nhận chữ ký người dịch, do cơ quan Việt Nam cấp để dùng tại Đức. Hai dịch vụ xuất hiện trong cùng báo giá.';
+ assert.equal(isPublicSourceLookup(opening),true);
+ assert.match(documentEvidencePreparation(opening),/Ghi riêng.*báo giá/);
+ assert.match(documentEvidencePreparation(opening+'\nTóm tắt giúp bước đầu tiên.'),/hợp đồng và bản dịch/);
+});
+
+test('a marriage record summary adds a next step when the previous reply already summarized', () => {
+ const opening='Tôi cần sửa lỗi đánh máy tên một người trên giấy kết hôn, ở Việt Nam. Hộ chiếu và giấy khai sinh ghi giống nhau.\nTóm tắt giúp bước đầu tiên.';
+ const fallback={key:'goal',text:clarificationText('goal',opening)};
+ const first=unrepeatedClarification(fallback,[],opening);
+ const next=unrepeatedClarification(fallback,[first],opening);
+ assert.match(first,/đối chiếu chỗ sai/);
+ assert.match(next,/năm đăng ký.*họ tên cần đối chiếu/);
+});

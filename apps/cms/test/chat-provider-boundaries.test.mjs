@@ -560,3 +560,27 @@ test('signature authentication for an authorization requires evidence about that
  paragraphIndex=1;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });
+
+test('mediation authority is not established by generic court representation evidence',async t=>{
+ const question='Người đại diện có được ký biên bản hòa giải nếu giấy ủy quyền không ghi nội dung này?';
+ const general='Người đại diện theo ủy quyền có thể nhận văn bản của tòa.';
+ const relevant='Xem phạm vi ủy quyền trước khi người đại diện ký biên bản hòa giải.';
+ const source={...evidence[0],text:general+'\n\n'+relevant};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});
+
+test('multi-payer withholding evidence must mention the records and multiple payers',async t=>{
+ const question='Tôi cần xác định chứng từ khi tiền công cùng kỳ do hai tổ chức chi trả.';
+ const general='Cách khấu trừ thuế phụ thuộc vào từng loại hợp đồng.';
+ const relevant='Khi có hai tổ chức chi trả, đối chiếu chứng từ khấu trừ của từng bên.';
+ const source={...evidence[0],text:general+'\n\n'+relevant};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});
