@@ -404,6 +404,12 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  const last=previous[0]||'',recent=previous.slice(0,3).map(normalized),state=intakeState(question);
  const suffix=initial.key.split('.').at(-1),slot=state.topic?.slots.find(slot=>slot.key.split('.').at(-1)===suffix);
  const cancellation=suffix==='timeline'&&cancellingContract.test(normalized(state.text));
+ const workplaceEmail=suffix==='workplace'&&/\b(?:email|thu dien tu)\b/.test(normalized(state.text))
+  &&/\b(?:kiem tra|xac minh|buoc dau tien|buoc tiep theo)\b/.test(normalized(state.text.split('\n').at(-1)||''));
+ const workplaceSteps:Pair=[
+   'Trước tiên, bạn kiểm tra email có ghi địa điểm làm việc mới và ngày bắt đầu hay không, rồi đối chiếu với mục địa điểm làm việc trong hợp đồng. Nếu email không ghi rõ, bạn có thể hỏi lại bên gửi để xác nhận bằng văn bản. Email có nêu quốc gia nơi bạn sẽ làm việc không?',
+   'Prüfen Sie zuerst, ob die E-Mail den neuen Arbeitsort und das Startdatum nennt, und vergleichen Sie die Angaben mit dem Arbeitsort im Vertrag. Bei Unklarheiten können Sie den Absender um schriftliche Bestätigung bitten. Nennt die E-Mail das Land des neuen Arbeitsorts?',
+ ];
  const contractDocument=initial.key==='contract.kind'&&/\b(?:lich su sua doi hop dong|(?:ban sao|ban chup)\b[^.!?]*\bhop dong)\b/.test(normalized(state.text));
  const variants:Pair[]=contractDocument?[
   ['Bạn cho biết hợp đồng này thuộc nhóm lao động, thuê nhà, mua bán hay dịch vụ được không?','Geht es um einen Arbeits-, Miet-, Kauf- oder Dienstleistungsvertrag?'],
@@ -429,8 +435,17 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  ]:suffix==='kind'&&state.topic?.id==='exam'?[
   ['Bạn có thể cho biết tên kỳ thi hoặc lĩnh vực được kiểm tra không?','Wie heißt die Prüfung oder welches Fach wird geprüft?'],
  ]:[texts[suffix as DetailKind]||texts.situation,texts.goal];
- const candidates=[initial.text,...(slot&&!cancellation&&!contractDocument?[slot.text,...(slot.retry?[slot.retry]:[])].map(pair=>pair[german(question)?1:0]):[]),...variants.map(pair=>pair[german(question)?1:0])];
+ const candidates=[...(workplaceEmail?[workplaceSteps[german(question)?1:0]]:[]),initial.text,...(slot&&!cancellation&&!contractDocument?[slot.text,...(slot.retry?[slot.retry]:[])].map(pair=>pair[german(question)?1:0]):[]),...variants.map(pair=>pair[german(question)?1:0])];
  return candidates.find(value=>!recent.includes(normalized(value)))||candidates.find(value=>normalized(value)!==normalized(last))||initial.text;
+}
+
+export function rentalRepairPreparation(question:string):string|null{
+ const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
+ const text=normalized(state.text);
+ if(!/\b(?:bao hong|hong thiet bi)\b/.test(text)||!/\bnha thue\b/.test(text)
+  ||!/\b(?:chuan bi|kiem tra|doi chieu|xac minh|buoc dau tien)\b/.test(text)
+  ||/\b(?:tranh chap|khieu nai|boi thuong|ai phai tra|tu choi sua)\b/.test(text))return null;
+ return 'Mình chưa tìm thấy nguồn đã duyệt về quy trình báo hỏng này. Để chuẩn bị, bạn có thể ghi lại tên thiết bị, dấu hiệu và thời điểm phát hiện hỏng, rồi đối chiếu với mục báo sự cố trong hợp đồng thuê và thông báo bảo trì nếu có. Thiết bị nào đang bị hỏng?';
 }
 
 export const isOpeningClarification=(question:string)=>[...texts.goal,...texts.situation].some(value=>normalized(value)===normalized(question));

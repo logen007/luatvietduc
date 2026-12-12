@@ -319,3 +319,23 @@ test('follow-up about verifying an electronic contract copy can consult sources 
  assert.equal(isPublicSourceLookup(details+'\nTôi chuyển sang hỏi thủ tục đăng ký kết hôn. Bước tiếp theo là gì?'),false);
  assert.equal(isPublicSourceLookup(details.replace('ở Việt Nam','ở nước chưa xác định')+'\nTóm tắt giúp bước đầu tiên.'),false);
 });
+
+test('workplace clarification gives an email check without assuming the destination country',async()=>{
+ const {unrepeatedClarification}=await import('../src/modules/assistant/clarification.ts');
+ const initial={key:'work.workplace',text:'Địa điểm làm việc mới theo thông báo ở quốc gia nào?'};
+ const opening='Tôi cần xác minh hợp đồng bị thay đổi địa điểm làm việc, đã nộp tại Việt Nam nhưng sau đó chuyển nơi cư trú sang Đức.';
+ const request='Tóm tắt giúp bước đầu tiên cần xác minh.';
+ const emailRequest=opening+' Chỉ có thông báo qua email.\n'+request;
+ const guidance=unrepeatedClarification(initial,[initial.text],emailRequest);
+ assert.match(guidance,/đối chiếu với mục địa điểm làm việc trong hợp đồng.*Email có nêu quốc gia/);
+ assert.notEqual(unrepeatedClarification(initial,[guidance,initial.text],emailRequest),guidance);
+ assert.doesNotMatch(unrepeatedClarification(initial,[],opening+'\n'+request),/kiểm tra email/i);
+});
+
+test('rental equipment preparation gives factual checks only for the current matter',async()=>{
+ const {rentalRepairPreparation}=await import('../src/modules/assistant/clarification.ts');
+ const question='Tôi cần xem quy trình báo hỏng thiết bị trong nhà thuê. Hỏng ngay sau lần bảo trì. Cần kiểm tra gì trước?';
+ assert.match(rentalRepairPreparation(question),/đối chiếu với mục báo sự cố trong hợp đồng thuê/);
+ assert.equal(rentalRepairPreparation(question+' Tôi muốn khiếu nại.'),null);
+ assert.equal(rentalRepairPreparation(question+'\nTôi chuyển sang hỏi hồ sơ đăng ký kết hôn.'),null);
+});
