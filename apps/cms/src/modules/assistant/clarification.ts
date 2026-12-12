@@ -325,6 +325,8 @@ export function documentEvidencePreparation(question:string):string|null{
  }
  if(hostedAddressEvidence(text)&&(followup||hostedAddressEvidence(latest)||/\b(?:phieu hen|noi tiep nhan)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là xem phiếu hẹn ghi đơn vị tiếp nhận, ngày hẹn và mục đích gì. Còn cần hỏi đơn vị đó họ muốn đối chiếu giấy tờ nào khi bạn ở nhờ và không có hợp đồng thuê. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+  if(/\bphieu hen\b/.test(latest))return 'Nếu phiếu hẹn chỉ ghi ngày, dùng thông tin đơn vị trên phiếu để hỏi tên thủ tục và giấy họ cần đối chiếu. Nêu rõ bạn ở nhờ và không có hợp đồng thuê, rồi hỏi họ chấp nhận xác nhận nào của người cho ở nhờ. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+  if(followup)return 'Trước hết, xác định nơi tiếp nhận và giấy cần chứng minh địa chỉ. Sau đó, hỏi họ người cho ở nhờ cần xác nhận nội dung gì và bạn có thể nộp xác nhận đó theo hình thức nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
   return 'Ghi lại địa chỉ đang ở, ngày bắt đầu ở và thông tin trên phiếu hẹn nếu có. Hỏi nơi tiếp nhận họ yêu cầu chứng minh điều gì về địa chỉ và chấp nhận xác nhận nào từ người cho ở nhờ. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cụ thể.';
  }
  if(carrierHandoverEvidence(text)&&(followup||carrierHandoverEvidence(latest)||/\b(?:noi xu ly|noi mieng|buoc tiep theo|yeu cau bo sung)\b/.test(latest))){

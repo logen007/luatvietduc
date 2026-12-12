@@ -611,7 +611,8 @@ test('a hosted address follow-up uses the appointment rather than repeating prog
  const opening='Tôi cần chứng minh quyền sử dụng địa chỉ khi ở nhờ, tại Đức. Không có hợp đồng thuê.';
  const followup=opening+'\nPhiếu hẹn có ngày nhưng không ghi loại giấy sẽ được cấp.';
  assert.equal(isPublicSourceLookup(followup),true);
- assert.match(documentEvidencePreparation(followup),/phiếu hẹn.*xác nhận nào từ người cho ở nhờ/);
+ assert.match(documentEvidencePreparation(followup),/phiếu hẹn chỉ ghi ngày.*tên thủ tục.*người cho ở nhờ/);
+ assert.notEqual(documentEvidencePreparation(followup),documentEvidencePreparation(opening));
  assert.match(documentEvidencePreparation(followup+'\nTóm tắt giúp bước đầu tiên.'),/đơn vị tiếp nhận, ngày hẹn/);
 });
 
