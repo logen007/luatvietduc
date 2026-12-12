@@ -264,6 +264,26 @@ export function damagedResidenceDocumentPreparation(question:string):string|null
  return 'Bạn có thể ghi lại loại giấy, cơ quan cấp và các mục còn đọc được như ngày hết hạn. Giữ giấy hỏng để hỏi nơi tiếp nhận cách đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ cần nộp.';
 }
 
+export function documentEvidencePreparation(question:string):string|null{
+ const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
+ const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
+ if(!countryState(state.countryText).known||/\b(?:tu choi|khieu nai|tranh chap|tinh giup|ket luan vu viec)\b/.test(text))return null;
+ const followup=isChecklistFollowup(latest)||/\b(?:hai buoc can xac minh|theo thu tu)\b/.test(latest);
+ if(/\b(?:ho so|giay to)\b[^.!?]*\bnguoi thua ke\b/.test(text)&&/\b(?:o nuoc khac|o nuoc ngoai|khong the ve)\b/.test(text)
+   &&(followup||/\bnguoi thua ke\b/.test(latest))){
+  return followup
+   ?'Xác định trước người thừa kế cần ký giấy nào và việc nào muốn thực hiện thông qua người đại diện. Sau đó hỏi nơi giữ hồ sơ họ chấp nhận hình thức xác nhận chữ ký hoặc ủy quyền nào khi người thừa kế ở nước ngoài. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ cụ thể.'
+   :'Mình chưa tìm thấy nguồn đã duyệt cho danh sách giấy tờ. Để chuẩn bị, hãy ghi lại giấy tờ chứng minh quan hệ thừa kế đang có, nơi đang xử lý hồ sơ và việc người thừa kế muốn thực hiện từ nước ngoài.';
+ }
+ if(/\bchung tu thue nop thua\b/.test(text)&&/\bbien nhan nop tien\b/.test(text)
+   &&(followup||/\bchung tu thue nop thua\b/.test(latest))){
+  return followup
+   ?'Trước hết, ghi kỳ thuế, số tiền và ngày nộp trên biên nhận. Sau đó xác minh với nơi quản lý hồ sơ xem họ có thông tin đối chiếu về khoản nộp thừa của cùng kỳ hay không. Mình chưa tìm thấy nguồn đã duyệt xác nhận biên nhận hiện có đủ cho việc bạn hỏi.'
+   :'Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp. Bạn có thể dùng biên nhận để xác định khoản tiền, ngày nộp và kỳ thuế nếu có ghi, rồi hỏi nơi quản lý hồ sơ cần đối chiếu thêm chứng từ nào về khoản nộp thừa.';
+ }
+ return null;
+}
+
 const willWitnessAndRepresentation=(text:string)=>
  /\b(?:nguoi )?lam chung\b/.test(text)&&/\bdi chuc\b/.test(text)
  &&/\b(?:nguoi than (?:thuc hien|lam|nop) thay|uy quyen cho nguoi than)\b/.test(text)

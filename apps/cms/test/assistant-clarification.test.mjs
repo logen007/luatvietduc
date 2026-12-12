@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialClarification,intakeClarification,clarificationText,detailKinds,nextClarification,clarificationHistory,currentIntakeContext,unrepeatedClarification,isPublicSourceLookup,proxyTaxPreparation,damagedResidenceDocumentPreparation,residenceNameChangePreparation,MAX_CLARIFICATIONS} from '../src/modules/assistant/clarification.ts';
+import {initialClarification,intakeClarification,clarificationText,detailKinds,nextClarification,clarificationHistory,currentIntakeContext,unrepeatedClarification,isPublicSourceLookup,proxyTaxPreparation,documentEvidencePreparation,damagedResidenceDocumentPreparation,residenceNameChangePreparation,MAX_CLARIFICATIONS} from '../src/modules/assistant/clarification.ts';
 import {validateSelection} from '../src/modules/rag/core.ts';
 test('incomplete requests and bare topics ask a question before retrieval or handoff',()=>{
  for(const text of ['tôi muốn','Tôi cần hỏi','tôi đang cần hỏi','Xin chào','thế chấp tài sản','tôi muốn hỏi về thế chấp tài sản','ich möchte','Ich habe eine Frage zum Aufenthalt'])assert.ok(initialClarification(text),text);
@@ -481,4 +481,14 @@ test('preparing a residence document lookup gives a fact check without claiming 
  const nameChange = 'Tôi cần cập nhật giấy tờ cư trú khi đổi tên ở Việt Nam. Đã có quyết định đổi tên nhưng chưa đổi hộ chiếu.';
  assert.match(residenceNameChangePreparation(nameChange+'\nCó thể nêu hai bước cần xác minh theo thứ tự không?'),/quyết định đổi tên.*thứ tự/);
  assert.equal(damagedResidenceDocumentPreparation(damaged+'\nĐơn của tôi bị từ chối, tôi muốn khiếu nại.'),null);
+});
+
+
+test('when sources are missing, preparation compares the requested documents', () => {
+ const heir = 'Tôi cần xác định hồ sơ khi người thừa kế đang ở nước khác, ở Việt Nam.';
+ const tax = 'Tôi cần phân biệt chứng từ thuế nộp thừa và biên nhận nộp tiền, ở Việt Nam.';
+ const followup = '\nCó thể nêu hai bước cần xác minh theo thứ tự không?';
+ assert.match(documentEvidencePreparation(heir+followup),/xác nhận chữ ký hoặc ủy quyền.*chưa tìm thấy nguồn/);
+ assert.match(documentEvidencePreparation(tax+followup),/kỳ thuế, số tiền và ngày nộp.*khoản nộp thừa/);
+ assert.equal(documentEvidencePreparation(tax+'\nTôi muốn khiếu nại quyết định.'),null);
 });
