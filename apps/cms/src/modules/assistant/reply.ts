@@ -1,7 +1,7 @@
 import {conversationDocuments,readDocuments} from './documents';
 import {conversationTitle} from '../chat/conversation-title';
 import {answerHistory,questionWithHistory,groundedPreviousAnswer} from './conversation-context';
-import {MAX_CLARIFICATIONS,clarificationLanguage,contextualIntakeReply,nextClarification,clarificationHistory,intakeClarification,currentIntakeContext,clarificationText,isVagueIntakeReply,isBriefIntakeFollowup,acknowledgementText,unrepeatedClarification,isRepeatedClarification,isOpeningClarification,intakeUnavailableText,isPublicSourceLookup,rentalRepairPreparation,remoteCancellationPreparation,electronicCopyPreparation,workSchedulePreparation,residenceNameChangePreparation,proxyTaxPreparation} from './clarification';
+import {MAX_CLARIFICATIONS,clarificationLanguage,contextualIntakeReply,nextClarification,clarificationHistory,intakeClarification,currentIntakeContext,clarificationText,isVagueIntakeReply,isBriefIntakeFollowup,acknowledgementText,unrepeatedClarification,isRepeatedClarification,isOpeningClarification,intakeUnavailableText,isPublicSourceLookup,rentalRepairPreparation,remoteCancellationPreparation,electronicCopyPreparation,workSchedulePreparation,residenceNameChangePreparation,damagedResidenceDocumentPreparation,proxyTaxPreparation} from './clarification';
 import type {Qualification} from '../chat/qualification';
 import {randomUUID} from 'node:crypto';
 import {pool,transaction} from '../shared/db';
@@ -162,7 +162,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   const reasons:Record<string,string>={'Disabled':'disabled','Specialist required':'personal-case','Provider not connected':'provider-disabled','Provider quota':'provider-quota','Provider unavailable':'provider-unavailable','Outside approved coverage':'no-source','Insufficient evidence':'insufficient-evidence'};
   const missingEvidence=!documentMode&&error instanceof Error&&['Outside approved coverage','Insufficient evidence'].includes(error.message);
   const currentQuestion=questionWithHistory(work.intakeQuestion,work.context);
-  const practicalPreparation=missingEvidence?(remoteCancellationPreparation(currentQuestion)||electronicCopyPreparation(currentQuestion)||workSchedulePreparation(currentQuestion)||residenceNameChangePreparation(currentQuestion)||proxyTaxPreparation(currentQuestion)):null;
+  const practicalPreparation=missingEvidence?(remoteCancellationPreparation(currentQuestion)||electronicCopyPreparation(currentQuestion)||workSchedulePreparation(currentQuestion)||residenceNameChangePreparation(currentQuestion)||damagedResidenceDocumentPreparation(currentQuestion)||proxyTaxPreparation(currentQuestion)):null;
   if(error instanceof Error&&error.message==='Provider quota'&&!documentMode){
    qualification='needs_details';rag=false;clarification=true;localClarification=true;clarificationKey='intake.unavailable';
    answer=clarificationLanguage(localQuestion)==='de'

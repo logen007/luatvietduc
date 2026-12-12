@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialClarification,intakeClarification,clarificationText,detailKinds,nextClarification,clarificationHistory,currentIntakeContext,unrepeatedClarification,isPublicSourceLookup,proxyTaxPreparation,MAX_CLARIFICATIONS} from '../src/modules/assistant/clarification.ts';
+import {initialClarification,intakeClarification,clarificationText,detailKinds,nextClarification,clarificationHistory,currentIntakeContext,unrepeatedClarification,isPublicSourceLookup,proxyTaxPreparation,damagedResidenceDocumentPreparation,residenceNameChangePreparation,MAX_CLARIFICATIONS} from '../src/modules/assistant/clarification.ts';
 import {validateSelection} from '../src/modules/rag/core.ts';
 test('incomplete requests and bare topics ask a question before retrieval or handoff',()=>{
  for(const text of ['tôi muốn','Tôi cần hỏi','tôi đang cần hỏi','Xin chào','thế chấp tài sản','tôi muốn hỏi về thế chấp tài sản','ich möchte','Ich habe eine Frage zum Aufenthalt'])assert.ok(initialClarification(text),text);
@@ -472,4 +472,13 @@ test('apartment charges intake compares the two named amounts', () => {
  const fallback = {key:'property.goal',text:'Bạn muốn làm rõ điều kiện, giấy tờ, thủ tục hay vướng mắc nào của giao dịch?'};
  const summary = unrepeatedClarification(fallback,[initial.text],opening+'\nTóm tắt giúp bước đầu.');
  assert.match(summary,/đối chiếu hai bảng phí với hợp đồng thuê/);
+});
+
+
+test('preparing a residence document lookup gives a fact check without claiming a source', () => {
+ const damaged = 'Tôi cần thay giấy cư trú bị hỏng ở Việt Nam. Ảnh và ngày hết hạn vẫn nhìn thấy.';
+ assert.match(damagedResidenceDocumentPreparation(damaged),/các mục còn đọc được.*chưa tìm thấy nguồn/);
+ const nameChange = 'Tôi cần cập nhật giấy tờ cư trú khi đổi tên ở Việt Nam. Đã có quyết định đổi tên nhưng chưa đổi hộ chiếu.';
+ assert.match(residenceNameChangePreparation(nameChange+'\nCó thể nêu hai bước cần xác minh theo thứ tự không?'),/quyết định đổi tên.*thứ tự/);
+ assert.equal(damagedResidenceDocumentPreparation(damaged+'\nĐơn của tôi bị từ chối, tôi muốn khiếu nại.'),null);
 });

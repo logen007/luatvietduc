@@ -246,8 +246,22 @@ export function residenceNameChangePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
  if(state.topic?.id!=='residence'||!countryState(state.countryText).known
-  ||!isChecklistFollowup(latest)||!residenceReplacement(text,text)||!/\b(?:doi ten|doi ho ten)\b/.test(text))return null;
+  ||(!isChecklistFollowup(latest)&&!/\bhai buoc can xac minh\b/.test(latest)&&!residenceReplacement(latest,text))||!residenceReplacement(text,text)||!/\b(?:doi ten|doi ho ten)\b/.test(text))return null;
+ if(/\b(?:hai buoc|theo thu tu|tom tat)\b/.test(latest)){
+  return 'Đối chiếu tên trên quyết định đổi tên với hộ chiếu và giấy cư trú hiện tại. Sau đó hỏi nơi tiếp nhận họ cần giấy nào được cập nhật trước hoặc có thể đối chiếu qua quyết định đổi tên. Mình chưa tìm thấy nguồn đã duyệt xác nhận thứ tự cho trường hợp này.';
+ }
  return 'Mình chưa tìm thấy nguồn đã duyệt cho thứ tự cập nhật giấy tờ trong trường hợp này. Để chuẩn bị, bạn có thể đối chiếu họ tên trên quyết định đổi tên, hộ chiếu hiện tại và giấy tờ cư trú. Hãy ghi lại giấy tờ nào còn tên cũ để hỏi nơi tiếp nhận cần cập nhật giấy tờ nào trước.';
+}
+
+export function damagedResidenceDocumentPreparation(question:string):string|null{
+ const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
+ const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
+ if(state.topic?.id!=='residence'||!countryState(state.countryText).known||!residenceReplacement(text,text)
+  ||!/\bbi hong\b/.test(text)||(!isChecklistFollowup(latest)&&!/\bhai buoc can xac minh\b/.test(latest)&&!residenceReplacement(latest,text)))return null;
+ if(/\b(?:hai buoc|theo thu tu|tom tat)\b/.test(latest)){
+  return 'Trước hết, xác định loại giấy cư trú và các mục còn đọc được. Sau đó hỏi nơi tiếp nhận họ cần xem giấy hỏng hay cần giấy khác để đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cấp lại cho trường hợp này.';
+ }
+ return 'Bạn có thể ghi lại loại giấy, cơ quan cấp và các mục còn đọc được như ngày hết hạn. Giữ giấy hỏng để hỏi nơi tiếp nhận cách đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ cần nộp.';
 }
 
 const willWitnessAndRepresentation=(text:string)=>
