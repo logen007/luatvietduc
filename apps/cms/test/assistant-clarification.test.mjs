@@ -418,3 +418,15 @@ test('marriage document follow-ups stay with the requested procedure without rep
   assert.equal(new Set([initial.text,next,later,summary]).size,4);
  }
 });
+
+test('refund intake uses the existing filing and change of residence', () => {
+ const opening = 'Tôi cần kiểm tra cơ quan tiếp nhận hồ sơ hoàn thuế tại Đức. Người nộp đã đổi nơi cư trú.';
+ const initial = intakeClarification(opening);
+ assert.equal(initial.key, 'intake.refund-office-after-move');
+ assert.match(initial.text, /kỳ thuế.*biên nhận/);
+ const fallback = {key:'tax.activity',text:'Vấn đề thuế liên quan đến thu nhập, hoạt động kinh doanh, tài sản hay giao dịch nào?'};
+ const next = unrepeatedClarification(fallback,[initial.text],opening+'\nHồ sơ đã nộp.');
+ assert.match(next,/hồ sơ còn ở đó hay đã được chuyển/);
+ const summary = unrepeatedClarification(fallback,[next,initial.text],opening+'\nTóm tắt bước đầu.');
+ assert.match(summary,/cơ quan nào đang giữ hồ sơ/);
+});

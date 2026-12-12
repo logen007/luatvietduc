@@ -48,6 +48,8 @@ const utilityAccountChange=(text:string)=>/\bdoi nguoi dung ten hop dong dien nu
 const postContractConfidentiality=(text:string)=>/\bdieu khoan bao mat sau khi het hop dong\b/.test(text)&&/\b(?:cong khai|da dang)\b/.test(text);
 const marriedSurnameChange=(text:string)=>/\bdoi ho sau ket hon\b/.test(text);
 const foreignMarriageRecording=(text:string)=>/\bghi nhan (?:viec )?ket hon o nuoc ngoai\b/.test(text);
+const refundOfficeAfterMove=(text:string)=>/\b(?:co quan|noi) tiep nhan ho so hoan thue\b/.test(text)&&/\b(?:doi|chuyen) noi cu tru\b/.test(text);
+const multipleWageStatements=(text:string)=>/\bchung tu\b/.test(text)&&/\btien cong\b/.test(text)&&/\bhai (?:to chuc|noi|ben) chi tra\b/.test(text);
 function slotText(slot:Slot,question:string):Pair{
  const text=normalized(question);
  if(slot.key==='country'&&marriageRegistration.test(text))return registrationCountry;
@@ -132,7 +134,7 @@ const topics:Topic[]=[
   {key:'property.goal',text:['Bạn muốn làm rõ điều kiện, giấy tờ, thủ tục hay vướng mắc nào của giao dịch?','Welche Voraussetzungen, Unterlagen, Verfahren oder Schwierigkeiten des Geschäfts möchten Sie klären?'],known:goalKnown}]},
  {id:'tax',match:/\b(thue|steuer\w*|ke khai (?:khoan )?(?:thu lao|thu nhap|tien luong))\b/,bare:/^(?:thue|steuer\w*)$/,slots:[country,
   {key:'tax.activity',text:['Vấn đề thuế liên quan đến thu nhập, hoạt động kinh doanh, tài sản hay giao dịch nào?','Geht es um Einkommen, eine Geschäftstätigkeit, Vermögen oder ein bestimmtes Geschäft?'],known:/\b(thu nhap|thu lao|kinh doanh|tai san|tien luong|tien cong|einkommen|geschaft|vermogen|gehalt)\b/},timeline,
-  {key:'tax.goal',text:['Bạn muốn làm rõ nghĩa vụ, cách kê khai, thời hạn hay vấn đề nào khác?','Geht es um Pflichten, die Erklärung, Fristen oder eine andere Frage?'],known:goalKnown}]},
+  {key:'tax.goal',text:['Bạn muốn làm rõ nghĩa vụ, cách kê khai, thời hạn hay vấn đề nào khác?','Geht es um Pflichten, die Erklärung, Fristen oder eine andere Frage?'],known:value=>goalKnown.test(value)||/\b(?:xac dinh|kiem tra|can) chung tu\b/.test(value)}]},
  {id:'contract',match:/\b(hop dong|dienstleistungsvertrag\w*|vertrag\w*)\b/,bare:/^(?:hop dong|vertrag\w*)$/,slots:[country,
   {key:'contract.kind',text:['Đây là hợp đồng về việc gì và các bên có vai trò nào? Không cần nêu tên.','Worum geht es in dem Vertrag und welche Rollen haben die Parteien? Namen sind nicht erforderlich.'],known:/\b(mua ban|dich vu|vay|thue|kauf|dienstleistung(?:svertrag)?|darlehen|miet)\b/},timeline,
   {key:'contract.goal',text:['Bạn muốn làm rõ việc giao kết, thực hiện, chấm dứt hay vướng mắc nào khác?','Geht es um Abschluss, Erfüllung, Beendigung oder eine andere Vertragsfrage?'],known:goalKnown}]},
@@ -434,6 +436,14 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
   'Trước hết, ghi lại nước cấp bằng, hạng bằng và ngày hết hạn. Bạn cần dùng bằng để lái xe, đổi sang bằng của nước nơi ở mới hay bổ sung hồ sơ đã nộp?',
   'Notieren Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Möchten Sie damit fahren, ihn am neuen Wohnort umtauschen oder bereits eingereichte Unterlagen ergänzen?',
  ]);
+ if(multipleWageStatements(text)&&!asked.includes('intake.multiple-wage-statements'))return prompt('intake.multiple-wage-statements',[
+  'Đối chiếu kỳ trả tiền công, số tiền và khoản đã khấu trừ trên chứng từ của từng nơi chi trả. Bạn đã có giấy xác nhận khoản chi của cả hai nơi hay mới có chứng từ từ một nơi?',
+  'Vergleichen Sie Abrechnungszeitraum, Vergütung und einbehaltene Beträge der beiden Zahlstellen. Haben Sie Nachweise von beiden oder nur von einer Stelle?',
+ ]);
+ if(refundOfficeAfterMove(text)&&!asked.includes('intake.refund-office-after-move'))return prompt('intake.refund-office-after-move',[
+  'Trước hết, kiểm tra kỳ thuế, nơi cư trú khi nộp và nơi đang tiếp nhận hồ sơ. Hồ sơ đã có biên nhận hoặc mã theo dõi của cơ quan cũ chưa?',
+  'Prüfen Sie zuerst den Steuerzeitraum, den Wohnsitz bei Antragstellung und die bisher zuständige Stelle. Gibt es bereits eine Eingangsbestätigung oder ein Aktenzeichen?',
+ ]);
  if(marriedSurnameChange(text)&&!asked.includes('intake.married-surname-change'))return prompt('intake.married-surname-change',[
   'Hãy đối chiếu họ trên hộ chiếu với họ trên giấy kết hôn và giấy tờ ghi nhận họ mới nếu có. Nơi tiếp nhận cần chứng minh việc đổi họ hay cần cập nhật họ trên một giấy tờ cụ thể?',
   'Vergleichen Sie den Familiennamen im Reisepass mit dem in der Heiratsurkunde und einem gegebenenfalls vorhandenen Namensnachweis. Geht es um den Nachweis der Namensänderung oder um die Aktualisierung eines Dokuments?',
@@ -561,6 +571,36 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Prüfen Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Klären Sie danach, welche Nachweise die zuständige Stelle für Nutzung oder Umtausch verlangt.',
   ];
   return summaryRequested?summary[locale]:history.includes(normalized(verify[locale]))?receiver[locale]:verify[locale];
+ }
+ if(initial.key!=='intake.multiple-wage-statements'&&multipleWageStatements(text)){
+  const comparison:Pair=[
+   'Ghi riêng khoản mỗi nơi trả và số thuế mỗi nơi đã khấu trừ. Nếu một nơi chưa cấp chứng từ, hãy xác minh giấy xác nhận họ có thể cung cấp cho cùng kỳ.',
+   'Erfassen Sie die Zahlungen und Steuerabzüge beider Stellen getrennt. Fehlt ein Beleg, klären Sie, welche Bescheinigung die Zahlstelle für denselben Zeitraum ausstellen kann.',
+  ];
+  const summary:Pair=[
+   'Bước đầu là đối chiếu số tiền và kỳ trên chứng từ của từng nơi. Cần xem còn thiếu chứng từ của bên nào và khoản khấu trừ đã được thể hiện ở đâu.',
+   'Vergleichen Sie zuerst Betrag und Zeitraum der Belege. Prüfen Sie, welcher Nachweis fehlt und wo der Steuerabzug ausgewiesen ist.',
+  ];
+  const discrepancy:Pair=[
+   'Đánh dấu khoản đã khấu trừ và khoản chưa rõ trên từng chứng từ. Nếu kỳ hoặc số tiền không khớp, hỏi đúng nơi chi trả về chênh lệch trước khi dùng chứng từ.',
+   'Markieren Sie auf jedem Beleg den einbehaltenen und den ungeklärten Betrag. Weichen Zeitraum oder Betrag ab, klären Sie die Differenz mit der jeweiligen Zahlstelle.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(comparison[locale]))?discrepancy[locale]:comparison[locale];
+ }
+ if(initial.key!=='intake.refund-office-after-move'&&refundOfficeAfterMove(text)){
+  const receipt:Pair=[
+   'Nếu đã nộp hồ sơ, dùng thông tin trên biên nhận để hỏi cơ quan đã tiếp nhận xem hồ sơ còn ở đó hay đã được chuyển. Bạn không cần gửi mã hồ sơ trong cuộc trò chuyện này.',
+   'Wenn der Antrag bereits eingereicht wurde, klären Sie anhand der Eingangsbestätigung, ob die bisherige Stelle ihn noch bearbeitet oder weitergeleitet hat. Geben Sie hier kein Aktenzeichen an.',
+  ];
+  const newFiling:Pair=[
+   'Nếu chưa nộp, đối chiếu kỳ thuế và nơi cư trú cũ, mới trên hướng dẫn của cơ quan thuế. Nếu hồ sơ đang xử lý, giữ lại mốc nộp và xác nhận của nơi đã nhận.',
+   'Wenn noch kein Antrag vorliegt, vergleichen Sie Steuerzeitraum und früheren sowie neuen Wohnsitz mit den Hinweisen der Steuerbehörde. Bei laufender Bearbeitung bewahren Sie Eingangsdatum und Bestätigung auf.',
+  ];
+  const summary:Pair=[
+   'Bước đầu là xác định kỳ thuế và hồ sơ đã nộp hay chưa. Dữ kiện còn thiếu là cơ quan nào đang giữ hồ sơ hoặc nơi nào xác nhận tiếp nhận hồ sơ mới sau khi đổi nơi cư trú.',
+   'Klären Sie zuerst den Steuerzeitraum und ob der Antrag bereits eingereicht ist. Offen ist, welche Stelle ihn derzeit bearbeitet oder nach dem Umzug einen neuen Antrag annimmt.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(receipt[locale]))?newFiling[locale]:receipt[locale];
  }
  if(initial.key!=='intake.married-surname-change'&&marriedSurnameChange(text)){
   const next:Pair=[
