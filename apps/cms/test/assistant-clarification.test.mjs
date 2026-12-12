@@ -372,3 +372,11 @@ test('wages from two paying entities already identify the tax activity',async()=
  const question='Tôi cần xác định chứng từ khi tiền công cùng kỳ do hai tổ chức chi trả, tại Việt Nam. Một tổ chức đã khấu trừ thuế. Cần kiểm tra gì trước?';
  assert.notEqual(intakeClarification(question)?.key,'tax.activity');
 });
+
+test('electronic contract version mismatch asks for evidence of changes', () => {
+ const question = 'Tôi cần xác minh lịch sử sửa đổi hợp đồng điện tử. Hai bên lưu hai phiên bản khác nhau. Cần kiểm tra gì trước?';
+ const result = intakeClarification(question);
+ assert.equal(result.key, 'intake.contract-version-history');
+ assert.match(result.text, /giữ nguyên cả hai bản.*nhật ký sửa đổi/);
+ assert.notEqual(intakeClarification(question, [result.key])?.key, result.key);
+});

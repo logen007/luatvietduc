@@ -39,6 +39,9 @@ const marriageRegistration=/\b(?:dang ky ket hon|eheschliessung|heirat)\b/;
 const registrationCountry:Pair=['Bạn định đăng ký kết hôn ở Việt Nam hay ở Đức? Hồ sơ cần chuẩn bị tùy nơi đăng ký.','Möchten Sie in Vietnam oder in Deutschland heiraten? Die nötigen Unterlagen hängen vom Ort der Eheschließung ab.'];
 const cancellingContract=/\b(?:huy|cham dut) hop dong\b/;
 const contractCancellationStage:Pair=['Bạn đã gửi yêu cầu hủy hợp đồng cho bên cung cấp chưa?','Haben Sie dem Anbieter den Widerruf oder die Kündigung bereits mitgeteilt?'];
+const hasContractVersionHistory=(text:string)=>/\blich su sua doi hop dong dien tu\b/.test(text)
+  &&/\b(?:hai phien ban|phien ban khac nhau|ban hop dong khac nhau)\b/.test(text)
+  &&!/\b(?:gia mao|tranh chap|khoi kien)\b/.test(text);
 function slotText(slot:Slot,question:string):Pair{
  const text=normalized(question);
  if(slot.key==='country'&&marriageRegistration.test(text))return registrationCountry;
@@ -417,6 +420,10 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
  const receivingCoOwnedDocument=/\b(?:co quan tiep nhan|noi tiep nhan|noi nhan)\b/.test(text)
   &&/\b(?:tai san dong so huu|tai san so huu chung)\b/.test(text)
   &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec|giay chung nhan|van ban thoa thuan|ban an|quyet dinh)\b/.test(text);
+ if(hasContractVersionHistory(text)&&!asked.includes('intake.contract-version-history'))return prompt('intake.contract-version-history',[
+  'Trước hết, giữ nguyên cả hai bản và đối chiếu thời điểm gửi, mã phiên bản và thông tin chữ ký nếu có. Bạn có thể lấy nhật ký sửa đổi hoặc lịch sử gửi ký từ nền tảng đã dùng không?',
+  'Bewahren Sie zunächst beide Fassungen unverändert auf und vergleichen Sie Versandzeitpunkt, Versionskennung und gegebenenfalls Signaturdaten. Können Sie das Änderungs- oder Signaturprotokoll der verwendeten Plattform abrufen?',
+ ]);
  const marriageRecordCorrection=/\b(?:sua|dinh chinh|cai chinh)\b[^.!?\n]*\bgiay (?:chung nhan )?ket hon\b/.test(text)
   &&/\b(?:danh may|ghi sai|loi ten|ho ten)\b/.test(text)
   &&!/\b(?:khieu nai|tranh chap|tu choi sua)\b/.test(text);
@@ -491,6 +498,20 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
 // A repeated missing slot needs a clearer question, not the same sentence again.
 export function unrepeatedClarification(initial:Clarification,previous:readonly string[],question:string):string{
  const history=previous.map(normalized),state=intakeState(question);
+ if(initial.key!=='intake.contract-version-history'&&hasContractVersionHistory(normalized(state.text))){
+  const language=german(question)?1:0;
+  const nextStep:Pair=[
+   'Nếu chưa lấy được nhật ký của nền tảng, hãy tìm email hoặc thông báo gửi ký để đối chiếu thời điểm gửi từng bản. Bên quản lý nền tảng hay bên gửi hợp đồng có thể cung cấp nhật ký này không?',
+   'Falls das Plattformprotokoll fehlt, vergleichen Sie die Versandzeitpunkte anhand der E-Mails oder Signaturbenachrichtigungen. Kann der Plattformbetreiber oder der Absender das Protokoll bereitstellen?',
+  ];
+  const summary:Pair=[
+   'Bước đầu là giữ nguyên hai bản và đối chiếu dấu thời gian. Dữ kiện cần xác minh là nhật ký sửa đổi hoặc lịch sử gửi ký. Nếu chưa có, hãy hỏi bên quản lý nền tảng và nơi tiếp nhận xem họ cần đối chiếu tài liệu nào.',
+   'Bewahren Sie beide Fassungen auf und vergleichen Sie zuerst die Zeitstempel. Zu prüfen sind das Änderungsprotokoll oder der Signaturverlauf. Fragen Sie bei Bedarf die Plattform und die empfangende Stelle nach den erforderlichen Unterlagen.',
+  ];
+  if(/\b(?:tom tat|zusammenfassung)\b/.test(normalized(state.text.split('\n').at(-1)||'')))return summary[language];
+  return isRepeatedClarification(nextStep[language],previous)?summary[language]:nextStep[language];
+ }
+
  const suffix=initial.key.split('.').at(-1),slot=state.topic?.slots.find(slot=>slot.key.split('.').at(-1)===suffix);
  const cancellation=suffix==='timeline'&&cancellingContract.test(normalized(state.text));
  const workplaceEmail=suffix==='workplace'&&/\b(?:email|thu dien tu)\b/.test(normalized(state.text))
