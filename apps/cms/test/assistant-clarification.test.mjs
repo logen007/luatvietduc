@@ -359,3 +359,10 @@ test('co-owned property receiving office asks for the document type before selec
   assert.notEqual(intakeClarification(question)?.key,'intake.co-owned-document');
  assert.notEqual(intakeClarification(opening,[clarification.key])?.key,clarification.key);
 });
+
+test('fallback clarification prefers an unused question over a recently repeated one',async()=>{
+ const {unrepeatedClarification}=await import('../src/modules/assistant/clarification.ts');
+ const initial={key:'intake.country',text:'Việc này liên quan đến quốc gia hoặc địa phương nào?'};
+ const previous=['Bạn đang hỏi trường hợp nào?','Bạn có thể cho biết nơi nhận hồ sơ?','Nơi nhận đã phản hồi chưa?',initial.text];
+ assert.equal(unrepeatedClarification(initial,previous,'Tôi cần hỏi về quy trình này.'),'Bạn cho biết quốc gia nơi sự việc xảy ra nhé?');
+});

@@ -483,7 +483,7 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
 
 // A repeated missing slot needs a clearer question, not the same sentence again.
 export function unrepeatedClarification(initial:Clarification,previous:readonly string[],question:string):string{
- const last=previous[0]||'',recent=previous.slice(0,3).map(normalized),state=intakeState(question);
+ const history=previous.map(normalized),state=intakeState(question);
  const suffix=initial.key.split('.').at(-1),slot=state.topic?.slots.find(slot=>slot.key.split('.').at(-1)===suffix);
  const cancellation=suffix==='timeline'&&cancellingContract.test(normalized(state.text));
  const workplaceEmail=suffix==='workplace'&&/\b(?:email|thu dien tu)\b/.test(normalized(state.text))
@@ -524,7 +524,9 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  const language=german(question)?1:0;
  const workplaceGuidance=workplaceEmail?[workplaceSteps[language],workplaceSummary[language]].find(value=>!isRepeatedClarification(value,previous)):undefined;
  const candidates=[...(workplaceGuidance?[workplaceGuidance]:[]),initial.text,...(slot&&!cancellation&&!contractDocument?[slot.text,...(slot.retry?[slot.retry]:[])].map(pair=>pair[german(question)?1:0]):[]),...variants.map(pair=>pair[german(question)?1:0])];
- return candidates.find(value=>!recent.includes(normalized(value)))||candidates.find(value=>normalized(value)!==normalized(last))||initial.text;
+ const unused=candidates.find(value=>!history.includes(normalized(value)));
+ if(unused)return unused;
+ return candidates.reduce((oldest,value)=>history.indexOf(normalized(value))>history.indexOf(normalized(oldest))?value:oldest,initial.text);
 }
 
 export function rentalRepairPreparation(question:string):string|null{
