@@ -643,3 +643,13 @@ test('remote cancellation follows an oral supplement request without repeating t
  assert.equal(state.replies[0].metadata.kind,'clarify');
  assert.match(state.replies[0].body,/đơn vị đã gửi yêu cầu xác nhận bằng văn bản/);
 });
+
+test('work schedule summary states the missing fact even after preparation guidance',async t=>{
+ const state=fixture(t,{body:'Tóm tắt giúp bước đầu tiên và nguồn nào hỗ trợ trực tiếp.',previous:[{
+  role:'user',body:'Tôi cần phân biệt thay đổi ca làm với thay đổi thời giờ làm việc theo hợp đồng, ở Việt Nam. Ca mới được báo bằng tin nhắn.',metadata:{aiConsent:{version:CONSENT_VERSION}},
+ }]});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.match(state.replies[0].body,/Dữ kiện còn thiếu.*tổng số giờ làm mỗi tuần/);
+ assert.deepEqual(Array.from(state.replies[0].metadata.sources),[]);
+});

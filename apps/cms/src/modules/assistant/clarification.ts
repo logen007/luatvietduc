@@ -218,6 +218,8 @@ export function workSchedulePreparation(question:string):string|null{
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
  if(state.topic?.id!=='work'||!countryState(state.countryText).known
   ||!isWorkScheduleComparison(text)||!isChecklistFollowup(latest))return null;
+ if(/\btom tat (?:giup )?buoc dau tien\b/.test(latest))
+  return 'Bước đầu là so lịch ca cũ và mới với thời giờ ghi trong hợp đồng. Dữ kiện còn thiếu là lịch mới đổi khung giờ hay cũng đổi tổng số giờ làm mỗi tuần. Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp cho việc phân biệt này.';
  return 'Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp. Bạn có thể đối chiếu giờ bắt đầu, giờ kết thúc và tổng số giờ mỗi tuần trong lịch cũ và lịch mới với mục thời giờ làm việc trong hợp đồng hoặc phụ lục. Thông báo mới chỉ đổi khung giờ của ca hay còn đổi tổng số giờ làm việc?';
 }
 
