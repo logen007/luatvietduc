@@ -272,6 +272,18 @@ export function documentEvidencePreparation(question:string):string|null{
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
  if(!countryState(state.countryText).known||/\b(?:tu choi|khieu nai|tranh chap|tinh giup|ket luan vu viec)\b/.test(text))return null;
  const followup=isChecklistFollowup(latest)||/\b(?:hai buoc can xac minh|theo thu tu)\b/.test(latest);
+ if(/\b(?:chung minh|xac nhan) quan he (?:me con|cha con)\b/.test(text)&&/\b(?:ho tich|giay khai sinh)\b/.test(text)
+   &&(followup||/\bquan he (?:me con|cha con)\b/.test(latest))){
+  return followup
+   ?'Đối chiếu giấy nào ghi quan hệ cha hoặc mẹ với con, giấy nào ghi tên khác dấu và cơ quan nào cấp từng giấy. Hỏi nơi nhận họ cần đối chiếu tên hay cần thêm giấy thể hiện quan hệ. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.'
+   :'Trước hết, xác định giấy hộ tịch nào ghi thông tin của cả cha hoặc mẹ và con. Tách phần chứng minh quan hệ khỏi phần đối chiếu tên trên hai giấy. Mình chưa tìm thấy nguồn đã duyệt để xác nhận nơi nhận sẽ chấp nhận giấy nào.';
+ }
+ if(/\b(?:chung nhan|chung thuc|xac minh)\b[^.!?]*\bban dien tu\b/.test(text)&&/\b(?:ky so|chu ky so)\b/.test(text)
+   &&(followup||/\bban dien tu\b/.test(latest))){
+  return followup
+   ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
+   :'Bạn có thể xác định cơ quan cấp và tệp điện tử gốc có chữ ký số. Hỏi nơi nhận họ muốn kiểm tra tệp gốc bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách chứng nhận cụ thể.';
+ }
  if(/\b(?:ho so|giay to)\b[^.!?]*\bnguoi thua ke\b/.test(text)&&/\b(?:o nuoc khac|o nuoc ngoai|khong the ve)\b/.test(text)
    &&(followup||/\bnguoi thua ke\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là xác định người thừa kế ở nước ngoài cần ký hay nhờ đại diện làm việc gì. Dữ kiện còn thiếu là nơi giữ hồ sơ chấp nhận cách xác nhận chữ ký hoặc ủy quyền nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
@@ -334,6 +346,9 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
+ const crossBorderDocument=isChecklistFollowup(latest)?text:latest;
+ if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
+  &&documentEvidencePreparation(question))return true;
  const receivingOfficeTranslation=/\b(?:co quan nhan|noi nhan|co quan tiep nhan)\b/.test(latest)
   &&/\b(?:hinh thuc|yeu cau|chap nhan|chung thuc|cong chung)\b/.test(latest)
   &&/\bban dich\b/.test(latest)

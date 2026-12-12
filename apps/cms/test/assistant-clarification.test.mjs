@@ -505,3 +505,11 @@ test('marriage correction and asset inventory summaries stay with the requested 
  assert.match(unrepeatedClarification(basis,[basis.text],inventory),/lập danh mục theo từng tài sản/);
  assert.match(unrepeatedClarification(basis,[basis.text],inventory+'\nTóm tắt giúp bước đầu.'),/xác minh căn cứ chia/);
 });
+
+test('cross-border document preparation names the evidence to verify', () => {
+ const parentage = 'Tôi cần chứng minh quan hệ mẹ con bằng hồ sơ hộ tịch, do cơ quan Đức cấp nhưng cần dùng tại Việt Nam. Tên người mẹ có khác dấu giữa hai giấy.';
+ const signedFile = 'Tôi cần xin chứng nhận bản điện tử có ký số, do cơ quan Việt Nam cấp để dùng tại Đức. Không có bản in do cơ quan cấp.';
+ assert.match(documentEvidencePreparation(parentage),/Tách phần chứng minh quan hệ khỏi phần đối chiếu tên/);
+ assert.match(documentEvidencePreparation(signedFile),/tệp điện tử gốc có chữ ký số/);
+ assert.equal(documentEvidencePreparation(parentage+'\nTôi muốn khiếu nại quyết định.'),null);
+});
