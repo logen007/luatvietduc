@@ -331,7 +331,13 @@ test('workplace clarification gives an email check without assuming the destinat
  const emailRequest=opening+' Chỉ có thông báo qua email.\n'+request;
  const guidance=unrepeatedClarification(initial,[initial.text],emailRequest);
  assert.match(guidance,/đối chiếu với mục địa điểm làm việc trong hợp đồng.*Email có nêu quốc gia/);
- assert.notEqual(unrepeatedClarification(initial,[guidance,initial.text],emailRequest),guidance);
+ const summary=unrepeatedClarification(initial,[
+  'Bạn dự kiến sẽ làm việc tại nước nào sau khi đổi địa điểm?',
+  'Thông báo ghi nơi làm việc mới ở Việt Nam, Đức hay nước khác?',
+  initial.text,guidance,
+ ],emailRequest);
+ assert.match(summary,/Dữ kiện còn thiếu là quốc gia và địa chỉ nơi làm việc mới/);
+ assert.notEqual(summary,guidance);
  assert.doesNotMatch(unrepeatedClarification(initial,[],opening+'\n'+request),/kiểm tra email/i);
 });
 

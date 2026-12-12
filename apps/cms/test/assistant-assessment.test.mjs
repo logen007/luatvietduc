@@ -616,3 +616,12 @@ test('a will-witness question combined with representation asks which task the r
  assert.equal(state.replies[0].metadata.clarificationKey,'intake.will-witness-task');
  assert.match(state.replies[0].body,/người thân cần làm việc gì/);
 });
+
+test('changed itinerary with old insurance dates asks about coverage dates before asking contract type',async t=>{
+ const state=fixture(t,{body:'Tôi cần kiểm tra chứng từ bảo hiểm du lịch khi đổi lịch trình, đã nộp tại Việt Nam nhưng sau đó chuyển nơi cư trú sang Đức. Hợp đồng bảo hiểm ghi ngày cũ. Cần kiểm tra gì trước?'});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.equal(state.replies[0].metadata.clarificationKey,'intake.travel-insurance-dates');
+ assert.match(state.replies[0].body,/nơi đã nhận hồ sơ/);
+ assert.match(state.replies[0].body,/đối chiếu ngày đi và ngày về mới/);
+});

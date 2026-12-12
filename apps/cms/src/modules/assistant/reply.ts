@@ -65,7 +65,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
  // The local catalogue is a structured fact check, not the boundary of what
  // customers can ask. Unknown meaningful requests need contextual assessment.
  const contextualShortReply=work.clarificationCount>0&&work.meaningfulHistory&&work.localContextConsented&&/^(có|không|vâng|ja|nein|doch)[.!?…]*$/i.test(work.question.trim());
- const specificFactNeeded=initial?.key==='intake.co-owned-document'||initial?.key==='intake.will-witness-task';
+ const specificFactNeeded=initial?.key==='intake.co-owned-document'||initial?.key==='intake.will-witness-task'||initial?.key==='intake.travel-insurance-dates';
  const semanticUnknown=work.consented&&!intake.topic&&!specificFactNeeded&&/[\p{L}\p{N}]/u.test(work.question)&&(!isVagueIntakeReply(work.question)&&!isBriefIntakeFollowup(work.question)||contextualShortReply);
  const fallback=()=>semanticUnknown?{key:'intake.unavailable',text:intakeUnavailableText(localQuestion)}:initial||{key:'intake.goal',text:clarificationText('goal',work.question)};
 

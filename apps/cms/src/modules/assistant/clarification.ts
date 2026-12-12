@@ -412,6 +412,14 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
  const receivingCoOwnedDocument=/\b(?:co quan tiep nhan|noi tiep nhan|noi nhan)\b/.test(text)
   &&/\b(?:tai san dong so huu|tai san so huu chung)\b/.test(text)
   &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec|giay chung nhan|van ban thoa thuan|ban an|quyet dinh)\b/.test(text);
+ const travelInsuranceDates=/\bbao hiem du lich\b/.test(text)
+  &&/\b(?:doi lich trinh|thay doi lich trinh)\b/.test(text)
+  &&/\b(?:ghi ngay cu|ngay bao hiem cu|thoi han bao hiem cu)\b/.test(text)
+  &&!/\b(?:tu choi chi tra|tranh chap|khieu nai|yeu cau boi thuong)\b/.test(text);
+ if(travelInsuranceDates&&!asked.includes('intake.travel-insurance-dates'))return prompt('intake.travel-insurance-dates',[
+  'Bạn hãy đối chiếu ngày đi và ngày về mới với thời hạn bảo hiểm ghi trên hợp đồng. Chuyến đi mới còn nằm trọn trong thời hạn đó không? Nếu đã nộp hồ sơ, bạn có thể hỏi nơi đã nhận hồ sơ xem họ cần cập nhật chứng từ theo cách nào.',
+  'Vergleichen Sie die neuen Reisedaten mit dem Versicherungszeitraum im Vertrag. Liegt die neue Reise vollständig in diesem Zeitraum? Wenn Sie Unterlagen bereits eingereicht haben, fragen Sie die bisherige Empfangsstelle, wie der Nachweis aktualisiert werden soll.',
+ ]);
  if(willWitnessAndRepresentation(text)&&!asked.includes('intake.will-witness-task'))return prompt('intake.will-witness-task',[
   'Bạn muốn kiểm tra vai trò người làm chứng cho các bản di chúc, hay muốn biết người thân có thể thay bạn làm một thủ tục cụ thể? Nếu là thủ tục, bạn cho biết người thân cần làm việc gì.',
   'Möchten Sie die Rolle der Zeugen bei den Testamenten klären oder wissen, ob ein Angehöriger einen bestimmten Schritt für Sie übernehmen kann? Falls es um einen Verfahrensschritt geht, nennen Sie bitte die Aufgabe.',
@@ -465,6 +473,10 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Trước tiên, bạn kiểm tra email có ghi địa điểm làm việc mới và ngày bắt đầu hay không, rồi đối chiếu với mục địa điểm làm việc trong hợp đồng. Nếu email không ghi rõ, bạn có thể hỏi lại bên gửi để xác nhận bằng văn bản. Email có nêu quốc gia nơi bạn sẽ làm việc không?',
    'Prüfen Sie zuerst, ob die E-Mail den neuen Arbeitsort und das Startdatum nennt, und vergleichen Sie die Angaben mit dem Arbeitsort im Vertrag. Bei Unklarheiten können Sie den Absender um schriftliche Bestätigung bitten. Nennt die E-Mail das Land des neuen Arbeitsorts?',
  ];
+ const workplaceSummary:Pair=[
+  'Dữ kiện còn thiếu là quốc gia và địa chỉ nơi làm việc mới. Nếu email không ghi địa chỉ, bước tiếp theo là xin bên gửi xác nhận địa điểm và ngày có hiệu lực bằng văn bản. Khi có thông tin đó mới xác định được cần tra nguồn ở đâu.',
+  'Es fehlen das Land und die Adresse des neuen Arbeitsorts. Falls die E-Mail keine Adresse enthält, bitten Sie den Absender um schriftliche Bestätigung des Arbeitsorts und des Datums. Dann lässt sich die passende Quelle bestimmen.',
+ ];
  const contractDocument=initial.key==='contract.kind'&&/\b(?:lich su sua doi hop dong|(?:ban sao|ban chup)\b[^.!?]*\bhop dong)\b/.test(normalized(state.text));
  const variants:Pair[]=contractDocument?[
   ['Bạn cho biết hợp đồng này thuộc nhóm lao động, thuê nhà, mua bán hay dịch vụ được không?','Geht es um einen Arbeits-, Miet-, Kauf- oder Dienstleistungsvertrag?'],
@@ -490,7 +502,9 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  ]:suffix==='kind'&&state.topic?.id==='exam'?[
   ['Bạn có thể cho biết tên kỳ thi hoặc lĩnh vực được kiểm tra không?','Wie heißt die Prüfung oder welches Fach wird geprüft?'],
  ]:[texts[suffix as DetailKind]||texts.situation,texts.goal];
- const candidates=[...(workplaceEmail?[workplaceSteps[german(question)?1:0]]:[]),initial.text,...(slot&&!cancellation&&!contractDocument?[slot.text,...(slot.retry?[slot.retry]:[])].map(pair=>pair[german(question)?1:0]):[]),...variants.map(pair=>pair[german(question)?1:0])];
+ const language=german(question)?1:0;
+ const workplaceGuidance=workplaceEmail?[workplaceSteps[language],workplaceSummary[language]].find(value=>!isRepeatedClarification(value,previous)):undefined;
+ const candidates=[...(workplaceGuidance?[workplaceGuidance]:[]),initial.text,...(slot&&!cancellation&&!contractDocument?[slot.text,...(slot.retry?[slot.retry]:[])].map(pair=>pair[german(question)?1:0]):[]),...variants.map(pair=>pair[german(question)?1:0])];
  return candidates.find(value=>!recent.includes(normalized(value)))||candidates.find(value=>normalized(value)!==normalized(last))||initial.text;
 }
 
