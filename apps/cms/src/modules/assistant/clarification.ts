@@ -320,6 +320,15 @@ const carrierHandoverEvidence=(text:string)=>/\b(?:ben van chuyen|don vi van chu
  &&/\b(?:chuyen giao hang|tra lai cho|ban giao hang)\b/.test(text)
  &&/\b(?:chua co chu ky|khong co chu ky|thong bao)\b/.test(text);
 
+const inheritanceNameChange=(text:string)=>/\b(?:chung minh|xac nhan) quan he thua ke\b/.test(text)
+  &&/\b(?:doi ho|doi ten|ho ten da doi)\b/.test(text)
+  &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec)\b/.test(text);
+
+const travelInsuranceDates=(text:string)=>/\bbao hiem du lich\b/.test(text)
+  &&/\b(?:doi lich trinh|thay doi lich trinh)\b/.test(text)
+  &&/\b(?:ghi ngay cu|ngay bao hiem cu|thoi han bao hiem cu)\b/.test(text)
+  &&!/\b(?:tu choi chi tra|tranh chap|khieu nai|yeu cau boi thuong)\b/.test(text);
+
 const familyAddressRegistration=(text:string)=>/\bdang ky noi o\b/.test(text)
  &&/\bthanh vien gia dinh\b/.test(text)&&/\b(?:chua co nha rieng|o cung|o nho)\b/.test(text);
 
@@ -410,6 +419,20 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bban dich\b/.test(latest))return 'Hỏi nơi nhận cần dịch bản sao nào, chấp nhận hình thức bản dịch nào và có cần nộp kèm giấy dùng để dịch không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể của nơi nhận.';
   if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi lại năm và nơi đăng ký kết hôn. Còn cần xác minh nơi giữ thông tin đăng ký có thể tra theo dữ kiện nào và nơi nhận hồ sơ yêu cầu loại bản sao nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận thủ tục cụ thể.';
   return 'Ghi lại năm và nơi đăng ký kết hôn. Hỏi đơn vị lưu thông tin đăng ký họ có thể đối chiếu bằng các dữ kiện nào khi bạn không nhớ số giấy. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
+ }
+ if(inheritanceNameChange(text)&&(followup||asksForCrossBorderSteps(latest)||/\b(?:ban chup|ban goc|chua co huong dan)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là so tên trên giấy chứng minh quan hệ với tên trên giấy tờ hiện tại. Còn cần xác minh quyết định đổi họ có nối được hai tên và nơi nhận cần loại bản nào để đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
+  if(/\bhai buoc\b/.test(latest))return '1. Ghi lại giấy nào thể hiện quan hệ và giấy nào nối tên cũ với tên mới. 2. Hỏi nơi nhận họ muốn đối chiếu bản nào và xác minh với cơ quan cấp cách lấy tài liệu bổ sung nếu còn thiếu.';
+  if(asksForCrossBorderSteps(latest))return 'Ở nơi cấp quyết định đổi họ, hỏi cách kiểm tra quyết định ghi tên cũ và tên mới. Ở nơi nhận hồ sơ, hỏi họ cần tài liệu nào để đối chiếu việc đổi tên và giấy nào để chứng minh quan hệ thừa kế.';
+  if(/\b(?:kha ro|chua lay lai)\b/.test(latest))return 'Dùng bản chụp rõ để đối chiếu cách ghi hai tên và phát hiện phần còn thiếu. Trước khi nộp, hỏi nơi tiếp nhận họ có cần xem bản gốc hoặc xác nhận thêm từ cơ quan cấp không.';
+  if(/\bban chup\b/.test(latest))return 'Kiểm tra bản chụp có thấy cả tên cũ, tên mới, ngày cấp và cơ quan cấp không. Bạn có thể tự ghi lại các mục đọc được mà không gửi ảnh. Mình chưa tìm thấy nguồn đã duyệt xác nhận nơi nhận chấp nhận bản chụp.';
+  return 'Nếu nơi nhận chưa hướng dẫn, hỏi riêng họ cần đối chiếu việc đổi tên bằng giấy nào và cần chứng minh quan hệ bằng giấy nào. Mô tả loại giấy tờ đang có là đủ để hỏi bước đầu.';
+ }
+ if(travelInsuranceDates(text)&&(followup||/\b(?:ho so cu|chua chuyen ho so|moc nop ban dau)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu thời hạn trên hợp đồng bảo hiểm với lịch trình mới. Còn cần xác minh nơi đang giữ hồ sơ chấp nhận cập nhật giấy nào và bên bảo hiểm có thể xác nhận thời hạn mới ra sao. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+  if(/\bhai buoc\b/.test(latest))return '1. So ngày đi và về mới với thời hạn ghi trên chứng từ đã nộp và đánh dấu phần thay đổi. 2. Dùng mốc nộp ban đầu để hỏi đơn vị đang giữ hồ sơ họ cần chứng từ cập nhật nào và nộp qua đâu.';
+  if(/\b(?:chua chuyen ho so|moc nop ban dau)\b/.test(latest))return 'Hỏi trước đơn vị đã nhận và xác nhận vẫn đang giữ hồ sơ. Nêu ngày nộp ban đầu và phần lịch trình đã đổi, rồi hỏi cách bổ sung chứng từ bảo hiểm. Giữ lại phản hồi để dùng nếu hồ sơ được chuyển sau đó.';
+  return 'Trong lúc hồ sơ cũ đang được xử lý, giữ xác nhận ngày nộp và bản bảo hiểm đã gửi. So thời hạn trên bản đó với lịch trình mới để xác định ngày nào cần cập nhật, rồi hỏi đơn vị đang giữ hồ sơ cách bổ sung.';
  }
  if(familyAddressRegistration(text)&&(followup||familyAddressRegistration(latest)||/\bphieu hen\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi lại địa chỉ người thân thực tế sẽ ở và ngày bắt đầu ở. Còn cần xác minh cuộc hẹn dành cho việc đăng ký địa chỉ hay thủ tục khác, và nơi tiếp nhận cần ai xác nhận việc ở tại địa chỉ đó. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
@@ -506,6 +529,8 @@ export function documentEvidencePreparation(question:string):string|null{
  }
  if(maritalStatusPeriod(text)&&(followup||/\b(?:noi xu ly|yeu cau bo sung|buoc tiep theo|noi mieng)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là liệt kê từng nơi cư trú cùng tháng, năm bắt đầu và kết thúc. Còn cần xác minh giấy phải bao quát giai đoạn nào và đơn vị tiếp nhận muốn đối chiếu gì. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+  if(/\bhai buoc\b/.test(latest))return '1. Lập danh sách từng địa chỉ cư trú theo tháng, năm và đánh dấu giai đoạn ở nước ngoài. 2. Hỏi nơi xử lý họ cần xác nhận giai đoạn nào và giấy tờ hiện có đã bao quát đủ khoảng đó chưa.';
+  if(/\b(?:noi xu ly|truong hop vua noi|thong tin nao con can)\b/.test(latest))return 'Sau khi đã xác định nơi xử lý, còn cần biết bên nhận yêu cầu xác nhận từ tháng, năm nào đến tháng, năm nào. Ghi riêng các giai đoạn đã ở nước ngoài và giấy tờ hiện có cho từng giai đoạn để hỏi phần nào cần bổ sung.';
   return 'Đối chiếu từng giai đoạn cư trú với khoảng thời gian mà hồ sơ cần xác nhận. Nếu yêu cầu bổ sung chưa rõ, hỏi đúng đơn vị đã gửi yêu cầu để xác nhận mốc thời gian và giấy tờ cần đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
  if(incompleteCopyEvidence(text)&&/\b(?:ban sao|ban chup|ban goc|tom tat)\b/.test(latest)){
@@ -584,7 +609,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||inheritanceNameChange(text)||travelInsuranceDates(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  if(countryState(state.countryText).known&&rentalRepairPreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
@@ -804,18 +829,11 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
   'Bạn hãy ghi lại từng giai đoạn cư trú và nơi cư trú tương ứng. Nơi nhận hồ sơ yêu cầu giấy xác nhận tình trạng hôn nhân bao quát từ tháng, năm nào đến tháng, năm nào? Nếu họ chưa nêu, bạn có thể hỏi yêu cầu này trước khi liên hệ nơi cấp giấy.',
   'Listen Sie die Wohnsitzzeiträume und die jeweiligen Wohnorte auf. Von welchem Monat und Jahr bis zu welchem Monat und Jahr soll der Familienstand nach Angaben der Empfangsstelle bescheinigt werden? Falls das noch offen ist, fragen Sie zunächst dort nach.',
  ]);
- const inheritanceNameChange=/\b(?:chung minh|xac nhan) quan he thua ke\b/.test(text)
-  &&/\b(?:doi ho|doi ten|ho ten da doi)\b/.test(text)
-  &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec)\b/.test(text);
- if(inheritanceNameChange&&!asked.includes('intake.inheritance-name-change'))return prompt('intake.inheritance-name-change',[
+ if(inheritanceNameChange(text)&&!asked.includes('intake.inheritance-name-change'))return prompt('intake.inheritance-name-change',[
   'Trước tiên, bạn đối chiếu tên trên giấy tờ chứng minh quan hệ với tên trên giấy tờ hiện tại, rồi kiểm tra quyết định đổi họ có ghi cả tên cũ và tên mới không. Nơi nhận hồ sơ đã cho biết họ muốn đối chiếu loại giấy tờ nào chưa? Bạn chỉ cần nêu loại giấy tờ.',
   'Vergleichen Sie zunächst den Namen im Nachweis der familiären Beziehung mit dem aktuellen Namen und prüfen Sie, ob der Namensänderungsbescheid beide Namen nennt. Hat die Empfangsstelle angegeben, welche Unterlagen sie vergleichen möchte? Die Art des Dokuments genügt.',
  ]);
- const travelInsuranceDates=/\bbao hiem du lich\b/.test(text)
-  &&/\b(?:doi lich trinh|thay doi lich trinh)\b/.test(text)
-  &&/\b(?:ghi ngay cu|ngay bao hiem cu|thoi han bao hiem cu)\b/.test(text)
-  &&!/\b(?:tu choi chi tra|tranh chap|khieu nai|yeu cau boi thuong)\b/.test(text);
- if(travelInsuranceDates&&!asked.includes('intake.travel-insurance-dates'))return prompt('intake.travel-insurance-dates',[
+ if(travelInsuranceDates(text)&&!asked.includes('intake.travel-insurance-dates'))return prompt('intake.travel-insurance-dates',[
   'Bạn hãy đối chiếu ngày đi và ngày về mới với thời hạn bảo hiểm ghi trên hợp đồng. Chuyến đi mới còn nằm trọn trong thời hạn đó không? Nếu đã nộp hồ sơ, bạn có thể hỏi nơi đã nhận hồ sơ xem họ cần cập nhật chứng từ theo cách nào.',
   'Vergleichen Sie die neuen Reisedaten mit dem Versicherungszeitraum im Vertrag. Liegt die neue Reise vollständig in diesem Zeitraum? Wenn Sie Unterlagen bereits eingereicht haben, fragen Sie die bisherige Empfangsstelle, wie der Nachweis aktualisiert werden soll.',
  ]);
