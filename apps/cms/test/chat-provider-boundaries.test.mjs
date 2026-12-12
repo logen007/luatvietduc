@@ -495,3 +495,16 @@ test('authority granted before the death needs evidence about validity after dea
  paragraphIndex=1;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });
+
+test('comparison of estate preservation costs and obligations excludes unrelated wills',async t=>{
+ const opening='Tôi cần phân biệt chi phí bảo quản di sản và nghĩa vụ của người mất, ở Việt Nam.';
+ const question='Hội thoại trước:\n'+opening+'\nCâu hỏi tiếp: Tôi muốn tự kiểm tra các dữ kiện.';
+ const unrelated='Di chúc có thể được lập bằng tiếng nước ngoài.';
+ const relevant='Đối chiếu riêng chi phí bảo quản di sản và nghĩa vụ tài sản của người mất.';
+ const source={...evidence[0],text:unrelated+'\n\n'+relevant};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});

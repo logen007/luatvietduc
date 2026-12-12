@@ -56,6 +56,9 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const estateContext=normalizeQuestion(currentIntakeContext(question.replace(/\nCâu hỏi tiếp: /g,'\n')).text);
  const requiresAuthorityAfterDeath=estateAuthority.test(estateContext)&&/\b(?:di san|nachlass)\b/.test(estateContext)
   &&/\b(?:ky truoc|lap truoc|vor dem tod)\b/.test(estateContext)&&death.test(estateContext);
+ const estatePreservationCost=/\bchi phi (?:cho viec )?bao quan di san\b/;
+ const deceasedObligation=/\b(?:nghia vu (?:tai san )?(?:cua|do) nguoi (?:mat|chet)(?: de lai)?|khoan no (?:cua )?nguoi (?:mat|chet))\b/;
+ const comparesEstateCosts=estatePreservationCost.test(estateContext)&&deceasedObligation.test(estateContext);
  const witnesses=/\b(?:lam chung|nhan chung|zeug\w*)\b/;
  const wills=/\b(?:di chuc|testament\w*)\b/;
  const requiresWillWitness=witnesses.test(activeText)&&wills.test(activeText);
@@ -78,6 +81,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    &&(!requiresSignedDocument||digitalSignature.test(text))
    &&(!requiresAddressRecord||addressRecord.test(text))
    &&(!requiresAuthorityAfterDeath||estateAuthority.test(text)&&death.test(text)&&authorityAfterDeath.test(text))
+   &&(!comparesEstateCosts||estatePreservationCost.test(text)&&deceasedObligation.test(text))
    &&(!requiresWillWitness||witnesses.test(text)&&wills.test(text))
    &&(!requiresEnrollmentRecord||enrollmentRecord.test(text))
    &&(!requiresEnrollmentExtract||birthExtract.test(text)&&enrollment.test(text))
