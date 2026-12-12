@@ -180,6 +180,18 @@ export function isGeneralExplanation(question:string){
  if(taxQuestion!==text&&/^(?:khi nao|truong hop nao|dieu kien nao|the nao la|wann|unter welchen voraussetzungen|was bedeutet|was ist)\b/.test(taxQuestion)&&!/\b(toi|minh|cua em|cua anh|ich|mein\w*|thu tuc|ke khai|steuererklarung)\b/.test(taxQuestion))return true;
  return /\b(la gi|co nghia la gi|khai niem|dinh nghia|giai thich khai niem|was (?:ist|sind|bedeutet)|definition|begriff)\b/.test(text)&&!/\b(truong hop (?:cua )?toi|cua toi|toi (?:dang|da|muon)|thu tuc|giay to|thoi han|dieu kien|o dau|quoc gia|viet nam|vietnam|duc|deutschland|mein\w*|ich|verfahren|frist\w*|voraussetzung\w*)\b/.test(text);
 }
+function remoteCancellationChecklist(text:string,latest:string){
+ return /\b(?:huy|cham dut) hop dong\b[^.!?\n]*\bdich vu tu xa\b/.test(text)
+  &&/\b(?:buoc (?:dau tien|tiep theo|can xac minh)|can kiem tra gi truoc)\b/.test(latest)
+  &&!/\b(?:khieu nai|tranh chap|yeu cau boi thuong|co quyen huy|huy co hieu luc)\b/.test(text);
+}
+export function remoteCancellationPreparation(question:string):string|null{
+ const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
+ const latest=normalized(state.text.split('\n').at(-1)||'');
+ if(!countryState(state.countryText).known||!remoteCancellationChecklist(normalized(state.text),latest))return null;
+ return 'Mình chưa tìm thấy nguồn đã duyệt cho quy trình hủy này. Trước tiên, bạn có thể kiểm tra mục hủy trong điều khoản đặt dịch vụ và lưu xác nhận đặt dịch vụ. Sau đó, đối chiếu phần dịch vụ đã dùng và xem email hoặc tin nhắn có ghi nhận yêu cầu hủy hay chưa. Bạn hiện có xác nhận bằng văn bản từ bên cung cấp không?';
+}
+
 // Public document requirements can be looked up once the place is known.
 // Personal disputes and requests for a case determination still use intake.
 export function isPublicSourceLookup(question:string){
@@ -221,10 +233,7 @@ export function isPublicSourceLookup(question:string){
   &&/\b(?:doi|thay doi) ca lam\b/.test(scheduleRequest)&&/\bthoi gio lam viec\b/.test(scheduleRequest)
   &&!/\b(?:tu choi|khieu nai|tranh chap|danh gia ho so)\b/.test(scheduleRequest);
  if(workScheduleComparison&&countryState(state.countryText).known)return true;
- const cancellationChecklist=/\b(?:huy|cham dut) hop dong\b[^.!?\n]*\bdich vu tu xa\b/.test(text)
-  &&/\b(?:buoc (?:dau tien|tiep theo|can xac minh)|can kiem tra gi truoc)\b/.test(latest)
-  &&!/\b(?:khieu nai|tranh chap|yeu cau boi thuong|co quyen huy|huy co hieu luc)\b/.test(text);
- if(cancellationChecklist&&countryState(state.countryText).known)return true;
+ if(remoteCancellationChecklist(text,latest)&&countryState(state.countryText).known)return true;
  const electronicCopyChecklist=state.topic?.id==='contract'
   &&/\b(?:ban sao|ban chup)\b[^.!?\n]*\bhop dong\b/.test(text)
   &&/\b(?:ky dien tu|ky so)\b/.test(text)
@@ -365,6 +374,13 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
  if(isGeneralExplanation(question))return null;
  const state=intakeState(question),text=normalized(state.text),last=state.text.split('\n').at(-1)||question;
  const prompt=(key:string,pair:Pair):Clarification=>({key,text:pair[german(state.text)?1:0]});
+ const receivingCoOwnedDocument=/\b(?:co quan tiep nhan|noi tiep nhan|noi nhan)\b/.test(text)
+  &&/\b(?:tai san dong so huu|tai san so huu chung)\b/.test(text)
+  &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec|giay chung nhan|van ban thoa thuan|ban an|quyet dinh)\b/.test(text);
+ if(receivingCoOwnedDocument&&!asked.includes('intake.co-owned-document'))return prompt('intake.co-owned-document',[
+  'Bạn muốn dùng loại giấy tờ nào tại nơi tiếp nhận: giấy chứng nhận quyền sở hữu, văn bản thỏa thuận của các đồng sở hữu hay giấy tờ khác? Chỉ cần cho biết tên loại giấy tờ.',
+  'Welche Unterlage möchten Sie bei der zuständigen Stelle verwenden: einen Eigentumsnachweis, eine Vereinbarung der Miteigentümer oder ein anderes Dokument? Die Art der Unterlage genügt.',
+ ]);
  if(state.topic){
   for(const slot of state.topic.slots){
    // A checklist for a known registration location does not depend on

@@ -339,3 +339,14 @@ test('rental equipment preparation gives factual checks only for the current mat
  assert.equal(rentalRepairPreparation(question+' Tôi muốn khiếu nại.'),null);
  assert.equal(rentalRepairPreparation(question+'\nTôi chuyển sang hỏi hồ sơ đăng ký kết hôn.'),null);
 });
+
+test('co-owned property receiving office asks for the document type before selecting a procedure',async()=>{
+ const {intakeClarification}=await import('../src/modules/assistant/clarification.ts');
+ const opening='Tôi cần kiểm tra cơ quan tiếp nhận yêu cầu liên quan đến tài sản đồng sở hữu, do cơ quan Việt Nam cấp để dùng tại Đức. Một đồng sở hữu không phải người thừa kế. Cần kiểm tra gì trước?';
+ const clarification=intakeClarification(opening);
+ assert.equal(clarification?.key,'intake.co-owned-document');
+ assert.match(clarification.text,/loại giấy tờ/);
+ for(const question of [opening+' Tôi muốn khiếu nại.',opening+'\nTôi đã có giấy chứng nhận quyền sở hữu.'])
+  assert.notEqual(intakeClarification(question)?.key,'intake.co-owned-document');
+ assert.notEqual(intakeClarification(opening,[clarification.key])?.key,clarification.key);
+});

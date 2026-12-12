@@ -1,7 +1,7 @@
 import {conversationDocuments,readDocuments} from './documents';
 import {conversationTitle} from '../chat/conversation-title';
 import {answerHistory,questionWithHistory,groundedPreviousAnswer} from './conversation-context';
-import {MAX_CLARIFICATIONS,clarificationLanguage,contextualIntakeReply,nextClarification,clarificationHistory,intakeClarification,currentIntakeContext,clarificationText,isVagueIntakeReply,isBriefIntakeFollowup,acknowledgementText,unrepeatedClarification,isRepeatedClarification,isOpeningClarification,intakeUnavailableText,isPublicSourceLookup,rentalRepairPreparation} from './clarification';
+import {MAX_CLARIFICATIONS,clarificationLanguage,contextualIntakeReply,nextClarification,clarificationHistory,intakeClarification,currentIntakeContext,clarificationText,isVagueIntakeReply,isBriefIntakeFollowup,acknowledgementText,unrepeatedClarification,isRepeatedClarification,isOpeningClarification,intakeUnavailableText,isPublicSourceLookup,rentalRepairPreparation,remoteCancellationPreparation} from './clarification';
 import type {Qualification} from '../chat/qualification';
 import {randomUUID} from 'node:crypto';
 import {pool,transaction} from '../shared/db';
@@ -65,7 +65,8 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
  // The local catalogue is a structured fact check, not the boundary of what
  // customers can ask. Unknown meaningful requests need contextual assessment.
  const contextualShortReply=work.clarificationCount>0&&work.meaningfulHistory&&work.localContextConsented&&/^(có|không|vâng|ja|nein|doch)[.!?…]*$/i.test(work.question.trim());
- const semanticUnknown=work.consented&&!intake.topic&&/[\p{L}\p{N}]/u.test(work.question)&&(!isVagueIntakeReply(work.question)&&!isBriefIntakeFollowup(work.question)||contextualShortReply);
+ const documentTypeNeeded=initial?.key==='intake.co-owned-document';
+ const semanticUnknown=work.consented&&!intake.topic&&!documentTypeNeeded&&/[\p{L}\p{N}]/u.test(work.question)&&(!isVagueIntakeReply(work.question)&&!isBriefIntakeFollowup(work.question)||contextualShortReply);
  const fallback=()=>semanticUnknown?{key:'intake.unavailable',text:intakeUnavailableText(localQuestion)}:initial||{key:'intake.goal',text:clarificationText('goal',work.question)};
 
  const admitReady=async()=>Boolean((await pool.query("UPDATE lvd_conversations SET qualification='ready',retain_history=true,low_priority_expires_at=NULL WHERE id=$1 AND state='queued' AND ai_enabled AND ai_generation=$2 AND version=$3 AND $4::bigint=(SELECT max(id) FROM lvd_messages WHERE conversation_id=$1 AND role='user')",[id,token,work.version,messageId])).rowCount);
@@ -92,7 +93,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   const exact=work.consented&&!initial?.retracted&&!acknowledgement&&!requiresHuman(contextualQuestion)
    ?await findExactArticleSection(work.question,work.country,contextualQuestion):null;
   const required=semanticUnknown||exact?null:initial;
-  const semanticIntake=work.consented&&initial&&!initial.retracted&&(semanticUnknown||!isVagueIntakeReply(work.question)&&work.clarificationCount>0&&work.clarificationKeys.some(key=>key.split('.')[0]===initial.key.split('.')[0]));
+  const semanticIntake=work.consented&&initial&&!initial.retracted&&!documentTypeNeeded&&(semanticUnknown||!isVagueIntakeReply(work.question)&&work.clarificationCount>0&&work.clarificationKeys.some(key=>key.split('.')[0]===initial.key.split('.')[0]));
   if(acknowledgement){qualification='needs_details';answer=acknowledgement;clarificationKey='acknowledgement';clarification=true;localClarification=true;}else if(initial&&!semanticIntake&&!exact){qualification=!work.retainHistory&&!work.meaningfulHistory&&!intake.topic&&isVagueIntakeReply(work.question)?'low':'needs_details';answer=clarify(initial);clarificationKey=initial.key;clarification=true;localClarification=true;}else{
   unqualifiedAssessment=Boolean(initial)||semanticUnknown||work.consented&&!work.retainHistory&&!intake.topic;
   providerVersion=(await readRow('ai'))?.version;
@@ -154,21 +155,23 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   }
   // Bounded operational codes only; no question, transcript or credentials in logs.
   const reasons:Record<string,string>={'Disabled':'disabled','Specialist required':'personal-case','Provider not connected':'provider-disabled','Provider quota':'provider-quota','Provider unavailable':'provider-unavailable','Outside approved coverage':'no-source','Insufficient evidence':'insufficient-evidence'};
+  const missingEvidence=!documentMode&&error instanceof Error&&['Outside approved coverage','Insufficient evidence'].includes(error.message);
+  const cancellationPreparation=missingEvidence?remoteCancellationPreparation(questionWithHistory(work.intakeQuestion,work.context)):null;
   if(error instanceof Error&&error.message==='Provider quota'&&!documentMode){
    qualification='needs_details';rag=false;clarification=true;localClarification=true;clarificationKey='intake.unavailable';
    answer=clarificationLanguage(localQuestion)==='de'
     ?'Die Anfragen sind vorübergehend begrenzt. Bitte versuchen Sie es später in diesem Gespräch erneut oder bitten Sie um Unterstützung durch eine Fachkraft.'
     :'AI đang tạm giới hạn lượt xử lý. Bạn có thể thử lại sau trong cuộc trò chuyện này hoặc yêu cầu chuyên viên hỗ trợ.';
    console.info('Assistant retryable','provider-quota');
-  }else if(!documentMode&&error instanceof Error&&['Outside approved coverage','Insufficient evidence'].includes(error.message)
-   &&declinesHumanContact(localQuestion)){
+  }else if(missingEvidence&&(declinesHumanContact(localQuestion)||cancellationPreparation&&!isRepeatedClarification(cancellationPreparation,work.previousQuestions))){
    qualification='needs_details';rag=false;clarification=true;localClarification=true;clarificationKey='intake.no-source';
    answer=clarificationLanguage(localQuestion)==='de'
     ?'Ich habe keine geprüfte Quelle gefunden, die diese Frage direkt beantwortet. Sie können hier weiterfragen.'
     :'Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp câu hỏi này. Bạn có thể hỏi tiếp tại đây.';
    const repairPreparation=rentalRepairPreparation(questionWithHistory(work.intakeQuestion,work.context));
-   if(repairPreparation&&!isRepeatedClarification(repairPreparation,work.previousQuestions))answer=repairPreparation;
-   console.info('Assistant retained without source',reasons[error.message]);
+   if(cancellationPreparation&&!isRepeatedClarification(cancellationPreparation,work.previousQuestions))answer=cancellationPreparation;
+   else if(repairPreparation&&!isRepeatedClarification(repairPreparation,work.previousQuestions))answer=repairPreparation;
+   console.info('Assistant retained without source',error instanceof Error?reasons[error.message]:'processing-error');
   }else if(unqualifiedAssessment&&!documentMode){
    qualification='needs_details';rag=false;clarification=true;localClarification=true;const local=fallback();clarificationKey=local.key;answer=semanticUnknown?local.text:clarify(local);
    console.info('Intake assessment unavailable; retaining unqualified request',error instanceof Error?reasons[error.message]||'processing-error':'processing-error');

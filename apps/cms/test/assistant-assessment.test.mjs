@@ -49,6 +49,7 @@ function fixture(t,options={}){
   if(sql.startsWith('SELECT * FROM lvd_integrations')||sql.startsWith('SELECT enabled,version FROM lvd_integrations'))return state.providerMissing?{rows:[],rowCount:0}:{rows:[provider],rowCount:1};
   if(sql.startsWith('SELECT id,title,body,updated_at'))return {rows:state.rules,rowCount:state.rules.length};
   if(sql.startsWith('SELECT k.*,j.indexed_revision FROM knowledge k'))return {rows:options.source?[options.source]:[]};
+  if(sql.startsWith('SELECT k.*,best.body AS matched_passage'))return {rows:[],rowCount:0};
   if(sql.startsWith('SELECT * FROM knowledge WHERE id='))return {rows:options.source?[options.source]:[]};
   if(sql.startsWith('SELECT status,indexed_revision FROM lvd_rag_jobs'))return {rows:options.source?[{status:'ready',indexed_revision:options.source.indexed_revision}]:[]};
   if(sql.startsWith("SELECT * FROM knowledge WHERE entry_type='knowledge'"))return {rows:[],rowCount:0};
@@ -557,6 +558,23 @@ test('missing approved evidence does not transfer a customer who expressly decli
  await state.run();
  assert.equal(state.replies[0].metadata.kind,'clarify');
  assert.equal(state.replies[0].metadata.clarificationKey,'intake.no-source');
+ assert.deepEqual(Array.from(state.replies[0].metadata.sources),[]);
+ assert.equal(state.conversation.ai_enabled,true);
+});
+
+test('co-ownership receiving-office enquiry requests a document type before handoff',async t=>{
+ const state=fixture(t,{body:'Tôi cần kiểm tra cơ quan tiếp nhận yêu cầu liên quan đến tài sản đồng sở hữu, do cơ quan Việt Nam cấp để dùng tại Đức. Một đồng sở hữu không phải người thừa kế. Cần kiểm tra gì trước?'});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.equal(state.replies[0].metadata.clarificationKey,'intake.co-owned-document');
+ assert.match(state.replies[0].body,/loại giấy tờ/);
+});
+
+test('missing sources for a remote service cancellation checklist still allow factual preparation',async t=>{
+ const state=fixture(t,{body:'Tôi cần kiểm tra việc hủy hợp đồng đặt dịch vụ từ xa, tại Việt Nam. Đã dùng một phần dịch vụ. Cần kiểm tra gì trước?'});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.match(state.replies[0].body,/điều khoản đặt dịch vụ/);
  assert.deepEqual(Array.from(state.replies[0].metadata.sources),[]);
  assert.equal(state.conversation.ai_enabled,true);
 });
