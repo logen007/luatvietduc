@@ -172,6 +172,18 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    const repairPreparation=rentalRepairPreparation(currentQuestion);
    if(practicalPreparation&&!isRepeatedClarification(practicalPreparation,work.previousQuestions))answer=practicalPreparation;
    else if(repairPreparation&&!isRepeatedClarification(repairPreparation,work.previousQuestions))answer=repairPreparation;
+   else if(isRepeatedClarification(answer,work.previousQuestions)){
+    const de=clarificationLanguage(localQuestion)==='de';
+    const asksForSummary=/\b(?:tóm tắt|tổng kết|zusammenfassung|zusammenfassen)\b/iu.test(work.question);
+    if(asksForSummary){
+     answer=de
+      ?'Eine geprüfte Quelle für die erbetenen Schritte fehlt weiterhin. Halten Sie für die weitere Prüfung fest, welche Unterlagen bereits vorliegen und welchen konkreten Nachweis die empfangende Stelle verlangt.'
+      :'Mình vẫn chưa tìm thấy nguồn đã duyệt xác nhận các bước bạn hỏi. Phần cần đối chiếu tiếp là giấy tờ đã có và nội dung cụ thể mà nơi tiếp nhận yêu cầu bổ sung.';
+    }else{
+     const targeted=initial&&!initial.retracted?clarify(initial):null;
+     if(targeted&&!isOpeningClarification(targeted)&&!isRepeatedClarification(targeted,work.previousQuestions))answer=targeted;
+    }
+   }
    console.info('Assistant retained without source',error instanceof Error?reasons[error.message]:'processing-error');
   }else if(unqualifiedAssessment&&!documentMode){
    qualification='needs_details';rag=false;clarification=true;localClarification=true;const local=fallback();clarificationKey=local.key;answer=semanticUnknown?local.text:clarify(local);
