@@ -42,6 +42,8 @@ const contractCancellationStage:Pair=['Bạn đã gửi yêu cầu hủy hợp �
 const hasContractVersionHistory=(text:string)=>/\blich su sua doi hop dong dien tu\b/.test(text)
   &&/\b(?:hai phien ban|phien ban khac nhau|ban hop dong khac nhau)\b/.test(text)
   &&!/\b(?:gia mao|tranh chap|khoi kien)\b/.test(text);
+const drivingLicenceMove=(text:string)=>/\bgiay phep lai xe\b[^.!?\n]*\bchuyen noi cu tru\b/.test(text);
+const residenceAddressCorrection=(text:string)=>/\b(?:dinh chinh|cai chinh|sua)\b[^.!?\n]*\b(?:so nha|dia chi)\b[^.!?\n]*\bgiay xac nhan cu tru\b/.test(text);
 function slotText(slot:Slot,question:string):Pair{
  const text=normalized(question);
  if(slot.key==='country'&&marriageRegistration.test(text))return registrationCountry;
@@ -420,6 +422,14 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
  const receivingCoOwnedDocument=/\b(?:co quan tiep nhan|noi tiep nhan|noi nhan)\b/.test(text)
   &&/\b(?:tai san dong so huu|tai san so huu chung)\b/.test(text)
   &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec|giay chung nhan|van ban thoa thuan|ban an|quyet dinh)\b/.test(text);
+ if(residenceAddressCorrection(text)&&!asked.includes('intake.residence-address-error'))return prompt('intake.residence-address-error',[
+  'Bạn có thể đối chiếu số nhà trên giấy xác nhận cư trú với giấy tờ đang ghi địa chỉ đúng, rồi kiểm tra tên cơ quan đã cấp giấy. Chỗ sai chỉ nằm trên giấy xác nhận hay cả trong dữ liệu nơi cư trú?',
+  'Vergleichen Sie die Hausnummer auf der Wohnsitzbescheinigung mit einem Beleg zur richtigen Adresse und prüfen Sie die ausstellende Stelle. Steht der Fehler nur auf der Bescheinigung oder auch in den Meldedaten?',
+ ]);
+ if(drivingLicenceMove(text)&&!asked.includes('intake.driving-licence-move'))return prompt('intake.driving-licence-move',[
+  'Trước hết, ghi lại nước cấp bằng, hạng bằng và ngày hết hạn. Bạn cần dùng bằng để lái xe, đổi sang bằng của nước nơi ở mới hay bổ sung hồ sơ đã nộp?',
+  'Notieren Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Möchten Sie damit fahren, ihn am neuen Wohnort umtauschen oder bereits eingereichte Unterlagen ergänzen?',
+ ]);
  if(hasContractVersionHistory(text)&&!asked.includes('intake.contract-version-history'))return prompt('intake.contract-version-history',[
   'Trước hết, giữ nguyên cả hai bản và đối chiếu thời điểm gửi, mã phiên bản và thông tin chữ ký nếu có. Bạn có thể lấy nhật ký sửa đổi hoặc lịch sử gửi ký từ nền tảng đã dùng không?',
   'Bewahren Sie zunächst beide Fassungen unverändert auf und vergleichen Sie Versandzeitpunkt, Versionskennung und gegebenenfalls Signaturdaten. Können Sie das Änderungs- oder Signaturprotokoll der verwendeten Plattform abrufen?',
@@ -498,6 +508,40 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
 // A repeated missing slot needs a clearer question, not the same sentence again.
 export function unrepeatedClarification(initial:Clarification,previous:readonly string[],question:string):string{
  const history=previous.map(normalized),state=intakeState(question);
+ const text=normalized(state.text);
+ const latest=normalized(state.text.split('\n').at(-1)||'');
+ const summaryRequested=/\b(?:tom tat|zusammenfassung)\b/.test(latest);
+ const locale=german(question)?1:0;
+ if(initial.key!=='intake.residence-address-error'&&residenceAddressCorrection(text)){
+  const verify:Pair=[
+   'Đối chiếu số nhà và ngày ghi nhận địa chỉ trên giấy xác nhận với giấy tờ thể hiện địa chỉ đúng. Bạn có thể tự so sánh, không cần gửi ảnh hay địa chỉ đầy đủ.',
+   'Vergleichen Sie Hausnummer und Erfassungsdatum auf der Bescheinigung mit einem Beleg zur richtigen Adresse. Sie brauchen weder Bilder noch die vollständige Adresse zu senden.',
+  ];
+  const receiver:Pair=[
+   'Hãy hỏi cơ quan đã cấp giấy xem dữ liệu cư trú cũng sai số nhà hay chỉ sai trên giấy. Dữ kiện đó giúp xác định cần đề nghị sửa dữ liệu hay xin giấy xác nhận đã chỉnh.',
+   'Fragen Sie die ausstellende Stelle, ob die Hausnummer auch in den Meldedaten falsch ist. Davon hängt ab, ob die Daten berichtigt oder eine korrigierte Bescheinigung benötigt werden.',
+  ];
+  const summary:Pair=[
+   'Bước đầu là đối chiếu số nhà trên giấy với thông tin địa chỉ đúng. Việc còn cần xác minh với cơ quan cấp là số nhà trong dữ liệu cư trú có bị sai hay không.',
+   'Vergleichen Sie zuerst die Hausnummer mit der richtigen Adresse. Klären Sie mit der ausstellenden Stelle, ob auch die Meldedaten fehlerhaft sind.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(verify[locale]))?receiver[locale]:verify[locale];
+ }
+ if(initial.key!=='intake.driving-licence-move'&&drivingLicenceMove(text)){
+  const verify:Pair=[
+   'Ở nước cấp bằng, kiểm tra hạng bằng và ngày hết hạn. Ở nước nơi ở mới, xác minh riêng yêu cầu sử dụng hoặc đổi bằng với cơ quan tiếp nhận hồ sơ.',
+   'Prüfen Sie im Ausstellungsland Führerscheinklasse und Ablaufdatum. Klären Sie am neuen Wohnort gesondert bei der zuständigen Stelle, welche Regeln für Nutzung oder Umtausch gelten.',
+  ];
+  const receiver:Pair=[
+   'Nếu nơi tiếp nhận yêu cầu đối chiếu, hãy hỏi họ cần xem bằng gốc hay cần xác nhận bổ sung từ cơ quan đã cấp bằng.',
+   'Wenn die empfangende Stelle einen Abgleich verlangt, fragen Sie nach dem Original oder einer zusätzlichen Bestätigung der ausstellenden Behörde.',
+  ];
+  const summary:Pair=[
+   'Bước đầu là kiểm tra nước cấp, hạng bằng và hạn dùng. Dữ kiện cần xác minh tiếp là nơi tiếp nhận yêu cầu gì cho mục đích sử dụng hoặc đổi bằng của bạn.',
+   'Prüfen Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Klären Sie danach, welche Nachweise die zuständige Stelle für Nutzung oder Umtausch verlangt.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(verify[locale]))?receiver[locale]:verify[locale];
+ }
  if(initial.key!=='intake.contract-version-history'&&hasContractVersionHistory(normalized(state.text))){
   const language=german(question)?1:0;
   const nextStep:Pair=[

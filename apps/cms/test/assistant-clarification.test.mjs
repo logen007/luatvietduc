@@ -380,3 +380,12 @@ test('electronic contract version mismatch asks for evidence of changes', () => 
  assert.match(result.text, /giữ nguyên cả hai bản.*nhật ký sửa đổi/);
  assert.notEqual(intakeClarification(question, [result.key])?.key, result.key);
 });
+
+test('residence document and licence questions ask about the document the customer named', () => {
+ const address = 'Tôi cần đính chính số nhà đã ghi sai trên giấy xác nhận cư trú tại Đức. Địa chỉ thực tế không thay đổi.';
+ const licence = 'Tôi cần xác minh giấy phép lái xe khi chuyển nơi cư trú. Bằng do Đức cấp và còn hạn.';
+ assert.equal(intakeClarification(address)?.key, 'intake.residence-address-error');
+ assert.match(intakeClarification(address)?.text, /chỉ nằm trên giấy xác nhận hay cả trong dữ liệu/);
+ assert.equal(intakeClarification(licence)?.key, 'intake.driving-licence-move');
+ assert.match(intakeClarification(licence)?.text, /để lái xe, đổi sang bằng/);
+});
