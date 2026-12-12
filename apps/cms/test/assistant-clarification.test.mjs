@@ -622,3 +622,14 @@ test('marriage record copy preparation distinguishes finding the record from tra
  assert.equal(isPublicSourceLookup(translation),true);
  assert.match(documentEvidencePreparation(translation),/Hỏi nơi nhận.*hình thức bản dịch/);
 });
+
+test('a refund-office summary follows an earlier summary with a concrete verification step', () => {
+ const opening='Tôi cần kiểm tra cơ quan tiếp nhận hồ sơ hoàn thuế, tại Đức. Người nộp đã đổi nơi cư trú.';
+ const request=opening+'\nTóm tắt giúp bước đầu tiên và dữ kiện còn thiếu.';
+ const fallback={key:'goal',text:clarificationText('goal',request)};
+ const first=unrepeatedClarification(fallback,[],request);
+ const next=unrepeatedClarification(fallback,[first],request);
+ assert.match(first,/xác định kỳ thuế/);
+ assert.match(next,/biên nhận.*thông báo chuyển hồ sơ/);
+ assert.notEqual(next,first);
+});

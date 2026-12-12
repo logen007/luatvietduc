@@ -63,6 +63,10 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const translatorSignature=/\b(?:xac nhan|chung thuc) chu ky nguoi dich\b/;
  const comparesTranslationServices=/\b(?:phan biet|so sanh|khac nhau)\b/.test(currentMatter)
   &&contractNotarization.test(currentMatter)&&translatorSignature.test(currentMatter);
+ const administrativePlaceChange=/\b(?:dia danh hanh chinh|don vi hanh chinh|ten (?:dia danh|xa|phuong|huyen))\b/;
+ const renamedPlace=/\b(?:doi ten|sap nhap|sap xep|thay doi ten)\b/;
+ const requiresRenamedPlace=administrativePlaceChange.test(currentMatter)&&renamedPlace.test(currentMatter)
+  &&/\b(?:giay to|ho so|giay chung nhan)\b/.test(currentMatter);
  const witnesses=/\b(?:lam chung|nhan chung|zeug\w*)\b/;
  const wills=/\b(?:di chuc|testament\w*)\b/;
  const requiresWillWitness=witnesses.test(activeText)&&wills.test(activeText);
@@ -87,6 +91,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    &&(!requiresAuthorityAfterDeath||estateAuthority.test(text)&&death.test(text)&&authorityAfterDeath.test(text))
    &&(!comparesEstateCosts||estatePreservationCost.test(text)&&deceasedObligation.test(text))
    &&(!comparesTranslationServices||contractNotarization.test(text)&&translatorSignature.test(text))
+   &&(!requiresRenamedPlace||administrativePlaceChange.test(text)&&renamedPlace.test(text))
    &&(!requiresWillWitness||witnesses.test(text)&&wills.test(text))
    &&(!requiresEnrollmentRecord||enrollmentRecord.test(text))
    &&(!requiresEnrollmentExtract||birthExtract.test(text)&&enrollment.test(text))

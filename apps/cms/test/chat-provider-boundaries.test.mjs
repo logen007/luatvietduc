@@ -536,3 +536,15 @@ test('proxy filing follow-ups reject payroll-only authorization rows',async t=>{
  paragraphIndex=2;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });
+
+test('renamed administrative places need evidence about the rename rather than general ID corrections',async t=>{
+ const question='Tôi cần sửa địa danh hành chính đã đổi tên trong giấy tờ. Thông tin đúng ở thời điểm cấp.';
+ const general='Nếu dữ liệu nguồn chưa đúng thì cần đối chiếu thông tin trên thẻ căn cước.';
+ const relevant='Cần đối chiếu địa danh hành chính ghi trên giấy tờ với tên sau khi sáp nhập.';
+ const source={...evidence[0],text:general+'\n\n'+relevant};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});

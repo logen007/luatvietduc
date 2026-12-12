@@ -829,6 +829,10 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Bước đầu là xác định kỳ thuế và hồ sơ đã nộp hay chưa. Dữ kiện còn thiếu là cơ quan nào đang giữ hồ sơ hoặc nơi nào xác nhận tiếp nhận hồ sơ mới sau khi đổi nơi cư trú.',
    'Klären Sie zuerst den Steuerzeitraum und ob der Antrag bereits eingereicht ist. Offen ist, welche Stelle ihn derzeit bearbeitet oder nach dem Umzug einen neuen Antrag annimmt.',
   ];
+  if(history.includes(normalized(summary[locale])))return [
+   'Nếu đã nộp, kiểm tra tên cơ quan trên biên nhận và có thông báo chuyển hồ sơ hay chưa. Nếu chưa nộp, hỏi nơi tiếp nhận dự kiến, nêu kỳ thuế và thời điểm đổi nơi cư trú. Chưa có nguồn đã duyệt xác nhận cơ quan cụ thể cho hồ sơ này.',
+   'Falls der Antrag schon eingereicht ist, prüfen Sie die Stelle auf der Eingangsbestätigung und ob eine Weiterleitung mitgeteilt wurde. Andernfalls fragen Sie bei der vorgesehenen Stelle unter Angabe des Steuerzeitraums und des Umzugsdatums nach. Eine geprüfte Quelle zur konkreten Zuständigkeit liegt nicht vor.',
+  ][locale];
   return summaryRequested||history.includes(normalized(newFiling[locale]))?summary[locale]:history.includes(normalized(receipt[locale]))?newFiling[locale]:receipt[locale];
  }
  if(initial.key!=='intake.married-surname-change'&&marriedSurnameChange(text)){
