@@ -510,9 +510,11 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bphieu hen\b/.test(latest))return 'Kiểm tra tên đơn vị, ngày và mục đích ghi trên phiếu hẹn điện tử. Nếu chưa thấy tên thủ tục, dùng thông tin liên hệ trên phiếu để hỏi cuộc hẹn có dành cho người thân đăng ký địa chỉ mới không.';
   return 'Trước hết, xác định người thân sẽ ở địa chỉ nào và từ ngày nào. Nếu dự định ở cùng gia đình, ghi lại ai có thể xác nhận việc ở tại địa chỉ đó để hỏi nơi tiếp nhận cần giấy tờ gì. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
- if(hostedAddressEvidence(text)&&(followup||hostedAddressEvidence(latest)||/\b(?:phieu hen|noi tiep nhan)\b/.test(latest))){
+ if(hostedAddressEvidence(text)&&(followup||hostedAddressEvidence(latest)||/\b(?:phieu hen|noi tiep nhan|tu kiem tra)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là xem phiếu hẹn ghi đơn vị tiếp nhận, ngày hẹn và mục đích gì. Còn cần hỏi đơn vị đó họ muốn đối chiếu giấy tờ nào khi bạn ở nhờ và không có hợp đồng thuê. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   if(/\bphieu hen\b/.test(latest))return 'Nếu phiếu hẹn chỉ ghi ngày, dùng thông tin đơn vị trên phiếu để hỏi tên thủ tục và giấy họ cần đối chiếu. Nêu rõ bạn ở nhờ và không có hợp đồng thuê, rồi hỏi họ chấp nhận xác nhận nào của người cho ở nhờ. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+  if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể tự ghi ngày bắt đầu ở nhờ, loại giấy nào có ghi địa chỉ và ai có thể xác nhận việc bạn ở đó. Chỉ cần mô tả loại giấy và dữ kiện còn thiếu, không cần gửi địa chỉ đầy đủ hoặc ảnh.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Xem giấy hoặc xác nhận đang có ghi địa chỉ nào, có tên người ở và thời điểm bắt đầu ở hay không. Hỏi nơi tiếp nhận họ cần người cho ở nhờ xác nhận thêm mục nào.';
   if(followup)return 'Trước hết, xác định nơi tiếp nhận và giấy cần chứng minh địa chỉ. Sau đó, hỏi họ người cho ở nhờ cần xác nhận nội dung gì và bạn có thể nộp xác nhận đó theo hình thức nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
   return 'Ghi lại địa chỉ đang ở, ngày bắt đầu ở và thông tin trên phiếu hẹn nếu có. Hỏi nơi tiếp nhận họ yêu cầu chứng minh điều gì về địa chỉ và chấp nhận xác nhận nào từ người cho ở nhờ. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cụ thể.';
  }
@@ -633,9 +635,12 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\btom tat\b/.test(latest))return 'Bước đầu là kiểm tra bản chụp có đủ nội dung ở cả hai mặt hay chưa. Còn cần xác minh khi nào có thể đối chiếu với bản gốc và nơi nhận yêu cầu dạng bản sao nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản chụp hiện có có thể dùng thay bản gốc trong trường hợp này.';
   return 'Đối chiếu nội dung ở cả hai mặt để xác định bản sao đang thiếu gì. Nếu chỉ còn bản chụp, hỏi nơi nhận họ cần bản sao đủ hai mặt hay cần đối chiếu bản gốc. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản chụp hiện có đáp ứng yêu cầu của nơi nhận.';
  }
- if(addressHistoryEvidence(text)&&(addressHistoryEvidence(latest)||followup||/\b(?:ban dich|yeu cau bo sung|buoc tiep theo)\b/.test(latest))){
+ if(addressHistoryEvidence(text)&&(addressHistoryEvidence(latest)||followup||/\b(?:ban dich|yeu cau bo sung|buoc tiep theo|tu kiem tra)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi lại địa chỉ và mốc thời gian cần xác minh. Còn cần hỏi nơi tiếp nhận họ muốn đối chiếu giấy tờ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   if(/\bban dich\b/.test(latest))return 'Hỏi nơi nhận họ cần dịch giấy nào, sang ngôn ngữ nào và chấp nhận bản dịch theo hình thức nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể của nơi nhận.';
+  if(/\b(?:hai buoc|theo thu tu)\b/.test(latest)&&/\bchuyen khoi dia chi cu\b/.test(text))return '1. Ghi mốc chuyển đi và xác định ai đang giữ biên bản bàn giao. 2. Hỏi nơi tiếp nhận họ muốn xác minh ngày chuyển đi hay việc bàn giao nhà, rồi hỏi người giữ biên bản có thể cung cấp thông tin nào.';
+  if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest)&&/\bchuyen khoi dia chi cu\b/.test(text))return 'Bạn có thể so ngày chuyển đi với lịch hẹn bàn giao, tin nhắn và giấy đang có. Ghi rõ nguồn của từng mốc ngày và mục còn thiếu, không cần gửi địa chỉ hay ảnh.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest)&&/\bchuyen khoi dia chi cu\b/.test(text))return 'Nếu có, đối chiếu lịch hẹn bàn giao, tin nhắn xác nhận và giấy ghi địa chỉ mới. Hỏi người đang giữ biên bản bàn giao họ có thể xác nhận ngày ghi trên biên bản không.';
   if(/\b(?:chuyen khoi dia chi cu|yeu cau bo sung)\b/.test(text))return 'Kiểm tra đúng thông báo bổ sung và đơn vị gửi. Ghi lại địa chỉ cũ, ngày chuyển đi và giấy bàn giao đang do ai giữ để hỏi nơi nhận cần đối chiếu gì. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy bàn giao có đủ hay không.';
   if(/\b(?:hai buoc|theo thu tu)\b/.test(latest))return '1. Lập danh sách địa chỉ đã đăng ký và ghi khoảng thời gian cần xác minh ở mỗi nơi. 2. Hỏi nơi nhận họ cần xác nhận cả quá trình hay chỉ một giai đoạn, rồi hỏi nơi quản lý hồ sơ xem dữ liệu hiện có bao phủ những mốc nào.';
   if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể so cách ghi địa chỉ, mốc bắt đầu và kết thúc giữa các giấy đang có để xem giai đoạn nào còn thiếu. Nếu hỏi tiếp ở đây, chỉ cần mô tả khoảng thời gian bị thiếu và loại giấy đang có. Bạn không cần gửi địa chỉ đầy đủ hoặc ảnh giấy tờ.';
@@ -678,10 +683,12 @@ export function documentEvidencePreparation(question:string):string|null{
    ?'Xác định trước người thừa kế cần ký giấy nào và việc nào muốn thực hiện thông qua người đại diện. Sau đó hỏi nơi giữ hồ sơ họ chấp nhận hình thức xác nhận chữ ký hoặc ủy quyền nào khi người thừa kế ở nước ngoài. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ cụ thể.'
    :'Mình chưa tìm thấy nguồn đã duyệt cho danh sách giấy tờ. Để chuẩn bị, hãy ghi lại giấy tờ chứng minh quan hệ thừa kế đang có, nơi đang xử lý hồ sơ và việc người thừa kế muốn thực hiện từ nước ngoài.';
  }
- if(overpaymentReceiptEvidence(text)&&(followup||overpaymentReceiptEvidence(latest)||/\buy quyen\b/.test(latest))){
+ if(overpaymentReceiptEvidence(text)&&(followup||overpaymentReceiptEvidence(latest)||/\b(?:uy quyen|tu kiem tra)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu kỳ thuế, ngày và số tiền trên biên nhận. Còn cần xác minh hồ sơ quản lý có ghi khoản nộp thừa của cùng kỳ hay không. Mình chưa tìm thấy nguồn đã duyệt xác nhận giá trị của biên nhận cho việc này.';
   if(/\b(?:mau uy quyen|chua ky)\b/.test(latest))return 'Hỏi nơi đang quản lý hồ sơ mẫu đó cho phép người thân chỉ nộp giấy hay cả yêu cầu đối chiếu và nhận kết quả, ai cần ký và họ tiếp nhận theo hình thức nào. Giữ riêng thông tin về kỳ thuế và số tiền trên biên nhận.';
   if(/\buy quyen\b/.test(latest))return 'Trước khi làm giấy ủy quyền, hỏi nơi quản lý hồ sơ người thân có thể thay bạn yêu cầu kiểm tra khoản nộp thừa hay chỉ nộp giấy. Nêu rõ hiện bạn chỉ còn biên nhận để họ cho biết cần đối chiếu thêm chứng từ gì.';
+  if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể tự ghi kỳ thuế, ngày nộp, số tiền và nội dung trên biên nhận. Tách riêng mục biên nhận có ghi và mục chỉ thể hiện trên thông báo nộp thừa nếu có. Không cần gửi mã số thuế hoặc ảnh.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đối chiếu biên nhận với thông báo hoặc sổ ghi nhận khoản nộp thừa nếu bạn có. Kiểm tra cả hai nói đến cùng kỳ thuế và cùng khoản tiền hay không.';
   return followup
    ?'Trước hết, ghi kỳ thuế, số tiền và ngày nộp trên biên nhận. Sau đó xác minh với nơi quản lý hồ sơ xem họ có thông tin đối chiếu về khoản nộp thừa của cùng kỳ hay không. Mình chưa tìm thấy nguồn đã duyệt xác nhận biên nhận hiện có đủ cho việc bạn hỏi.'
    :'Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp. Bạn có thể dùng biên nhận để xác định khoản tiền, ngày nộp và kỳ thuế nếu có ghi, rồi hỏi nơi quản lý hồ sơ cần đối chiếu thêm chứng từ nào về khoản nộp thừa.';
