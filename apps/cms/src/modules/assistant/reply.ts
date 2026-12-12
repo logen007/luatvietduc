@@ -61,6 +61,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
  const intake=currentIntakeContext(localQuestion);
  const sourceLookup=work.consented&&isPublicSourceLookup(questionWithHistory(work.intakeQuestion,work.context));
  const initial=sourceLookup?null:intakeClarification(localQuestion,work.clarificationKeys,work.intakeAnswers);
+ const asksForSummary=/\b(?:tóm tắt|tổng kết|zusammenfassung|zusammenfassen)\b/iu.test(work.question);
  const clarify=(value:{key:string;text:string})=>unrepeatedClarification(value,work.previousQuestions,localQuestion);
  // The local catalogue is a structured fact check, not the boundary of what
  // customers can ask. Unknown meaningful requests need contextual assessment.
@@ -119,7 +120,11 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
     clarification=true;localClarification=true;assessed=true;rag=false;
     const detail=assessment.detail||'goal';clarificationKey=required?.key||'intake.'+detail;
     const followup=required||{key:clarificationKey,text:clarificationText(detail,question)};
-    const proposed=assessment.question;answer=proposed&&!isRepeatedClarification(proposed,[...work.previousQuestions,followup.text])?proposed:clarify(followup);
+    const proposed=assessment.question;
+    const contextual=clarify(followup);
+    const hasContextualSummary=asksForSummary&&contextual!==followup.text&&!/[?？]/.test(contextual)
+     &&!isRepeatedClarification(contextual,work.previousQuestions);
+    answer=!hasContextualSummary&&proposed&&!isRepeatedClarification(proposed,[...work.previousQuestions,followup.text])?proposed:contextual;
    }else{
    if(!await admitReady())return;
    const citations=work.previousAnswer?.metadata?.sources;
@@ -174,7 +179,6 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    else if(repairPreparation&&!isRepeatedClarification(repairPreparation,work.previousQuestions))answer=repairPreparation;
    else if(isRepeatedClarification(answer,work.previousQuestions)){
     const de=clarificationLanguage(localQuestion)==='de';
-    const asksForSummary=/\b(?:tóm tắt|tổng kết|zusammenfassung|zusammenfassen)\b/iu.test(work.question);
     if(asksForSummary){
      answer=de
       ?'Eine geprüfte Quelle für die erbetenen Schritte fehlt weiterhin. Halten Sie für die weitere Prüfung fest, welche Unterlagen bereits vorliegen und welchen konkreten Nachweis die empfangende Stelle verlangt.'
