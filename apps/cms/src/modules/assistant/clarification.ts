@@ -205,6 +205,32 @@ export function electronicCopyPreparation(question:string):string|null{
  return 'Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp về bản sao hợp đồng này. Trước tiên, bạn có thể tìm email xác nhận hoặc tài khoản trên nền tảng ký để kiểm tra còn tải được tệp đã ký hay không. Nếu không tải được, hãy ghi lại mã giao dịch hoặc ngày ký để hỏi bên đã gửi yêu cầu ký. Bạn vẫn truy cập được email hoặc tài khoản dùng để ký không?';
 }
 
+const isChecklistFollowup=(latest:string)=>/\b(?:giay to (?:nao|gi) can doi chieu|du kien (?:co the|can) doi chieu|tom tat (?:giup )?buoc dau tien)\b/.test(latest);
+const isWorkScheduleComparison=(scheduleRequest:string)=>
+ /\b(?:phan biet|so sanh|khac nhau)\b/.test(scheduleRequest)
+  &&/\b(?:doi|thay doi) ca lam\b/.test(scheduleRequest)&&/\bthoi gio lam viec\b/.test(scheduleRequest)
+  &&!/\b(?:tu choi|khieu nai|tranh chap|danh gia ho so)\b/.test(scheduleRequest);
+export function workSchedulePreparation(question:string):string|null{
+ const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
+ const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
+ if(state.topic?.id!=='work'||!countryState(state.countryText).known
+  ||!isWorkScheduleComparison(text)||!isChecklistFollowup(latest))return null;
+ return 'Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp. Bạn có thể đối chiếu giờ bắt đầu, giờ kết thúc và tổng số giờ mỗi tuần trong lịch cũ và lịch mới với mục thời giờ làm việc trong hợp đồng hoặc phụ lục. Thông báo mới chỉ đổi khung giờ của ca hay còn đổi tổng số giờ làm việc?';
+}
+
+function residenceReplacement(request:string,context:string){
+ return /\b(?:cap lai|doi|thay|dinh chinh|cap nhat)\b[^.!?]*\b(?:the|giay(?: to)?) cu tru\b/.test(request)
+  &&/\b(?:bi hong|bi mat|ghi sai|sai thong tin|doi ten|doi ho ten)\b/.test(request)
+  &&!/\b(?:bi tu choi|khieu nai|tranh chap|ho so cua toi)\b/.test(context);
+}
+export function residenceNameChangePreparation(question:string):string|null{
+ const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
+ const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
+ if(state.topic?.id!=='residence'||!countryState(state.countryText).known
+  ||!isChecklistFollowup(latest)||!residenceReplacement(text,text)||!/\b(?:doi ten|doi ho ten)\b/.test(text))return null;
+ return 'Mình chưa tìm thấy nguồn đã duyệt cho thứ tự cập nhật giấy tờ trong trường hợp này. Để chuẩn bị, bạn có thể đối chiếu họ tên trên quyết định đổi tên, hộ chiếu hiện tại và giấy tờ cư trú. Hãy ghi lại giấy tờ nào còn tên cũ để hỏi nơi tiếp nhận cần cập nhật giấy tờ nào trước.';
+}
+
 // Public document requirements can be looked up once the place is known.
 // Personal disputes and requests for a case determination still use intake.
 export function isPublicSourceLookup(question:string){
@@ -240,12 +266,9 @@ export function isPublicSourceLookup(question:string){
   &&/\b(?:o nuoc khac|o nuoc ngoai|khong the ve)\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap|ket luan vu viec)\b/.test(latest);
  if(absentHeirChecklist&&countryState(state.countryText).known)return true;
- const checklistFollowup=/\b(?:giay to (?:nao|gi) can doi chieu|du kien (?:co the|can) doi chieu|tom tat (?:giup )?buoc dau tien)\b/.test(latest);
+ const checklistFollowup=isChecklistFollowup(latest);
  const scheduleRequest=checklistFollowup&&state.topic?.id==='work'?text:latest;
- const workScheduleComparison=/\b(?:phan biet|so sanh|khac nhau)\b/.test(scheduleRequest)
-  &&/\b(?:doi|thay doi) ca lam\b/.test(scheduleRequest)&&/\bthoi gio lam viec\b/.test(scheduleRequest)
-  &&!/\b(?:tu choi|khieu nai|tranh chap|danh gia ho so)\b/.test(scheduleRequest);
- if(workScheduleComparison&&countryState(state.countryText).known)return true;
+ if(isWorkScheduleComparison(scheduleRequest)&&countryState(state.countryText).known)return true;
  if(remoteCancellationChecklist(text,latest)&&countryState(state.countryText).known)return true;
  if(state.topic?.id==='contract'&&electronicCopyChecklist(text,latest)&&countryState(state.countryText).known)return true;
  const birthRecordCorrection=/\b(?:bo sung|dinh chinh|cai chinh)\b[^.!?]*\b(?:giay khai sinh|ho tich)\b/.test(latest)
@@ -253,10 +276,7 @@ export function isPublicSourceLookup(question:string){
   &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(latest);
  if(birthRecordCorrection&&countryState(state.countryText).known)return true;
  const residenceRequest=checklistFollowup&&state.topic?.id==='residence'?text:latest;
- const residenceReplacement=/\b(?:cap lai|doi|thay|dinh chinh|cap nhat)\b[^.!?]*\b(?:the|giay(?: to)?) cu tru\b/.test(residenceRequest)
-  &&/\b(?:bi hong|bi mat|ghi sai|sai thong tin|doi ten|doi ho ten)\b/.test(residenceRequest);
- if(residenceReplacement&&countryState(state.countryText).known
-  &&!/\b(?:bi tu choi|khieu nai|tranh chap|ho so cua toi)\b/.test(text))return true;
+ if(residenceReplacement(residenceRequest,text)&&countryState(state.countryText).known)return true;
  const checklist=/\b(?:giay(?: to)? gi|giay to nao|can (?:gi|mang|nop|xuat trinh|khai)|tu khi nao|thoi diem nao|(?:lam|nop|den) o dau|o dau|mat bao lau|ai co the|nho (?:nguoi than|nguoi khac) (?:di )?(?:nop|nhan)|unterlagen|dokumente|welche|ab wann)\b/;
  return countryState(state.countryText).known
   &&/\b(?:cong chung|chung thuc|sao y|mo tai khoan|giay khai sinh|cap doi the can cuoc|doi the can cuoc|ket hon|beglaubigung|kontoeroffnung)\b/.test(text)

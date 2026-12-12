@@ -588,3 +588,23 @@ test('an electronic contract copy follow-up offers factual retrieval steps when 
  assert.match(state.replies[0].body,/nền tảng ký/);
  assert.deepEqual(Array.from(state.replies[0].metadata.sources),[]);
 });
+
+test('work schedule comparison follow-up gives an actionable check when approved sources are missing',async t=>{
+ const state=fixture(t,{body:'Hãy chỉ cho tôi dữ kiện có thể đối chiếu mà không gửi ảnh giấy tờ cá nhân.',previous:[{
+  role:'user',body:'Tôi cần phân biệt thay đổi ca làm với thay đổi thời giờ làm việc theo hợp đồng, ở Việt Nam. Ca mới được báo bằng tin nhắn.',metadata:{aiConsent:{version:CONSENT_VERSION}},
+ }]});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.match(state.replies[0].body,/lịch cũ và lịch mới/);
+ assert.deepEqual(Array.from(state.replies[0].metadata.sources),[]);
+});
+
+test('residence name-change follow-up offers a document comparison without guessing the filing sequence',async t=>{
+ const state=fixture(t,{body:'Tôi chưa cần gặp chuyên viên; chỉ hỏi giấy tờ nào cần đối chiếu.',previous:[{
+  role:'user',body:'Tôi cần cập nhật giấy tờ cư trú khi đổi tên, ở Việt Nam. Đã có quyết định đổi tên nhưng chưa đổi hộ chiếu.',metadata:{aiConsent:{version:CONSENT_VERSION}},
+ }]});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.match(state.replies[0].body,/đối chiếu họ tên trên quyết định đổi tên, hộ chiếu hiện tại và giấy tờ cư trú/);
+ assert.deepEqual(Array.from(state.replies[0].metadata.sources),[]);
+});
