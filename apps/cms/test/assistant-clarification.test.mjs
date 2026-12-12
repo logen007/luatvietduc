@@ -537,3 +537,28 @@ test('a one-sided copy summary keeps the original and the two sides in view', ()
  assert.match(documentEvidencePreparation(followup),/cả hai mặt.*đối chiếu với bản gốc/);
  assert.equal(documentEvidencePreparation(followup+'\nTôi muốn khiếu nại quyết định.'),null);
 });
+
+test('a marital-status certificate follow-up keeps the requested time period', () => {
+ const opening = 'Tôi cần xin xác nhận tình trạng hôn nhân cho giai đoạn từng ở nước ngoài, tại Việt Nam.';
+ const added = opening+'\nYêu cầu bổ sung do đơn vị xử lý trực tuyến gửi. Bước tiếp theo nên kiểm tra gì?';
+ assert.equal(intakeClarification(opening).key,'intake.marital-status-period');
+ assert.equal(isPublicSourceLookup(added),true);
+ assert.match(documentEvidencePreparation(added),/giai đoạn cư trú.*đúng đơn vị đã gửi yêu cầu/);
+ assert.match(documentEvidencePreparation(added+'\nTóm tắt giúp bước đầu tiên.'),/tháng, năm bắt đầu và kết thúc/);
+});
+
+test('income evidence found after filing distinguishes the filing year from the income year', () => {
+ const opening = 'Tôi cần bổ sung chứng từ thu nhập phát hiện sau quyết toán, ở một nước chưa xác định. Khoản bổ sung phát sinh ở một năm khác.';
+ const followup = opening+'\nTôi đã xác định được nơi xử lý là Việt Nam. Với trường hợp vừa nói, thông tin nào còn cần làm rõ?';
+ assert.equal(isPublicSourceLookup(opening),false);
+ assert.equal(isPublicSourceLookup(followup),true);
+ assert.match(documentEvidencePreparation(followup),/năm phát sinh thu nhập, năm của hồ sơ đã quyết toán và nơi đang xử lý/);
+});
+
+test('a later translation appendix can be checked without asking for document images', () => {
+ const opening = 'Tôi cần kiểm tra việc đính lại trang phụ lục bản dịch, ở Việt Nam. Phụ lục được cấp sau bản chính.';
+ const followup = opening+'\nTôi muốn tự kiểm tra trước. Hãy chỉ cho tôi dữ kiện có thể đối chiếu mà không gửi ảnh giấy tờ cá nhân.';
+ assert.equal(isPublicSourceLookup(followup),true);
+ assert.match(documentEvidencePreparation(followup),/mã tài liệu và số trang.*không cần gửi ảnh/);
+ assert.equal(documentEvidencePreparation(followup+'\nTôi muốn khiếu nại.'),null);
+});

@@ -275,6 +275,16 @@ const incompleteCopyEvidence=(text:string)=>/\bban sao\b/.test(text)
  &&/\b(?:chi co mot mat|thieu mot mat)\b/.test(text)
  &&/\b(?:hai mat|ca hai mat)\b/.test(text);
 
+const maritalStatusPeriod=(text:string)=>/\b(?:xac nhan|chung nhan) tinh trang hon nhan\b/.test(text)
+  &&/\b(?:giai doan|thoi gian|tung o nuoc ngoai)\b/.test(text)
+  &&!/\b(?:khieu nai|tranh chap|tu choi cap|ket luan vu viec)\b/.test(text);
+
+const incomeEvidenceAfterFiling=(text:string)=>/\b(?:bo sung|phat hien)\b/.test(text)
+ &&/\bchung tu thu nhap\b/.test(text)&&/\bsau (?:khi )?quyet toan\b/.test(text);
+
+const translationAppendixEvidence=(text:string)=>/\b(?:phu luc ban dich|phu luc cua ban dich)\b/.test(text)
+ &&/\b(?:dinh lai|dinh kem|cap sau)\b/.test(text);
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
@@ -293,6 +303,18 @@ export function documentEvidencePreparation(question:string):string|null{
   return followup
    ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
    :'Bạn có thể xác định cơ quan cấp và tệp điện tử gốc có chữ ký số. Hỏi nơi nhận họ muốn kiểm tra tệp gốc bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách chứng nhận cụ thể.';
+ }
+ if(translationAppendixEvidence(text)&&(followup||translationAppendixEvidence(latest)||/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu mã tài liệu, ngày cấp và số trang để xác định phụ lục đi cùng bản dịch nào. Còn cần xác minh nơi tiếp nhận yêu cầu nộp riêng hay nộp lại nguyên bộ. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách đính phụ lục trong hồ sơ này.';
+  return 'So ngày cấp, mã tài liệu và số trang trên bản dịch với phụ lục. Kiểm tra xem phụ lục có ghi rõ nó bổ sung cho bản nào, rồi hỏi nơi nhận cần nộp riêng hay nộp lại nguyên bộ. Bạn có thể tự đối chiếu các mục này mà không cần gửi ảnh. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách nộp cụ thể.';
+ }
+ if(incomeEvidenceAfterFiling(text)&&(followup||/\b(?:chung tu thu nhap|noi xu ly|truong hop vua noi|thong tin nao con can)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu năm ghi trên chứng từ với năm của hồ sơ đã quyết toán. Còn cần làm rõ loại thu nhập, nơi phát sinh và cơ quan đang xử lý hồ sơ. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách xử lý cụ thể.';
+  return 'Ghi riêng năm phát sinh thu nhập, năm của hồ sơ đã quyết toán và nơi đang xử lý hồ sơ. Sau đó đối chiếu loại chứng từ và hỏi nơi xử lý họ cần kiểm tra hồ sơ của năm nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận thủ tục cụ thể.';
+ }
+ if(maritalStatusPeriod(text)&&(followup||/\b(?:noi xu ly|yeu cau bo sung|buoc tiep theo|noi mieng)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là liệt kê từng nơi cư trú cùng tháng, năm bắt đầu và kết thúc. Còn cần xác minh giấy phải bao quát giai đoạn nào và đơn vị tiếp nhận muốn đối chiếu gì. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+  return 'Đối chiếu từng giai đoạn cư trú với khoảng thời gian mà hồ sơ cần xác nhận. Nếu yêu cầu bổ sung chưa rõ, hỏi đúng đơn vị đã gửi yêu cầu để xác nhận mốc thời gian và giấy tờ cần đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
  if(incompleteCopyEvidence(text)&&/\b(?:ban sao|ban chup|ban goc|tom tat)\b/.test(latest)){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là kiểm tra bản chụp có đủ nội dung ở cả hai mặt hay chưa. Còn cần xác minh khi nào có thể đối chiếu với bản gốc và nơi nhận yêu cầu dạng bản sao nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản chụp hiện có có thể dùng thay bản gốc trong trường hợp này.';
@@ -366,7 +388,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text))&&documentEvidencePreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;
@@ -575,10 +597,7 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
   'Bạn có thể ghi lại phần tên bị sai trên giấy kết hôn và đối chiếu với hộ chiếu hoặc giấy khai sinh. Nơi tiếp nhận đã cho biết có cần bản chính giấy kết hôn để kiểm tra không? Bạn chỉ cần mô tả chỗ sai, không cần gửi tên đầy đủ.',
   'Notieren Sie, welcher Teil des Namens in der Heiratsurkunde abweicht, und vergleichen Sie ihn mit dem Pass oder der Geburtsurkunde. Hat die zuständige Stelle gesagt, ob sie das Original benötigt? Sie brauchen den vollständigen Namen nicht mitzuteilen.',
  ]);
- const maritalStatusPeriod=/\b(?:xac nhan|chung nhan) tinh trang hon nhan\b/.test(text)
-  &&/\b(?:giai doan|thoi gian|tung o nuoc ngoai)\b/.test(text)
-  &&!/\b(?:khieu nai|tranh chap|tu choi cap|ket luan vu viec)\b/.test(text);
- if(maritalStatusPeriod&&!asked.includes('intake.marital-status-period'))return prompt('intake.marital-status-period',[
+ if(maritalStatusPeriod(text)&&!asked.includes('intake.marital-status-period'))return prompt('intake.marital-status-period',[
   'Bạn hãy ghi lại từng giai đoạn cư trú và nơi cư trú tương ứng. Nơi nhận hồ sơ yêu cầu giấy xác nhận tình trạng hôn nhân bao quát từ tháng, năm nào đến tháng, năm nào? Nếu họ chưa nêu, bạn có thể hỏi yêu cầu này trước khi liên hệ nơi cấp giấy.',
   'Listen Sie die Wohnsitzzeiträume und die jeweiligen Wohnorte auf. Von welchem Monat und Jahr bis zu welchem Monat und Jahr soll der Familienstand nach Angaben der Empfangsstelle bescheinigt werden? Falls das noch offen ist, fragen Sie zunächst dort nach.',
  ]);
