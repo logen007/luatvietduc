@@ -555,7 +555,11 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Bước đầu là đối chiếu số nhà trên giấy với thông tin địa chỉ đúng. Việc còn cần xác minh với cơ quan cấp là số nhà trong dữ liệu cư trú có bị sai hay không.',
    'Vergleichen Sie zuerst die Hausnummer mit der richtigen Adresse. Klären Sie mit der ausstellenden Stelle, ob auch die Meldedaten fehlerhaft sind.',
   ];
-  return summaryRequested?summary[locale]:history.includes(normalized(verify[locale]))?receiver[locale]:verify[locale];
+  const pending:Pair=[
+   'Nếu đã có yêu cầu bổ sung, đối chiếu số nhà trên giấy đã nộp với số nhà trong yêu cầu. Hỏi nơi giữ hồ sơ họ cần bản xác nhận mới hay chỉ cần tài liệu để đối chiếu.',
+   'Vergleichen Sie bei einer Nachforderung die Hausnummer im eingereichten Dokument mit der im Schreiben. Klären Sie, ob eine neue Bescheinigung oder ein Vergleichsbeleg benötigt wird.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(receiver[locale]))?pending[locale]:history.includes(normalized(verify[locale]))?receiver[locale]:verify[locale];
  }
  if(initial.key!=='intake.driving-licence-move'&&drivingLicenceMove(text)){
   const verify:Pair=[
@@ -615,7 +619,11 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Ghi riêng giấy nào còn họ cũ và giấy nào đã có họ mới. Nếu giấy kết hôn không ghi họ mới, hỏi nơi nhận xem họ chấp nhận loại giấy xác nhận nào.',
    'Listen Sie auf, welche Dokumente den früheren und welche den neuen Namen zeigen. Fehlt der neue Name in der Heiratsurkunde, klären Sie, welchen Nachweis die Stelle akzeptiert.',
   ];
-  return summaryRequested?summary[locale]:history.includes(normalized(next[locale]))?evidence[locale]:next[locale];
+  const pending:Pair=[
+   'Nếu hồ sơ đã nộp, hỏi nơi đang giữ hồ sơ họ có cần bổ sung giấy xác nhận đổi họ hay chỉ cần đối chiếu hai giấy tờ đã nộp.',
+   'Falls die Unterlagen eingereicht sind, fragen Sie, ob ein zusätzlicher Namensnachweis nötig ist oder die vorhandenen Dokumente abgeglichen werden können.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(evidence[locale]))?pending[locale]:history.includes(normalized(next[locale]))?evidence[locale]:next[locale];
  }
  if(initial.key!=='intake.foreign-marriage-recording'&&foreignMarriageRecording(text)){
   const next:Pair=[
@@ -645,7 +653,11 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Nếu người đứng tên cũ đã chuyển đi, hãy hỏi đơn vị cung cấp họ cần bằng chứng bàn giao hay cần người đó xác nhận. Đối chiếu kỳ hóa đơn cuối với ngày bàn giao.',
    'Wenn die bisherige Vertragspartei ausgezogen ist, klären Sie, ob der Anbieter einen Übergabenachweis oder ihre Bestätigung benötigt. Vergleichen Sie die letzte Abrechnung mit dem Übergabedatum.',
   ];
-  return summaryRequested?summary[locale]:history.includes(normalized(provider[locale]))?handover[locale]:provider[locale];
+  const pending:Pair=[
+   'Nếu chưa rõ người cũ đã chốt hợp đồng chưa, xác minh ngày chấm dứt với nhà cung cấp và hỏi họ tính phần sử dụng sau ngày bàn giao cho tài khoản nào.',
+   'Ist die Beendigung unklar, klären Sie Datum und Zuordnung des Verbrauchs nach der Übergabe mit dem Anbieter.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(handover[locale]))?pending[locale]:history.includes(normalized(provider[locale]))?handover[locale]:provider[locale];
  }
  if(initial.key!=='intake.post-contract-confidentiality'&&postContractConfidentiality(text)){
   const evidence:Pair=[
