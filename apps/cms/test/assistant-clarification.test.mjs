@@ -510,6 +510,9 @@ test('cross-border document preparation names the evidence to verify', () => {
  const parentage = 'Tôi cần chứng minh quan hệ mẹ con bằng hồ sơ hộ tịch, do cơ quan Đức cấp nhưng cần dùng tại Việt Nam. Tên người mẹ có khác dấu giữa hai giấy.';
  const signedFile = 'Tôi cần xin chứng nhận bản điện tử có ký số, do cơ quan Việt Nam cấp để dùng tại Đức. Không có bản in do cơ quan cấp.';
  assert.match(documentEvidencePreparation(parentage),/Tách phần chứng minh quan hệ khỏi phần đối chiếu tên/);
+ const steps = parentage+'\nNơi nhận vừa xác nhận họ cần tài liệu để đối chiếu. Hãy phân biệt bước ở Đức với bước tại Việt Nam.';
+ assert.equal(isPublicSourceLookup(steps),true);
+ assert.match(documentEvidencePreparation(steps),/Ở nơi cấp.*Ở nơi nộp.*chưa tìm thấy nguồn đã duyệt/);
  assert.match(documentEvidencePreparation(signedFile),/tệp điện tử gốc có chữ ký số/);
  assert.equal(documentEvidencePreparation(parentage+'\nTôi muốn khiếu nại quyết định.'),null);
 });

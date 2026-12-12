@@ -267,13 +267,16 @@ export function damagedResidenceDocumentPreparation(question:string):string|null
  return 'Bạn có thể ghi lại loại giấy, cơ quan cấp và các mục còn đọc được như ngày hết hạn. Giữ giấy hỏng để hỏi nơi tiếp nhận cách đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ cần nộp.';
 }
 
+const asksForCrossBorderSteps=(text:string)=>/\b(?:phan biet|tach) (?:hai )?buoc\b/.test(text)&&/\b(?:duc|viet nam)\b/.test(text);
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
  if(!countryState(state.countryText).known||/\b(?:tu choi|khieu nai|tranh chap|tinh giup|ket luan vu viec)\b/.test(text))return null;
  const followup=isChecklistFollowup(latest)||/\b(?:hai buoc can xac minh|theo thu tu)\b/.test(latest);
  if(/\b(?:chung minh|xac nhan) quan he (?:me con|cha con)\b/.test(text)&&/\b(?:ho tich|giay khai sinh)\b/.test(text)
-   &&(followup||/\bquan he (?:me con|cha con)\b/.test(latest))){
+   &&(followup||asksForCrossBorderSteps(latest)||/\bquan he (?:me con|cha con)\b/.test(latest))){
+  if(asksForCrossBorderSteps(latest))return 'Ở nơi cấp, xác định giấy nào ghi quan hệ cha hoặc mẹ với con và ghi lại phần tên khác nhau. Ở nơi nộp, hỏi cơ quan tiếp nhận cần đối chiếu giấy nào và cần thêm gì để xác nhận hai cách ghi tên. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   return followup
    ?'Đối chiếu giấy nào ghi quan hệ cha hoặc mẹ với con, giấy nào ghi tên khác dấu và cơ quan nào cấp từng giấy. Hỏi nơi nhận họ cần đối chiếu tên hay cần thêm giấy thể hiện quan hệ. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.'
    :'Trước hết, xác định giấy hộ tịch nào ghi thông tin của cả cha hoặc mẹ và con. Tách phần chứng minh quan hệ khỏi phần đối chiếu tên trên hai giấy. Mình chưa tìm thấy nguồn đã duyệt để xác nhận nơi nhận sẽ chấp nhận giấy nào.';
@@ -346,7 +349,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- const crossBorderDocument=isChecklistFollowup(latest)?text:latest;
+ const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;
  const receivingOfficeTranslation=/\b(?:co quan nhan|noi nhan|co quan tiep nhan)\b/.test(latest)
