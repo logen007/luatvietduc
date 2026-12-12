@@ -608,3 +608,18 @@ test('documents for inherited company interests require evidence about the capit
  paragraphIndex=1;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });
+
+test('tax filing for another person does not use registration or civil registry procedures',async t=>{
+ const question='Tôi cần xác định giấy tờ khi nộp hồ sơ thuế thay người khác, ở Việt Nam.';
+ const registration='Đăng ký cùng hồ sơ khai thuế hoặc ủy quyền cho cá nhân làm thay.';
+ const civilRegistry='Thủ tục hộ tịch chấp nhận giấy ủy quyền kèm theo hồ sơ.';
+ const filing='Khi nộp hồ sơ khai thuế thay, người đại diện nộp giấy ủy quyền theo thủ tục tiếp nhận.';
+ const source={...evidence[0],text:[registration,civilRegistry,filing].join('\n\n')};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=2;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});
