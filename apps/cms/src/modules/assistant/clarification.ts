@@ -320,6 +320,9 @@ const carrierHandoverEvidence=(text:string)=>/\b(?:ben van chuyen|don vi van chu
  &&/\b(?:chuyen giao hang|tra lai cho|ban giao hang)\b/.test(text)
  &&/\b(?:chua co chu ky|khong co chu ky|thong bao)\b/.test(text);
 
+const familyAddressRegistration=(text:string)=>/\bdang ky noi o\b/.test(text)
+ &&/\bthanh vien gia dinh\b/.test(text)&&/\b(?:chua co nha rieng|o cung|o nho)\b/.test(text);
+
 const hostedAddressEvidence=(text:string)=>/\b(?:chung minh|xac minh) quyen su dung dia chi\b/.test(text)
  &&/\bo nho\b/.test(text)&&/\b(?:khong co hop dong thue|phieu hen)\b/.test(text);
 
@@ -408,6 +411,13 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi lại năm và nơi đăng ký kết hôn. Còn cần xác minh nơi giữ thông tin đăng ký có thể tra theo dữ kiện nào và nơi nhận hồ sơ yêu cầu loại bản sao nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận thủ tục cụ thể.';
   return 'Ghi lại năm và nơi đăng ký kết hôn. Hỏi đơn vị lưu thông tin đăng ký họ có thể đối chiếu bằng các dữ kiện nào khi bạn không nhớ số giấy. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
  }
+ if(familyAddressRegistration(text)&&(followup||familyAddressRegistration(latest)||/\bphieu hen\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi lại địa chỉ người thân thực tế sẽ ở và ngày bắt đầu ở. Còn cần xác minh cuộc hẹn dành cho việc đăng ký địa chỉ hay thủ tục khác, và nơi tiếp nhận cần ai xác nhận việc ở tại địa chỉ đó. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
+  if(/\bhai buoc\b/.test(latest))return '1. Xác định người thân sẽ ở tại địa chỉ nào, từ ngày nào và ai có thể xác nhận việc ở đó. 2. Hỏi nơi ghi trên phiếu hẹn cuộc hẹn có đúng thủ tục đăng ký nơi ở không và họ cần chứng từ nào để đối chiếu.';
+  if(/\bkhong ghi\b/.test(latest))return 'Có, hãy hỏi đơn vị ghi trên phiếu hẹn cuộc hẹn dùng để đăng ký nơi ở hay nhận giấy xác nhận. Nếu người thân dự định ở cùng gia đình, nói rõ điều đó và hỏi nơi tiếp nhận cần ai xác nhận địa chỉ.';
+  if(/\bphieu hen\b/.test(latest))return 'Kiểm tra tên đơn vị, ngày và mục đích ghi trên phiếu hẹn điện tử. Nếu chưa thấy tên thủ tục, dùng thông tin liên hệ trên phiếu để hỏi cuộc hẹn có dành cho người thân đăng ký địa chỉ mới không.';
+  return 'Trước hết, xác định người thân sẽ ở địa chỉ nào và từ ngày nào. Nếu dự định ở cùng gia đình, ghi lại ai có thể xác nhận việc ở tại địa chỉ đó để hỏi nơi tiếp nhận cần giấy tờ gì. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+ }
  if(hostedAddressEvidence(text)&&(followup||hostedAddressEvidence(latest)||/\b(?:phieu hen|noi tiep nhan)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là xem phiếu hẹn ghi đơn vị tiếp nhận, ngày hẹn và mục đích gì. Còn cần hỏi đơn vị đó họ muốn đối chiếu giấy tờ nào khi bạn ở nhờ và không có hợp đồng thuê. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   if(/\bphieu hen\b/.test(latest))return 'Nếu phiếu hẹn chỉ ghi ngày, dùng thông tin đơn vị trên phiếu để hỏi tên thủ tục và giấy họ cần đối chiếu. Nêu rõ bạn ở nhờ và không có hợp đồng thuê, rồi hỏi họ chấp nhận xác nhận nào của người cho ở nhờ. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
@@ -416,6 +426,9 @@ export function documentEvidencePreparation(question:string):string|null{
  }
  if(carrierHandoverEvidence(text)&&(followup||carrierHandoverEvidence(latest)||/\b(?:noi xu ly|noi mieng|buoc tiep theo|yeu cau bo sung)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là tìm mã vận đơn và mốc thời gian ghi nhận bàn giao. Còn cần xác minh thông báo ghi ai đã nhận hàng và nơi tiếp nhận cần đối chiếu chứng từ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận giá trị của thông báo hiện có.';
+  if(/\bhai buoc\b/.test(latest))return '1. Mở lịch sử vận đơn và ghi riêng giờ bên vận chuyển nhận hàng với giờ giao cho người nhận nếu có. 2. Hỏi nơi yêu cầu đối chiếu họ cần chứng minh mốc nào và cần thông báo trạng thái hay xác nhận bổ sung.';
+  if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự so tên trạng thái, thời điểm và người được ghi là bên nhận. Ghi lại trạng thái nào không có chữ ký hoặc chưa xác định được người nhận. Nếu hỏi tiếp, chỉ cần mô tả trạng thái và mốc thời gian, không cần gửi mã vận đơn hay ảnh.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đối chiếu thông báo của bên vận chuyển với lịch sử trạng thái vận đơn và biên nhận lấy hàng nếu có. Kiểm tra chúng có ghi cùng kiện hàng và cùng mốc thời gian không. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy nào đủ cho yêu cầu của nơi nhận.';
   return 'Đối chiếu mã vận đơn, thời điểm và trạng thái trong thông báo của bên vận chuyển. Xem thông báo ghi hàng đã được bàn giao cho bên vận chuyển hay đã đến tay người bán hoặc người nhận cuối. Nếu có yêu cầu bổ sung, hỏi đúng nơi đã gửi yêu cầu họ cần chứng minh mốc nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận thông báo hiện có là đủ.';
  }
  if(coOwnedAssetEvidence(text)&&/\bkhong phai nguoi thua ke\b/.test(text)&&(followup||/\btu kiem tra\b/.test(latest))){
@@ -571,7 +584,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  if(countryState(state.countryText).known&&rentalRepairPreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
