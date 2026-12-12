@@ -509,7 +509,11 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Bewahren Sie beide Fassungen auf und vergleichen Sie zuerst die Zeitstempel. Zu prüfen sind das Änderungsprotokoll oder der Signaturverlauf. Fragen Sie bei Bedarf die Plattform und die empfangende Stelle nach den erforderlichen Unterlagen.',
   ];
   if(/\b(?:tom tat|zusammenfassung)\b/.test(normalized(state.text.split('\n').at(-1)||'')))return summary[language];
-  return isRepeatedClarification(nextStep[language],previous)?summary[language]:nextStep[language];
+  const receiverStep:Pair=[
+   'Nếu hồ sơ đã được nộp, hãy hỏi nơi đang giữ hồ sơ xem họ cần đối chiếu hai bản hợp đồng hay cần thêm xác nhận của nền tảng. Giữ lại phản hồi cùng mốc nộp hồ sơ.',
+   'Wenn die Unterlagen bereits eingereicht wurden, fragen Sie die zuständige Stelle, ob beide Vertragsfassungen ausreichen oder eine Bestätigung der Plattform nötig ist. Bewahren Sie die Antwort mit dem Einreichungsdatum auf.',
+  ];
+  return isRepeatedClarification(nextStep[language],previous)?receiverStep[language]:nextStep[language];
  }
 
  const suffix=initial.key.split('.').at(-1),slot=state.topic?.slots.find(slot=>slot.key.split('.').at(-1)===suffix);

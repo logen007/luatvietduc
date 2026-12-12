@@ -119,7 +119,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
     clarification=true;localClarification=true;assessed=true;rag=false;
     const detail=assessment.detail||'goal';clarificationKey=required?.key||'intake.'+detail;
     const followup=required||{key:clarificationKey,text:clarificationText(detail,question)};
-    const proposed=assessment.question;answer=proposed&&!isRepeatedClarification(proposed,work.previousQuestions)?proposed:clarify(followup);
+    const proposed=assessment.question;answer=proposed&&!isRepeatedClarification(proposed,[...work.previousQuestions,followup.text])?proposed:clarify(followup);
    }else{
    if(!await admitReady())return;
    const citations=work.previousAnswer?.metadata?.sources;
@@ -136,7 +136,7 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
    }else if(selection.kind==='clarify-details'||selection.kind==='clarify-country'){
     const followup=work.clarificationCount<MAX_CLARIFICATIONS?nextClarification(localQuestion,work.clarificationKeys,selection.kind==='clarify-country'?'country':selection.detail):null;
     if(!followup)throw new Error('Insufficient evidence');
-    qualification='needs_details';ragSources=found.sources;clarification=true;clarificationKey=followup.key;answer=followup.text;
+    qualification='needs_details';ragSources=found.sources;clarification=true;clarificationKey=followup.key;answer=clarify(followup);
    }else throw new Error('Insufficient evidence');
    }
   }else{

@@ -162,11 +162,11 @@ test('a work schedule comparison uses employment intake even when the wording en
  assert.equal(currentIntakeContext('Tôi hỏi về hợp đồng thuê nhà tại Việt Nam.').topic,'contract');
 });
 
-test('contract clarifications ask the missing category in terms of the requested copy or revision',()=>{
+test('contract copies ask for the category and version mismatches ask for the change log',()=>{
  const copy='Tôi cần kiểm tra quyền nhận bản sao hợp đồng vừa ký, ở Việt Nam. Hợp đồng ký điện tử.';
  assert.match(intakeClarification(copy+'\nChỉ còn bản chụp tài liệu gốc.')?.text,/cần bản sao.*lao động.*thuê nhà/);
  const revision='Tôi cần xác minh lịch sử sửa đổi hợp đồng điện tử tại Việt Nam. Hai bên lưu hai phiên bản khác nhau.';
- assert.match(intakeClarification(revision)?.text,/Hai bản hợp đồng/);
+ assert.match(intakeClarification(revision)?.text,/nhật ký sửa đổi/);
 });
 
 test('repeat cancellation questions stay about sending the cancellation across later turns',()=>{
@@ -183,17 +183,17 @@ test('repeat cancellation questions stay about sending the cancellation across l
  }
 });
 
-test('contract version follow-ups keep asking about the contract instead of the general goal',()=>{
+test('contract version follow-ups progress from evidence to the receiving office and summary',()=>{
  const request='Tôi cần xác minh lịch sử sửa đổi hợp đồng điện tử tại Việt Nam. Hai bên lưu hai phiên bản khác nhau.';
  const initial=intakeClarification(request);
- const previous=[initial.text];
- for(let index=0;index<4;index++){
-  const question=unrepeatedClarification(initial,previous,request+'\nChỉ còn hai bản điện tử.');
-  assert.match(question,/hợp đồng/);
-  assert.doesNotMatch(question,/cần tư vấn về việc gì|việc gì đã xảy ra/i);
-  assert.notEqual(question,previous[0]);
-  previous.unshift(question);
- }
+ const fallback={key:'contract.kind',text:'Hai bản hợp đồng này liên quan đến việc gì?'};
+ const next=unrepeatedClarification(fallback,[initial.text],request+'\nChỉ còn hai bản điện tử.');
+ assert.match(next,/email hoặc thông báo gửi ký/);
+ const receiver=unrepeatedClarification(fallback,[next,initial.text],request+'\nHồ sơ đã được nộp.');
+ assert.match(receiver,/nơi đang giữ hồ sơ/);
+ const summary=unrepeatedClarification(fallback,[receiver,next,initial.text],request+'\nTóm tắt bước đầu và dữ kiện còn thiếu.');
+ assert.match(summary,/đối chiếu dấu thời gian.*nhật ký sửa đổi/);
+ assert.equal(new Set([initial.text,next,receiver,summary]).size,4);
 });
 
 test('an asset list before division does not imply inheritance',()=>{
