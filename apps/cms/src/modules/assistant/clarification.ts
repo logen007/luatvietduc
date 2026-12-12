@@ -188,7 +188,10 @@ function remoteCancellationChecklist(text:string,latest:string){
 export function remoteCancellationPreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const latest=normalized(state.text.split('\n').at(-1)||'');
- if(!countryState(state.countryText).known||!remoteCancellationChecklist(normalized(state.text),latest))return null;
+ const context=normalized(state.text);
+ if(!countryState(state.countryText).known||!remoteCancellationChecklist(context,latest))return null;
+ if(/\b(?:noi mieng|trao doi mieng)\b/.test(context)&&/\b(?:bo sung|don vi xu ly)\b/.test(latest))
+  return 'Mình chưa tìm thấy nguồn đã duyệt để xác định yêu cầu bổ sung này. Bước tiếp theo là hỏi đơn vị đã gửi yêu cầu xác nhận bằng văn bản họ cần bổ sung gì, gửi qua đâu và trước thời điểm nào. Bạn có thể giữ lại xác nhận đặt dịch vụ và các trao đổi về việc hủy để đối chiếu.';
  return 'Mình chưa tìm thấy nguồn đã duyệt cho quy trình hủy này. Trước tiên, bạn có thể kiểm tra mục hủy trong điều khoản đặt dịch vụ và lưu xác nhận đặt dịch vụ. Sau đó, đối chiếu phần dịch vụ đã dùng và xem email hoặc tin nhắn có ghi nhận yêu cầu hủy hay chưa. Bạn hiện có xác nhận bằng văn bản từ bên cung cấp không?';
 }
 

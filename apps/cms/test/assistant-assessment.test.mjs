@@ -633,3 +633,13 @@ test('inheritance relationship after a name change asks for the records that con
  assert.equal(state.replies[0].metadata.clarificationKey,'intake.inheritance-name-change');
  assert.match(state.replies[0].body,/tên cũ và tên mới/);
 });
+
+test('remote cancellation follows an oral supplement request without repeating the initial checklist',async t=>{
+ const state=fixture(t,{body:'Tôi xin đính chính: yêu cầu bổ sung do đơn vị xử lý trực tuyến gửi. Bước tiếp theo nên kiểm tra gì?',previous:[
+  {role:'user',body:'Lý do yêu cầu chỉ được nói miệng.',metadata:{aiConsent:{version:CONSENT_VERSION}}},
+  {role:'user',body:'Tôi cần kiểm tra việc hủy hợp đồng đặt dịch vụ từ xa, tại Việt Nam. Đã dùng một phần dịch vụ. Cần kiểm tra gì trước?',metadata:{aiConsent:{version:CONSENT_VERSION}}},
+ ]});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.match(state.replies[0].body,/đơn vị đã gửi yêu cầu xác nhận bằng văn bản/);
+});
