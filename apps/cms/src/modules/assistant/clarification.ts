@@ -283,6 +283,12 @@ const maritalStatusPeriod=(text:string)=>/\b(?:xac nhan|chung nhan) tinh trang h
   &&/\b(?:giai doan|thoi gian|tung o nuoc ngoai)\b/.test(text)
   &&!/\b(?:khieu nai|tranh chap|tu choi cap|ket luan vu viec)\b/.test(text);
 
+const signedElectronicDocument=(text:string)=>/\b(?:chung nhan|chung thuc|xac minh)\b[^.!?]*\bban dien tu\b/.test(text)
+ &&/\b(?:ky so|chu ky so)\b/.test(text);
+
+const invoiceAdjustmentEvidence=(text:string)=>/\bhoa don dieu chinh\b/.test(text)
+ &&/\bchung tu huy giao dich\b/.test(text);
+
 const overtimeAndBonusEvidence=(text:string)=>/\btien lam them\b/.test(text)
  &&/\bthuong theo hieu qua\b/.test(text)&&/\b(?:phan biet|doi chieu|so sanh)\b/.test(text);
 
@@ -294,6 +300,9 @@ const custodyDecisionCopy=(text:string)=>/\bban sao\b/.test(text)
 
 const overpaymentReceiptEvidence=(text:string)=>/\bchung tu thue nop thua\b/.test(text)
  &&/\bbien nhan nop tien\b/.test(text);
+
+const travelReimbursementEvidence=(text:string)=>/\bhoan tra chi phi (?:di )?cong tac\b/.test(text)
+ &&/\b(?:bang luong|tra cung luong)\b/.test(text);
 
 const projectCompensationEvidence=(text:string)=>/\bke khai\b/.test(text)
  &&/\bthu lao (?:theo )?(?:tung )?du an\b/.test(text);
@@ -368,8 +377,11 @@ export function documentEvidencePreparation(question:string):string|null{
    ?'Đối chiếu giấy nào ghi quan hệ cha hoặc mẹ với con, giấy nào ghi tên khác dấu và cơ quan nào cấp từng giấy. Hỏi nơi nhận họ cần đối chiếu tên hay cần thêm giấy thể hiện quan hệ. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.'
    :'Trước hết, xác định giấy hộ tịch nào ghi thông tin của cả cha hoặc mẹ và con. Tách phần chứng minh quan hệ khỏi phần đối chiếu tên trên hai giấy. Mình chưa tìm thấy nguồn đã duyệt để xác nhận nơi nhận sẽ chấp nhận giấy nào.';
  }
- if(/\b(?:chung nhan|chung thuc|xac minh)\b[^.!?]*\bban dien tu\b/.test(text)&&/\b(?:ky so|chu ky so)\b/.test(text)
-   &&(followup||/\b(?:ban dien tu|ban dich)\b/.test(latest))){
+ if(signedElectronicDocument(text)&&(followup||/\b(?:ban dien tu|ban dich|noi mieng|xu ly truc tuyen)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là tìm đúng tệp điện tử gốc và xem cơ quan nào ký số. Còn cần xác minh đơn vị xử lý muốn kiểm tra chữ ký trên tệp hay cần thêm xác nhận từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể của hồ sơ này.';
+  if(/\bhai buoc\b/.test(latest))return '1. Giữ nguyên tệp điện tử gốc và ghi cơ quan ký, ngày ký nếu xem được. 2. Hỏi đơn vị tiếp nhận qua kênh của hồ sơ họ cần tải tệp gốc hay cần thêm giấy để xác minh.';
+  if(/\bxu ly truc tuyen\b/.test(latest))return 'Mở thông báo bổ sung trong hồ sơ trực tuyến, xem họ yêu cầu tệp gốc có chữ ký số hay xác nhận khác. Nếu mục đó chưa rõ, hỏi đơn vị đã gửi thông báo họ sẽ kiểm tra chữ ký số bằng cách nào và nhận tệp qua đâu.';
+  if(/\bnoi mieng\b/.test(latest))return 'Ghi lại nội dung được báo và kiểm tra có yêu cầu bằng văn bản trong hồ sơ không. Nếu chưa có, hỏi đơn vị xử lý xác nhận họ muốn kiểm tra nội dung tệp, chữ ký số hay thông tin về cơ quan đã cấp.';
   if(/\bban dich\b/.test(latest))return 'Giữ tệp gốc có chữ ký số. Hỏi nơi nhận họ cần dịch nội dung nào, chấp nhận hình thức bản dịch nào và có cần nộp kèm tệp gốc để kiểm tra chữ ký không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   return followup
    ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
@@ -483,6 +495,13 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bnoi mieng\b/.test(latest))return 'Ghi lại nội dung được báo và hỏi đơn vị đang xử lý xác nhận chi tiết qua kênh của hồ sơ. Không tự điền ngày còn thiếu vào biên nhận. Bạn có thể kèm thông tin từ sổ để họ chỉ rõ mục nào cần đối chiếu.';
   return 'So số tiền, tên người giao nhận và nội dung trên biên nhận với dòng tương ứng trong sổ giao dịch. Ghi riêng mục thiếu ngày và tìm thông tin có thể đối chiếu, chẳng hạn số chứng từ hoặc mục ghi sổ. Mình chưa tìm thấy nguồn đã duyệt xác nhận chứng từ nào được chấp nhận cho hồ sơ này.';
  }
+ if(invoiceAdjustmentEvidence(text)&&(followup||invoiceAdjustmentEvidence(latest)||/\b(?:noi mieng|xu ly truc tuyen)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là xác định hóa đơn gốc và giao dịch ghi trên hai chứng từ. Còn cần làm rõ giao dịch vẫn tiếp tục với thông tin thay đổi hay đã được hủy, và đơn vị xử lý cần chứng minh việc nào. Mình chưa tìm thấy nguồn đã duyệt xác định chứng từ cần nộp trong trường hợp này.';
+  if(/\bhai buoc\b/.test(latest))return '1. So mã hóa đơn gốc, khoản thay đổi và tình trạng giao dịch với các chứng từ đang có. 2. Hỏi đơn vị xử lý họ cần đối chiếu nội dung điều chỉnh hay tài liệu thể hiện việc hủy giao dịch.';
+  if(/\bxu ly truc tuyen\b/.test(latest))return 'Mở thông báo bổ sung trong hồ sơ trực tuyến, kiểm tra họ đang hỏi về hóa đơn gốc, khoản thay đổi hay việc giao dịch đã hủy. Nếu thông báo chưa rõ, hỏi lại đơn vị gửi qua kênh của hồ sơ và giữ phản hồi để đối chiếu.';
+  if(/\bnoi mieng\b/.test(latest))return 'Ghi riêng lý do mỗi bên đã nêu và kiểm tra có thông báo bổ sung bằng văn bản không. Nếu chưa có, hỏi đơn vị đang xử lý họ muốn xác minh thay đổi trên hóa đơn hay tình trạng của giao dịch.';
+  return 'Đối chiếu số hóa đơn gốc và giao dịch được nhắc đến trên từng chứng từ. Ghi riêng khoản nào được ghi là thay đổi và giấy nào nói việc giao dịch đã hủy. Khi lý do còn chưa thống nhất, hỏi đơn vị xử lý họ cần chứng minh sự việc nào trước.';
+ }
  if(overtimeAndBonusEvidence(text)&&(followup||overtimeAndBonusEvidence(latest)||/\bphieu hen\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là xem hai khoản được ghi thành hai dòng riêng trên bảng lương hay gộp chung. Còn cần đối chiếu bảng chấm công, thông báo thưởng và xác minh nội dung cuộc hẹn. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách phân loại các khoản cụ thể này.';
   if(/\bhai buoc\b/.test(latest))return '1. Đối chiếu từng dòng trên bảng lương với số giờ làm thêm và thông báo thưởng theo hiệu quả nếu có. 2. Hỏi nơi ghi trên phiếu hẹn họ cần kiểm tra khoản nào và cần bạn chuẩn bị bảng lương hay giấy tờ đối chiếu gì.';
@@ -496,6 +515,13 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bkhong ghi\b/.test(latest))return 'Có, hãy hỏi đơn vị trên phiếu hẹn họ hẹn bạn để tiếp nhận yêu cầu hay để nhận bản sao. Nêu loại quyết định cần sao và hỏi có cần mang thêm giấy tờ gì. Bạn không cần gửi thông tin của trẻ hoặc mã hồ sơ trong cuộc trò chuyện này.';
   if(/\bphieu hen\b/.test(latest))return 'Kiểm tra phiếu hẹn điện tử ghi tên đơn vị, ngày hẹn và mục đích gì. So tên đơn vị trên phiếu với cơ quan ban hành quyết định. Nếu mục đích chưa rõ, dùng thông tin liên hệ trên phiếu để xác minh.';
   return 'Trước hết, tìm thông tin về cơ quan đã ban hành quyết định và ngày ban hành. Xác định bạn cần bản sao để lưu hay để nộp cho nơi khác, rồi hỏi nơi tiếp nhận họ cần loại bản sao nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận quy trình cụ thể.';
+ }
+ if(travelReimbursementEvidence(text)&&(followup||travelReimbursementEvidence(latest)||/\btu kiem tra\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là tìm dòng khoản hoàn trả trên bảng lương và đối chiếu với bảng thanh toán công tác phí. Còn cần làm rõ khoản đó ứng với chuyến đi nào và bộ phận lập bảng lương đã ghi nhận ra sao. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách xử lý khoản cụ thể này.';
+  if(/\bhai buoc\b/.test(latest))return '1. So số tiền và ngày trả trên bảng lương với bảng thanh toán chi phí cho chuyến công tác. 2. Hỏi bộ phận lập bảng lương dòng khoản trả chung đã được ghi nhận theo chứng từ nào và có thể tách riêng số tiền để đối chiếu không.';
+  if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể ghi lại tên dòng trên bảng lương, kỳ trả, số tiền và chuyến công tác tương ứng. Kiểm tra khoản tiền có khớp chi phí đã được duyệt không. Khi hỏi tiếp, bạn chỉ cần mô tả mục chưa khớp, không cần gửi ảnh chứng từ.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đặt bảng lương cạnh bảng thanh toán công tác phí và chứng từ chi phí nếu có. So ngày, số tiền và tên chuyến đi để xem khoản thanh toán nào khớp với dòng trên bảng lương.';
+  return 'Tìm dòng khoản hoàn trả trên bảng lương và đối chiếu với giấy duyệt chuyến công tác hoặc bảng thanh toán chi phí. Ghi lại khoản nào có chứng từ đi kèm và khoản nào còn thiếu thông tin. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách ghi của khoản này.';
  }
  if(projectCompensationEvidence(text)&&(followup||projectCompensationEvidence(latest)||/\btu kiem tra\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu công việc ghi trong hợp đồng với chứng từ thanh toán. Còn cần làm rõ người trả, thời điểm trả và khoản thuế đã khấu trừ nếu có. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách kê khai cho trường hợp cụ thể này.';
@@ -609,7 +635,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||inheritanceNameChange(text)||travelInsuranceDates(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||travelReimbursementEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||invoiceAdjustmentEvidence(text)||signedElectronicDocument(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||inheritanceNameChange(text)||travelInsuranceDates(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  if(countryState(state.countryText).known&&rentalRepairPreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
