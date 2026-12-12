@@ -596,3 +596,21 @@ test('summarizing a damaged residence document preserves details and differs fro
  assert.match(summary,/loại giấy cư trú, cơ quan cấp.*ngày hết hạn/);
  assert.notEqual(summary,checklist);
 });
+
+test('rent fee follow-up checks a photo without assuming a pending filing', () => {
+ const opening='Tôi cần phân biệt phí quản lý và tiền thuê căn hộ, ở Việt Nam. Bảng phí do hai đơn vị lập.';
+ const fallback={key:'goal',text:clarificationText('goal',opening)};
+ const first=unrepeatedClarification(fallback,[],opening);
+ const photo=unrepeatedClarification(fallback,[first],opening+'\nChỉ còn bản chụp tài liệu gốc.');
+ const filed=unrepeatedClarification(fallback,[first],opening+'\nTôi đã nộp tại Việt Nam và hiện ở Đức.');
+ assert.match(photo,/bản chụp.*kỳ thu/);
+ assert.match(filed,/hồ sơ cũ vẫn đang xử lý/);
+});
+
+test('a hosted address follow-up uses the appointment rather than repeating progress questions', () => {
+ const opening='Tôi cần chứng minh quyền sử dụng địa chỉ khi ở nhờ, tại Đức. Không có hợp đồng thuê.';
+ const followup=opening+'\nPhiếu hẹn có ngày nhưng không ghi loại giấy sẽ được cấp.';
+ assert.equal(isPublicSourceLookup(followup),true);
+ assert.match(documentEvidencePreparation(followup),/phiếu hẹn.*xác nhận nào từ người cho ở nhờ/);
+ assert.match(documentEvidencePreparation(followup+'\nTóm tắt giúp bước đầu tiên.'),/đơn vị tiếp nhận, ngày hẹn/);
+});

@@ -293,6 +293,9 @@ const carrierHandoverEvidence=(text:string)=>/\b(?:ben van chuyen|don vi van chu
  &&/\b(?:chuyen giao hang|tra lai cho|ban giao hang)\b/.test(text)
  &&/\b(?:chua co chu ky|khong co chu ky|thong bao)\b/.test(text);
 
+const hostedAddressEvidence=(text:string)=>/\b(?:chung minh|xac minh) quyen su dung dia chi\b/.test(text)
+ &&/\bo nho\b/.test(text)&&/\b(?:khong co hop dong thue|phieu hen)\b/.test(text);
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
@@ -311,6 +314,10 @@ export function documentEvidencePreparation(question:string):string|null{
   return followup
    ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
    :'Bạn có thể xác định cơ quan cấp và tệp điện tử gốc có chữ ký số. Hỏi nơi nhận họ muốn kiểm tra tệp gốc bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách chứng nhận cụ thể.';
+ }
+ if(hostedAddressEvidence(text)&&(followup||hostedAddressEvidence(latest)||/\b(?:phieu hen|noi tiep nhan)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là xem phiếu hẹn ghi đơn vị tiếp nhận, ngày hẹn và mục đích gì. Còn cần hỏi đơn vị đó họ muốn đối chiếu giấy tờ nào khi bạn ở nhờ và không có hợp đồng thuê. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+  return 'Ghi lại địa chỉ đang ở, ngày bắt đầu ở và thông tin trên phiếu hẹn nếu có. Hỏi nơi tiếp nhận họ yêu cầu chứng minh điều gì về địa chỉ và chấp nhận xác nhận nào từ người cho ở nhờ. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cụ thể.';
  }
  if(carrierHandoverEvidence(text)&&(followup||carrierHandoverEvidence(latest)||/\b(?:noi xu ly|noi mieng|buoc tiep theo|yeu cau bo sung)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là tìm mã vận đơn và mốc thời gian ghi nhận bàn giao. Còn cần xác minh thông báo ghi ai đã nhận hàng và nơi tiếp nhận cần đối chiếu chứng từ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận giá trị của thông báo hiện có.';
@@ -404,7 +411,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text))&&documentEvidencePreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;
@@ -758,9 +765,12 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Ghi riêng từng khoản, kỳ thu và đơn vị lập bảng. Nếu hai bảng ghi cùng một khoản cho cùng kỳ, hỏi từng bên khoản đó dựa trên mục nào trong hợp đồng hoặc thông báo thu.',
    'Notieren Sie jede Position, den Zeitraum und den Aussteller getrennt. Erscheint dieselbe Position für denselben Zeitraum zweimal, fragen Sie nach der jeweiligen Vertrags- oder Abrechnungsgrundlage.',
   ];
-  const verify:Pair=[
+  const verify:Pair=/\b(?:da nop|da gui ho so|ho so dang xu ly|ho so cu)\b/.test(text)?[
    'Nếu hồ sơ cũ vẫn đang xử lý, giữ mốc nộp và hỏi nơi đã nhận họ cần bảng phí nào để đối chiếu. Giữ cả hai bảng nếu chưa xác định được khoản nào trùng.',
    'Läuft das frühere Verfahren noch, halten Sie das Einreichungsdatum fest und klären Sie, welche Abrechnung die bisherige Stelle benötigt. Bewahren Sie beide auf, solange die Überschneidung ungeklärt ist.',
+  ]:[
+   'Nếu chỉ còn bản chụp, kiểm tra cả hai bảng có đọc rõ tên khoản thu, kỳ thu và đơn vị lập không. Ghi lại mục chưa rõ để hỏi đơn vị đã lập bảng và giữ cả hai bản để đối chiếu.',
+   'Falls nur Fotos vorliegen, prüfen Sie, ob Positionen, Abrechnungszeiträume und Aussteller auf beiden Abrechnungen lesbar sind. Notieren Sie offene Punkte für Rückfragen und bewahren Sie beide Fassungen zum Vergleich auf.',
   ];
   const summary:Pair=[
    'Bước đầu là đối chiếu hai bảng phí với hợp đồng thuê theo tên khoản và kỳ thu. Còn cần xác minh phí quản lý đã bao gồm trong tiền thuê chưa và vì sao hai đơn vị cùng lập bảng.',
