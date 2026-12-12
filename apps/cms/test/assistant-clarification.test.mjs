@@ -492,3 +492,16 @@ test('when sources are missing, preparation compares the requested documents', (
  assert.match(documentEvidencePreparation(tax+followup),/kỳ thuế, số tiền và ngày nộp.*khoản nộp thừa/);
  assert.equal(documentEvidencePreparation(tax+'\nTôi muốn khiếu nại quyết định.'),null);
 });
+
+test('marriage correction and asset inventory summaries stay with the requested task', () => {
+ const marriage = 'Tôi cần sửa lỗi đánh máy tên một người trên giấy kết hôn, ở Việt Nam. Hộ chiếu và giấy khai sinh ghi giống nhau.';
+ const familyFallback = {key:'family.situation',text:'Bạn đang tìm hiểu việc đăng ký hay chấm dứt hôn nhân?'};
+ const marriageSummary = unrepeatedClarification(familyFallback,[],marriage+'\nTóm tắt giúp bước đầu.');
+ assert.match(marriageSummary,/giấy kết hôn với hộ chiếu và giấy khai sinh/);
+ const inventory = 'Tôi cần xác lập danh mục tài sản trước khi chia, tại Việt Nam. Một tài sản do người khác quản lý.';
+ const basis = intakeClarification(inventory);
+ assert.equal(basis.key,'asset-division.basis');
+ assert.equal(unrepeatedClarification(basis,[],inventory),basis.text);
+ assert.match(unrepeatedClarification(basis,[basis.text],inventory),/lập danh mục theo từng tài sản/);
+ assert.match(unrepeatedClarification(basis,[basis.text],inventory+'\nTóm tắt giúp bước đầu.'),/xác minh căn cứ chia/);
+});

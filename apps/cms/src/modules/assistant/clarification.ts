@@ -53,6 +53,9 @@ const multipleWageStatements=(text:string)=>/\bchung tu\b/.test(text)&&/\btien c
 const workplaceChangeByEmail=(text:string)=>/\b(?:doi|thay doi) dia diem lam viec\b/.test(text)&&/\b(?:email|thu dien tu)\b/.test(text);
 const insuranceContributionGap=(text:string)=>/\b(?:gian doan|thieu) (?:thoi gian )?dong bao hiem\b/.test(text)&&/\b(?:chung tu|xac nhan|doi chieu)\b/.test(text);
 const rentAndManagementFees=(text:string)=>/\b(?:phan biet|so sanh|doi chieu)\b[^.!?\n]*\bphi quan ly\b[^.!?\n]*\btien thue\b/.test(text);
+const marriageRecordCorrection=(text:string)=>/\b(?:sua|dinh chinh|cai chinh)\b[^.!?\n]*\bgiay (?:chung nhan )?ket hon\b/.test(text)
+  &&/\b(?:danh may|ghi sai|loi ten|ho ten)\b/.test(text)
+  &&!/\b(?:khieu nai|tranh chap|tu choi sua)\b/.test(text);
 function slotText(slot:Slot,question:string):Pair{
  const text=normalized(question);
  if(slot.key==='country'&&marriageRegistration.test(text))return registrationCountry;
@@ -532,10 +535,7 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
   'Trước hết, giữ nguyên cả hai bản và đối chiếu thời điểm gửi, mã phiên bản và thông tin chữ ký nếu có. Bạn có thể lấy nhật ký sửa đổi hoặc lịch sử gửi ký từ nền tảng đã dùng không?',
   'Bewahren Sie zunächst beide Fassungen unverändert auf und vergleichen Sie Versandzeitpunkt, Versionskennung und gegebenenfalls Signaturdaten. Können Sie das Änderungs- oder Signaturprotokoll der verwendeten Plattform abrufen?',
  ]);
- const marriageRecordCorrection=/\b(?:sua|dinh chinh|cai chinh)\b[^.!?\n]*\bgiay (?:chung nhan )?ket hon\b/.test(text)
-  &&/\b(?:danh may|ghi sai|loi ten|ho ten)\b/.test(text)
-  &&!/\b(?:khieu nai|tranh chap|tu choi sua)\b/.test(text);
- if(marriageRecordCorrection&&!asked.includes('intake.marriage-record-error'))return prompt('intake.marriage-record-error',[
+ if(marriageRecordCorrection(text)&&!asked.includes('intake.marriage-record-error'))return prompt('intake.marriage-record-error',[
   'Bạn có thể ghi lại phần tên bị sai trên giấy kết hôn và đối chiếu với hộ chiếu hoặc giấy khai sinh. Nơi tiếp nhận đã cho biết có cần bản chính giấy kết hôn để kiểm tra không? Bạn chỉ cần mô tả chỗ sai, không cần gửi tên đầy đủ.',
   'Notieren Sie, welcher Teil des Namens in der Heiratsurkunde abweicht, und vergleichen Sie ihn mit dem Pass oder der Geburtsurkunde. Hat die zuständige Stelle gesagt, ob sie das Original benötigt? Sie brauchen den vollständigen Namen nicht mitzuteilen.',
  ]);
@@ -643,6 +643,37 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Prüfen Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Klären Sie danach, welche Nachweise die zuständige Stelle für Nutzung oder Umtausch verlangt.',
   ];
   return summaryRequested?summary[locale]:history.includes(normalized(verify[locale]))?receiver[locale]:verify[locale];
+ }
+ if(initial.key!=='asset-division.country'&&/\bdanh muc tai san truoc khi chia\b/.test(text)&&countryState(state.countryText).known){
+  const list:Pair=[
+   'Bạn có thể lập danh mục theo từng tài sản, ghi giấy tờ sở hữu nếu có, ai đang giữ hoặc quản lý và điều gì chưa đối chiếu được.',
+   'Erstellen Sie eine Liste mit Eigentumsnachweis, aktueller Verwaltung und offenen Angaben für jeden Vermögenswert.',
+  ];
+  const verify:Pair=[
+   'Với tài sản do người khác quản lý, ghi riêng thông tin đã có và giấy tờ cần người đó xác nhận. Căn cứ chia tài sản vẫn cần làm rõ trước khi xác định thủ tục.',
+   'Halten Sie bei fremdverwaltetem Vermögen vorhandene Informationen und noch benötigte Bestätigungen getrennt fest. Der Aufteilungsgrund bleibt für das Verfahren zu klären.',
+  ];
+  const summary:Pair=[
+   'Bước đầu là lập danh mục tài sản và ghi ai đang giữ từng giấy tờ. Còn cần xác minh căn cứ chia và thông tin về tài sản do người khác quản lý.',
+   'Erstellen Sie zuerst die Vermögensliste und vermerken Sie, wer die jeweiligen Unterlagen hat. Offen bleiben der Aufteilungsgrund und die Angaben zum fremdverwalteten Vermögen.',
+  ];
+  if(summaryRequested)return summary[locale];
+  if(initial.key!=='asset-division.basis'||history.includes(normalized(initial.text)))return history.includes(normalized(list[locale]))?verify[locale]:list[locale];
+ }
+ if(initial.key!=='intake.marriage-record-error'&&marriageRecordCorrection(text)){
+  const compare:Pair=[
+   'Bạn có thể tự đối chiếu phần họ tên trên giấy kết hôn với hộ chiếu và giấy khai sinh. Ghi lại ký tự hoặc phần tên sai, cùng cơ quan cấp giấy kết hôn. Bạn không cần gửi ảnh hay tên đầy đủ.',
+   'Vergleichen Sie den Namen auf der Heiratsurkunde mit dem Reisepass und der Geburtsurkunde. Notieren Sie die abweichende Stelle und die ausstellende Behörde, ohne Bilder oder vollständige Namen zu senden.',
+  ];
+  const verify:Pair=[
+   'Hỏi nơi giữ sổ hoặc nơi tiếp nhận xem họ cần đối chiếu bản chính giấy kết hôn hay giấy tờ xác nhận tên đúng. Nếu đã nộp, giữ lại biên nhận và nội dung yêu cầu bổ sung.',
+   'Klären Sie bei der zuständigen Stelle, ob sie die Originalurkunde oder einen Nachweis des richtigen Namens benötigt. Falls bereits eingereicht, bewahren Sie Eingangsbestätigung und Nachforderung auf.',
+  ];
+  const summary:Pair=[
+   'Bước đầu là đối chiếu chỗ sai trên giấy kết hôn với hộ chiếu và giấy khai sinh. Còn cần xác minh với nơi tiếp nhận họ yêu cầu bản giấy nào để kiểm tra chỗ sai.',
+   'Vergleichen Sie zuerst die fehlerhafte Stelle mit Reisepass und Geburtsurkunde. Klären Sie dann, welches Dokument die zuständige Stelle für die Prüfung benötigt.',
+  ];
+  return summaryRequested||history.includes(normalized(verify[locale]))?summary[locale]:history.includes(normalized(compare[locale]))?verify[locale]:compare[locale];
  }
  if(initial.key!=='intake.rent-management-fees'&&rentAndManagementFees(text)){
   const compare:Pair=[
