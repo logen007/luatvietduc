@@ -50,6 +50,12 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const addressHistoryEvidence=/\b(?:lich su (?:cac )?dia chi (?:da )?dang ky|chung minh (?:da )?chuyen khoi dia chi cu)\b/;
  const addressRecord=/\b(?:lich su (?:dia chi|cu tru)|qua trinh cu tru|dia chi (?:cu|truoc day|da dang ky)|ngay chuyen di|melderegisterauskunft|fruhere anschrift|auszugsdatum)\b/;
  const requiresAddressRecord=addressHistoryEvidence.test(normalizeQuestion(currentIntakeContext(question.replace(/\nCâu hỏi tiếp: /g,'\n')).text));
+ const estateAuthority=/\b(?:uy quyen|vollmacht\w*)\b/;
+ const death=/\b(?:qua doi|nguoi de lai di san mat|chet|tod|verstorben)\b/;
+ const authorityAfterDeath=/\b(?:cham dut|hieu luc|het hieu luc|con gia tri|fortgelt\w*|erlisch\w*|uber den tod hinaus)\b/;
+ const estateContext=normalizeQuestion(currentIntakeContext(question.replace(/\nCâu hỏi tiếp: /g,'\n')).text);
+ const requiresAuthorityAfterDeath=estateAuthority.test(estateContext)&&/\b(?:di san|nachlass)\b/.test(estateContext)
+  &&/\b(?:ky truoc|lap truoc|vor dem tod)\b/.test(estateContext)&&death.test(estateContext);
  const witnesses=/\b(?:lam chung|nhan chung|zeug\w*)\b/;
  const wills=/\b(?:di chuc|testament\w*)\b/;
  const requiresWillWitness=witnesses.test(activeText)&&wills.test(activeText);
@@ -71,6 +77,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    &&(!requiresParentRelationship||parentRelationship.test(text))
    &&(!requiresSignedDocument||digitalSignature.test(text))
    &&(!requiresAddressRecord||addressRecord.test(text))
+   &&(!requiresAuthorityAfterDeath||estateAuthority.test(text)&&death.test(text)&&authorityAfterDeath.test(text))
    &&(!requiresWillWitness||witnesses.test(text)&&wills.test(text))
    &&(!requiresEnrollmentRecord||enrollmentRecord.test(text))
    &&(!requiresEnrollmentExtract||birthExtract.test(text)&&enrollment.test(text))

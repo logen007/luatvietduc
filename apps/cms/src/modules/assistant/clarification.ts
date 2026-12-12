@@ -288,6 +288,10 @@ const translationAppendixEvidence=(text:string)=>/\b(?:phu luc ban dich|phu luc 
 const enrollmentIdentityEvidence=(text:string)=>/\bho so (?:nhap hoc|nhap truong)\b/.test(text)
  &&/\b(?:doi thong tin ca nhan|sua (?:ho )?ten|ten moi)\b/.test(text);
 
+const carrierHandoverEvidence=(text:string)=>/\b(?:ben van chuyen|don vi van chuyen)\b/.test(text)
+ &&/\b(?:chuyen giao hang|tra lai cho|ban giao hang)\b/.test(text)
+ &&/\b(?:chua co chu ky|khong co chu ky|thong bao)\b/.test(text);
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
@@ -306,6 +310,10 @@ export function documentEvidencePreparation(question:string):string|null{
   return followup
    ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
    :'Bạn có thể xác định cơ quan cấp và tệp điện tử gốc có chữ ký số. Hỏi nơi nhận họ muốn kiểm tra tệp gốc bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách chứng nhận cụ thể.';
+ }
+ if(carrierHandoverEvidence(text)&&(followup||carrierHandoverEvidence(latest)||/\b(?:noi xu ly|noi mieng|buoc tiep theo|yeu cau bo sung)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là tìm mã vận đơn và mốc thời gian ghi nhận bàn giao. Còn cần xác minh thông báo ghi ai đã nhận hàng và nơi tiếp nhận cần đối chiếu chứng từ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận giá trị của thông báo hiện có.';
+  return 'Đối chiếu mã vận đơn, thời điểm và trạng thái trong thông báo của bên vận chuyển. Xem thông báo ghi hàng đã được bàn giao cho bên vận chuyển hay đã đến tay người bán hoặc người nhận cuối. Nếu có yêu cầu bổ sung, hỏi đúng nơi đã gửi yêu cầu họ cần chứng minh mốc nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận thông báo hiện có là đủ.';
  }
  if(enrollmentIdentityEvidence(text)&&(followup||enrollmentIdentityEvidence(latest)||/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là so thông tin trong hồ sơ nhập học đã nộp với giấy tờ đang ghi tên mới. Hỏi đơn vị tuyển sinh họ cần cập nhật mục nào và cần chứng từ nào để nối thông tin cũ với thông tin mới. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
@@ -395,7 +403,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text))&&documentEvidencePreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;

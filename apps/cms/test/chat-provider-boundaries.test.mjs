@@ -482,3 +482,16 @@ test('an address history request requires evidence about prior addresses',async 
  paragraphIndex=1;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });
+
+test('authority granted before the death needs evidence about validity after death',async t=>{
+ const opening='Tôi cần kiểm tra phạm vi ủy quyền quản lý di sản để dùng tại Việt Nam. Ủy quyền được ký trước thời điểm người để lại di sản mất.';
+ const question='Hội thoại trước:\n'+opening+'\nCâu hỏi tiếp: Nơi nhận cần tài liệu để đối chiếu.';
+ const general='Người thừa kế có thể lập giấy ủy quyền để người khác thực hiện thủ tục tại Việt Nam.';
+ const relevant='Cần đối chiếu hiệu lực của văn bản ủy quyền sau khi người ủy quyền qua đời.';
+ const source={...evidence[0],text:general+'\n\n'+relevant};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});

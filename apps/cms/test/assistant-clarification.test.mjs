@@ -579,3 +579,12 @@ test('an enrollment identity correction stays scoped to the submitted applicatio
  assert.match(documentEvidencePreparation(opening+'\nTóm tắt giúp bước đầu tiên.'),/đã nộp.*giấy tờ đang ghi tên mới.*đơn vị tuyển sinh/);
  assert.equal(documentEvidencePreparation(opening+'\nTôi muốn khiếu nại.'),null);
 });
+
+test('carrier handover evidence distinguishes collection from final delivery', () => {
+ const opening = 'Tôi cần hỏi cách xác nhận hàng đã trả lại cho bên vận chuyển, tại Việt Nam. Không có chữ ký người bán.';
+ assert.equal(isPublicSourceLookup(opening),true);
+ assert.match(documentEvidencePreparation(opening),/mã vận đơn.*bàn giao cho bên vận chuyển.*người nhận cuối/);
+ const unknown = 'Tôi cần xác nhận ngày chuyển giao hàng chưa có chữ ký, ở một nước chưa xác định. Chỉ có thông báo bên vận chuyển.';
+ assert.equal(isPublicSourceLookup(unknown),false);
+ assert.equal(isPublicSourceLookup(unknown+'\nNơi xử lý là Việt Nam.'),true);
+});
