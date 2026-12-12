@@ -562,3 +562,13 @@ test('a later translation appendix can be checked without asking for document im
  assert.match(documentEvidencePreparation(followup),/mã tài liệu và số trang.*không cần gửi ảnh/);
  assert.equal(documentEvidencePreparation(followup+'\nTôi muốn khiếu nại.'),null);
 });
+
+test('country uncertainty gets help identifying the receiving jurisdiction', () => {
+ const opening = 'Tôi cần tìm nơi xác nhận chữ ký ủy quyền dùng ở nước ngoài, ở một nước chưa xác định.';
+ const followup = opening+'\nTôi vẫn cần xác định quốc gia trước.';
+ const help=intakeClarification(followup,['intake.country']);
+ assert.equal(help.key,'intake.country-identification');
+ assert.match(help.text,/nơi cấp giấy, nơi bạn định dùng giấy/);
+ assert.notEqual(intakeClarification(followup,[help.key])?.key,help.key);
+ assert.notEqual(intakeClarification(followup+'\nNơi xử lý là Việt Nam.')?.key,help.key);
+});

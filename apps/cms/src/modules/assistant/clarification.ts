@@ -542,6 +542,13 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
  if(isGeneralExplanation(question))return null;
  const state=intakeState(question),text=normalized(state.text),last=state.text.split('\n').at(-1)||question;
  const prompt=(key:string,pair:Pair):Clarification=>({key,text:pair[german(state.text)?1:0]});
+ const stillIdentifyingCountry=/\b(?:van can xac dinh|can cach xac dinh|lam sao de xac dinh) (?:quoc gia|nuoc nao)\b/.test(normalized(last));
+ if(!countryState(state.countryText).known&&stillIdentifyingCountry&&!asked.includes('intake.country-identification')){
+  return prompt('intake.country-identification',[
+   'Nếu đã có giấy hẹn hoặc yêu cầu bổ sung, xem cơ quan nào gửi và hồ sơ sẽ được nộp ở đâu. Nếu chưa nộp, ghi riêng nơi cấp giấy, nơi bạn định dùng giấy và nơi sự việc xảy ra. Các thông tin này giúp xác định quốc gia cần tra cứu.',
+   'Prüfen Sie in einer Terminbestätigung oder Nachforderung, welche Stelle sie gesendet hat und wo der Antrag eingereicht wird. Falls noch nichts eingereicht wurde, halten Sie Ausstellungsort, vorgesehenen Verwendungsort und Ort des Sachverhalts getrennt fest. So lässt sich das zuständige Land eingrenzen.',
+  ]);
+ }
  const receivingCoOwnedDocument=/\b(?:co quan tiep nhan|noi tiep nhan|noi nhan)\b/.test(text)
   &&/\b(?:tai san dong so huu|tai san so huu chung)\b/.test(text)
   &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec|giay chung nhan|van ban thoa thuan|ban an|quyet dinh)\b/.test(text);
