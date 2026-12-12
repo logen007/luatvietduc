@@ -525,6 +525,16 @@ test('address history evidence keeps the issuing office and receiving office dis
  const moved = 'Tôi cần chứng minh đã chuyển khỏi địa chỉ cũ, tại Việt Nam. Chủ nhà cũ đang giữ giấy bàn giao.';
  assert.equal(isPublicSourceLookup(history),true);
  assert.equal(isPublicSourceLookup(translation),true);
+ const followups = [
+  ['Chỉ hỏi giấy tờ nào cần đối chiếu.', /giấy xác nhận thông tin cư trú.*ngày đăng ký/],
+  ['Tôi muốn tự kiểm tra trước. Hãy chỉ cho tôi dữ kiện có thể đối chiếu.', /mốc bắt đầu và kết thúc.*không cần gửi địa chỉ đầy đủ/],
+  ['Có thể nêu hai bước cần xác minh theo thứ tự không?', /1\. Lập danh sách.*2\. Hỏi nơi nhận/],
+ ];
+ for(const [question, expected] of followups){
+  const followup = history+'\n'+question;
+  assert.equal(isPublicSourceLookup(followup),true);
+  assert.match(documentEvidencePreparation(followup),expected);
+ }
  assert.match(documentEvidencePreparation(translation),/Hỏi nơi nhận.*hình thức nào/);
  assert.match(documentEvidencePreparation(moved),/giấy bàn giao.*chưa tìm thấy nguồn đã duyệt/);
  assert.equal(documentEvidencePreparation(moved+'\nTôi muốn khiếu nại quyết định.'),null);
