@@ -653,3 +653,11 @@ test('work schedule summary states the missing fact even after preparation guida
  assert.match(state.replies[0].body,/Dữ kiện còn thiếu.*tổng số giờ làm mỗi tuần/);
  assert.deepEqual(Array.from(state.replies[0].metadata.sources),[]);
 });
+
+test('marital status certificate for multiple residences asks which period the recipient requires',async t=>{
+ const state=fixture(t,{body:'Tôi cần xin xác nhận tình trạng hôn nhân cho giai đoạn từng ở nước ngoài, do cơ quan Đức cấp nhưng cần dùng tại Việt Nam. Có nhiều giai đoạn cư trú. Cần kiểm tra gì trước?'});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.equal(state.replies[0].metadata.clarificationKey,'intake.marital-status-period');
+ assert.match(state.replies[0].body,/Nơi nhận hồ sơ yêu cầu.*từ tháng, năm nào/);
+});

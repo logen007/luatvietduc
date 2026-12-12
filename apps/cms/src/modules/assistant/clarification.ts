@@ -417,6 +417,13 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
  const receivingCoOwnedDocument=/\b(?:co quan tiep nhan|noi tiep nhan|noi nhan)\b/.test(text)
   &&/\b(?:tai san dong so huu|tai san so huu chung)\b/.test(text)
   &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec|giay chung nhan|van ban thoa thuan|ban an|quyet dinh)\b/.test(text);
+ const maritalStatusPeriod=/\b(?:xac nhan|chung nhan) tinh trang hon nhan\b/.test(text)
+  &&/\b(?:giai doan|thoi gian|tung o nuoc ngoai)\b/.test(text)
+  &&!/\b(?:khieu nai|tranh chap|tu choi cap|ket luan vu viec)\b/.test(text);
+ if(maritalStatusPeriod&&!asked.includes('intake.marital-status-period'))return prompt('intake.marital-status-period',[
+  'Bạn hãy ghi lại từng giai đoạn cư trú và nơi cư trú tương ứng. Nơi nhận hồ sơ yêu cầu giấy xác nhận tình trạng hôn nhân bao quát từ tháng, năm nào đến tháng, năm nào? Nếu họ chưa nêu, bạn có thể hỏi yêu cầu này trước khi liên hệ nơi cấp giấy.',
+  'Listen Sie die Wohnsitzzeiträume und die jeweiligen Wohnorte auf. Von welchem Monat und Jahr bis zu welchem Monat und Jahr soll der Familienstand nach Angaben der Empfangsstelle bescheinigt werden? Falls das noch offen ist, fragen Sie zunächst dort nach.',
+ ]);
  const inheritanceNameChange=/\b(?:chung minh|xac nhan) quan he thua ke\b/.test(text)
   &&/\b(?:doi ho|doi ten|ho ten da doi)\b/.test(text)
   &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec)\b/.test(text);

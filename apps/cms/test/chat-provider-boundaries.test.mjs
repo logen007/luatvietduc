@@ -458,3 +458,15 @@ test('a question about a seal across copied pages rejects generic copy certifica
  paragraphIndex=1;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });
+
+test('birth extract for enrollment rejects civil registry name-change excerpts',async t=>{
+ const question='Tôi cần dùng trích lục khai sinh thay bản chính khi nhập học, do cơ quan Việt Nam cấp để dùng tại Đức. Cần kiểm tra gì trước?';
+ const identity='Giấy khai sinh Việt Nam là giấy tờ hộ tịch gốc. Đối chiếu họ tên cũ và mới.';
+ const enrollment='Đối với hồ sơ nhập học, cần hỏi trường chấp nhận trích lục khai sinh hay yêu cầu bản chính.';
+ const source={...evidence[0],text:identity+'\n\n'+enrollment};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});

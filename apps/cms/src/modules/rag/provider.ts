@@ -52,6 +52,9 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const requiresEnrollmentRecord=enrollmentRecord.test(activeText)&&/\b(?:doi|cap nhat|dinh chinh|cai chinh|sua)\b/.test(activeText);
  const workingSchedule=/\b(?:ca lam|thoi gio lam viec|schicht\w*|arbeitszeit\w*)\b/;
  const requiresWorkingSchedule=workingSchedule.test(activeText)&&/\b(?:doi|thay doi|phan biet|so sanh|ander\w*|vergleich)\b/.test(activeText);
+ const birthExtract=/\b(?:trich luc (?:giay )?khai sinh|geburtsregisterauszug|auszug aus dem geburtsregister)\b/;
+ const enrollment=/\b(?:nhap hoc|nhap truong|dang ky hoc|einschreibung|schulanmeldung)\b/;
+ const requiresEnrollmentExtract=birthExtract.test(activeText)&&enrollment.test(activeText);
  const headingOnly=(quote:string)=>/^\d+(?:\.\d+)+(?:\.)?\s+[^\n.!?]+$/u.test(quote.trim());
  const coversRequest=(value:string)=>{
   const text=normalizeQuestion(value);
@@ -63,6 +66,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    &&(!requiresParentRelationship||parentRelationship.test(text))
    &&(!requiresWillWitness||witnesses.test(text)&&wills.test(text))
    &&(!requiresEnrollmentRecord||enrollmentRecord.test(text))
+   &&(!requiresEnrollmentExtract||birthExtract.test(text)&&enrollment.test(text))
    &&(!requiresWorkingSchedule||workingSchedule.test(text))
    &&(!proxyFiling.test(inquiry)||filingAuthority.test(text));
  };
