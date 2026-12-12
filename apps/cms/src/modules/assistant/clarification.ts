@@ -261,7 +261,8 @@ export function damagedResidenceDocumentPreparation(question:string):string|null
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
  if(state.topic?.id!=='residence'||!countryState(state.countryText).known||!residenceReplacement(text,text)
   ||!/\bbi hong\b/.test(text)||(!isChecklistFollowup(latest)&&!/\bhai buoc can xac minh\b/.test(latest)&&!residenceReplacement(latest,text)))return null;
- if(/\b(?:hai buoc|theo thu tu|tom tat)\b/.test(latest)){
+ if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi loại giấy cư trú, cơ quan cấp và những mục còn đọc được như ngày hết hạn. Còn cần xác minh nơi tiếp nhận có cần xem giấy hỏng hoặc đối chiếu giấy khác. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách hồ sơ cấp lại trong trường hợp này.';
+ if(/\b(?:hai buoc|theo thu tu)\b/.test(latest)){
   return 'Trước hết, xác định loại giấy cư trú và các mục còn đọc được. Sau đó hỏi nơi tiếp nhận họ cần xem giấy hỏng hay cần giấy khác để đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cấp lại cho trường hợp này.';
  }
  return 'Bạn có thể ghi lại loại giấy, cơ quan cấp và các mục còn đọc được như ngày hết hạn. Giữ giấy hỏng để hỏi nơi tiếp nhận cách đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ cần nộp.';

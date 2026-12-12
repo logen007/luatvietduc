@@ -588,3 +588,11 @@ test('carrier handover evidence distinguishes collection from final delivery', (
  assert.equal(isPublicSourceLookup(unknown),false);
  assert.equal(isPublicSourceLookup(unknown+'\nNơi xử lý là Việt Nam.'),true);
 });
+
+test('summarizing a damaged residence document preserves details and differs from the checklist', () => {
+ const opening='Tôi cần thay giấy cư trú bị hỏng tại Việt Nam. Ảnh và ngày hết hạn vẫn nhìn thấy.';
+ const checklist=damagedResidenceDocumentPreparation(opening+'\nCó thể nêu hai bước cần xác minh theo thứ tự không?');
+ const summary=damagedResidenceDocumentPreparation(opening+'\nTóm tắt giúp bước đầu tiên.');
+ assert.match(summary,/loại giấy cư trú, cơ quan cấp.*ngày hết hạn/);
+ assert.notEqual(summary,checklist);
+});
