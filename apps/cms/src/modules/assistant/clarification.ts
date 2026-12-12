@@ -280,6 +280,15 @@ const maritalStatusPeriod=(text:string)=>/\b(?:xac nhan|chung nhan) tinh trang h
   &&/\b(?:giai doan|thoi gian|tung o nuoc ngoai)\b/.test(text)
   &&!/\b(?:khieu nai|tranh chap|tu choi cap|ket luan vu viec)\b/.test(text);
 
+const cashReceiptReconciliation=(text:string)=>/\bbien nhan tien mat\b/.test(text)
+ &&/\bso giao dich\b/.test(text);
+
+const custodyDecisionCopy=(text:string)=>/\bban sao\b/.test(text)
+ &&/\bquyet dinh (?:ve )?quyen nuoi con\b/.test(text);
+
+const overpaymentReceiptEvidence=(text:string)=>/\bchung tu thue nop thua\b/.test(text)
+ &&/\bbien nhan nop tien\b/.test(text);
+
 const projectCompensationEvidence=(text:string)=>/\bke khai\b/.test(text)
  &&/\bthu lao (?:theo )?(?:tung )?du an\b/.test(text);
 
@@ -416,9 +425,28 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bgiay to nao can doi chieu\b/.test(latest))return 'Đặt bản sao phiếu đăng ký hoặc thư xác nhận nhập học cạnh hộ chiếu ghi tên mới để xem tên đang khác ở đâu. Nếu đã có giấy tờ ghi nhận việc đổi tên, có thể đối chiếu thêm để nối hai cách ghi. Mình chưa tìm thấy nguồn đã duyệt xác nhận trường yêu cầu nộp loại giấy tờ nào.';
   return 'Đối chiếu cách ghi họ tên trong hồ sơ đã nộp với giấy tờ đang ghi tên mới. Nếu có mã hồ sơ hoặc thông báo tiếp nhận, dùng thông tin đó để hỏi đơn vị tuyển sinh cần sửa mục nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cần nộp.';
  }
- if(translationAppendixEvidence(text)&&(followup||translationAppendixEvidence(latest)||/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))){
+ if(translationAppendixEvidence(text)&&(followup||translationAppendixEvidence(latest)||/\b(?:tu kiem tra|du kien co the doi chieu|ban chup|ban goc)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu mã tài liệu, ngày cấp và số trang để xác định phụ lục đi cùng bản dịch nào. Còn cần xác minh nơi tiếp nhận yêu cầu nộp riêng hay nộp lại nguyên bộ. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách đính phụ lục trong hồ sơ này.';
+  if(/\bhai buoc\b/.test(latest))return '1. Đối chiếu mã bản dịch, số trang và thông tin nhận dạng trên phụ lục với tài liệu đang có. 2. Hỏi nơi nhận họ cần nộp lại nguyên bộ hay chỉ phụ lục và có cần bản gốc để kiểm tra không.';
+  if(/\bban chup\b/.test(latest)){
+   if(/\b(?:chua lay lai|kha ro)\b/.test(latest))return 'Bạn có thể dùng bản chụp rõ để kiểm tra trước mã tài liệu và phần phụ lục liên quan đến trang nào. Trước khi nộp, hỏi nơi nhận liệu họ có cần đối chiếu bản gốc và có thể tiếp nhận phần nào trong lúc chờ lấy lại bản gốc.';
+   return 'Kiểm tra bản chụp còn đủ trang, số hiệu và dấu hoặc thông tin nhận dạng để ghép đúng với bản dịch hay không. Mình chưa tìm thấy nguồn đã duyệt xác nhận nơi nhận chấp nhận bản chụp thay bản gốc.';
+  }
   return 'So ngày cấp, mã tài liệu và số trang trên bản dịch với phụ lục. Kiểm tra xem phụ lục có ghi rõ nó bổ sung cho bản nào, rồi hỏi nơi nhận cần nộp riêng hay nộp lại nguyên bộ. Bạn có thể tự đối chiếu các mục này mà không cần gửi ảnh. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách nộp cụ thể.';
+ }
+ if(cashReceiptReconciliation(text)&&(followup||cashReceiptReconciliation(latest)||/\b(?:noi mieng|xu ly truc tuyen)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Trước hết, so số tiền và nội dung trên biên nhận với dòng giao dịch có thể tương ứng. Còn cần xác minh chứng từ nào thiếu ngày, có thông tin nào khác để nối hai bản ghi và đơn vị xử lý yêu cầu giấy gì. Mình chưa tìm thấy nguồn đã duyệt xác nhận chứng từ hiện có là đủ.';
+  if(/\bhai buoc\b/.test(latest))return '1. Đánh dấu các mục trùng nhau giữa biên nhận và sổ, như số tiền, nội dung và người giao nhận. Để riêng mục thiếu ngày. 2. Hỏi đơn vị đang xử lý họ cần thêm chứng từ nào để xác minh ngày giao dịch.';
+  if(/\bxu ly truc tuyen\b/.test(latest))return 'Mở thông báo bổ sung trong hồ sơ trực tuyến và kiểm tra đơn vị gửi, mục cần bổ sung và hạn phản hồi nếu có. Hỏi qua kênh đó họ cần chứng minh ngày giao tiền hay cần đối chiếu cả số tiền và người giao nhận.';
+  if(/\bnoi mieng\b/.test(latest))return 'Ghi lại nội dung được báo và hỏi đơn vị đang xử lý xác nhận chi tiết qua kênh của hồ sơ. Không tự điền ngày còn thiếu vào biên nhận. Bạn có thể kèm thông tin từ sổ để họ chỉ rõ mục nào cần đối chiếu.';
+  return 'So số tiền, tên người giao nhận và nội dung trên biên nhận với dòng tương ứng trong sổ giao dịch. Ghi riêng mục thiếu ngày và tìm thông tin có thể đối chiếu, chẳng hạn số chứng từ hoặc mục ghi sổ. Mình chưa tìm thấy nguồn đã duyệt xác nhận chứng từ nào được chấp nhận cho hồ sơ này.';
+ }
+ if(custodyDecisionCopy(text)&&(followup||custodyDecisionCopy(latest)||/\bphieu hen\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là tìm thông tin của quyết định bạn cần sao và đối chiếu với đơn vị ghi trên phiếu hẹn. Còn cần xác minh cuộc hẹn dùng để nộp yêu cầu hay nhận giấy, và đơn vị đó có thể cấp loại bản sao bạn cần không. Mình chưa tìm thấy nguồn đã duyệt xác nhận quy trình cụ thể.';
+  if(/\bhai buoc\b/.test(latest))return '1. Ghi lại cơ quan ban hành, ngày quyết định và mã hồ sơ nếu bạn có. 2. Liên hệ nơi ghi trên phiếu hẹn để hỏi cuộc hẹn có liên quan đến việc xin bản sao quyết định đó không và cần chuẩn bị gì.';
+  if(/\bkhong ghi\b/.test(latest))return 'Có, hãy hỏi đơn vị trên phiếu hẹn họ hẹn bạn để tiếp nhận yêu cầu hay để nhận bản sao. Nêu loại quyết định cần sao và hỏi có cần mang thêm giấy tờ gì. Bạn không cần gửi thông tin của trẻ hoặc mã hồ sơ trong cuộc trò chuyện này.';
+  if(/\bphieu hen\b/.test(latest))return 'Kiểm tra phiếu hẹn điện tử ghi tên đơn vị, ngày hẹn và mục đích gì. So tên đơn vị trên phiếu với cơ quan ban hành quyết định. Nếu mục đích chưa rõ, dùng thông tin liên hệ trên phiếu để xác minh.';
+  return 'Trước hết, tìm thông tin về cơ quan đã ban hành quyết định và ngày ban hành. Xác định bạn cần bản sao để lưu hay để nộp cho nơi khác, rồi hỏi nơi tiếp nhận họ cần loại bản sao nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận quy trình cụ thể.';
  }
  if(projectCompensationEvidence(text)&&(followup||projectCompensationEvidence(latest)||/\btu kiem tra\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu công việc ghi trong hợp đồng với chứng từ thanh toán. Còn cần làm rõ người trả, thời điểm trả và khoản thuế đã khấu trừ nếu có. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách kê khai cho trường hợp cụ thể này.';
@@ -474,9 +502,10 @@ export function documentEvidencePreparation(question:string):string|null{
    ?'Xác định trước người thừa kế cần ký giấy nào và việc nào muốn thực hiện thông qua người đại diện. Sau đó hỏi nơi giữ hồ sơ họ chấp nhận hình thức xác nhận chữ ký hoặc ủy quyền nào khi người thừa kế ở nước ngoài. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ cụ thể.'
    :'Mình chưa tìm thấy nguồn đã duyệt cho danh sách giấy tờ. Để chuẩn bị, hãy ghi lại giấy tờ chứng minh quan hệ thừa kế đang có, nơi đang xử lý hồ sơ và việc người thừa kế muốn thực hiện từ nước ngoài.';
  }
- if(/\bchung tu thue nop thua\b/.test(text)&&/\bbien nhan nop tien\b/.test(text)
-   &&(followup||/\bchung tu thue nop thua\b/.test(latest))){
+ if(overpaymentReceiptEvidence(text)&&(followup||overpaymentReceiptEvidence(latest)||/\buy quyen\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu kỳ thuế, ngày và số tiền trên biên nhận. Còn cần xác minh hồ sơ quản lý có ghi khoản nộp thừa của cùng kỳ hay không. Mình chưa tìm thấy nguồn đã duyệt xác nhận giá trị của biên nhận cho việc này.';
+  if(/\b(?:mau uy quyen|chua ky)\b/.test(latest))return 'Hỏi nơi đang quản lý hồ sơ mẫu đó cho phép người thân chỉ nộp giấy hay cả yêu cầu đối chiếu và nhận kết quả, ai cần ký và họ tiếp nhận theo hình thức nào. Giữ riêng thông tin về kỳ thuế và số tiền trên biên nhận.';
+  if(/\buy quyen\b/.test(latest))return 'Trước khi làm giấy ủy quyền, hỏi nơi quản lý hồ sơ người thân có thể thay bạn yêu cầu kiểm tra khoản nộp thừa hay chỉ nộp giấy. Nêu rõ hiện bạn chỉ còn biên nhận để họ cho biết cần đối chiếu thêm chứng từ gì.';
   return followup
    ?'Trước hết, ghi kỳ thuế, số tiền và ngày nộp trên biên nhận. Sau đó xác minh với nơi quản lý hồ sơ xem họ có thông tin đối chiếu về khoản nộp thừa của cùng kỳ hay không. Mình chưa tìm thấy nguồn đã duyệt xác nhận biên nhận hiện có đủ cho việc bạn hỏi.'
    :'Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp. Bạn có thể dùng biên nhận để xác định khoản tiền, ngày nộp và kỳ thuế nếu có ghi, rồi hỏi nơi quản lý hồ sơ cần đối chiếu thêm chứng từ nào về khoản nộp thừa.';
@@ -529,7 +558,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  if(countryState(state.countryText).known&&rentalRepairPreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
