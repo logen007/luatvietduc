@@ -134,7 +134,7 @@ const topics:Topic[]=[
   {key:'property.goal',text:['Bạn muốn làm rõ điều kiện, giấy tờ, thủ tục hay vướng mắc nào của giao dịch?','Welche Voraussetzungen, Unterlagen, Verfahren oder Schwierigkeiten des Geschäfts möchten Sie klären?'],known:goalKnown}]},
  {id:'tax',match:/\b(thue|steuer\w*|ke khai (?:khoan )?(?:thu lao|thu nhap|tien luong))\b/,bare:/^(?:thue|steuer\w*)$/,slots:[country,
   {key:'tax.activity',text:['Vấn đề thuế liên quan đến thu nhập, hoạt động kinh doanh, tài sản hay giao dịch nào?','Geht es um Einkommen, eine Geschäftstätigkeit, Vermögen oder ein bestimmtes Geschäft?'],known:/\b(thu nhap|thu lao|kinh doanh|tai san|tien luong|tien cong|einkommen|geschaft|vermogen|gehalt)\b/},timeline,
-  {key:'tax.goal',text:['Bạn muốn làm rõ nghĩa vụ, cách kê khai, thời hạn hay vấn đề nào khác?','Geht es um Pflichten, die Erklärung, Fristen oder eine andere Frage?'],known:value=>goalKnown.test(value)||/\b(?:xac dinh|kiem tra|can) chung tu\b/.test(value)}]},
+  {key:'tax.goal',text:['Bạn muốn làm rõ nghĩa vụ, cách kê khai, thời hạn hay vấn đề nào khác?','Geht es um Pflichten, die Erklärung, Fristen oder eine andere Frage?'],known:value=>goalKnown.test(value)||/\b(?:(?:xac dinh|kiem tra|can) chung tu|ke khai (?:khoan )?thu lao)\b/.test(normalized(value))}]},
  {id:'contract',match:/\b(hop dong|dienstleistungsvertrag\w*|vertrag\w*)\b/,bare:/^(?:hop dong|vertrag\w*)$/,slots:[country,
   {key:'contract.kind',text:['Đây là hợp đồng về việc gì và các bên có vai trò nào? Không cần nêu tên.','Worum geht es in dem Vertrag und welche Rollen haben die Parteien? Namen sind nicht erforderlich.'],known:/\b(mua ban|dich vu|vay|thue|kauf|dienstleistung(?:svertrag)?|darlehen|miet)\b/},timeline,
   {key:'contract.goal',text:['Bạn muốn làm rõ việc giao kết, thực hiện, chấm dứt hay vướng mắc nào khác?','Geht es um Abschluss, Erfüllung, Beendigung oder eine andere Vertragsfrage?'],known:goalKnown}]},
@@ -585,7 +585,7 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Đánh dấu khoản đã khấu trừ và khoản chưa rõ trên từng chứng từ. Nếu kỳ hoặc số tiền không khớp, hỏi đúng nơi chi trả về chênh lệch trước khi dùng chứng từ.',
    'Markieren Sie auf jedem Beleg den einbehaltenen und den ungeklärten Betrag. Weichen Zeitraum oder Betrag ab, klären Sie die Differenz mit der jeweiligen Zahlstelle.',
   ];
-  return summaryRequested?summary[locale]:history.includes(normalized(comparison[locale]))?discrepancy[locale]:comparison[locale];
+  return summaryRequested||history.includes(normalized(discrepancy[locale]))?summary[locale]:history.includes(normalized(comparison[locale]))?discrepancy[locale]:comparison[locale];
  }
  if(initial.key!=='intake.refund-office-after-move'&&refundOfficeAfterMove(text)){
   const receipt:Pair=[
@@ -600,7 +600,7 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Bước đầu là xác định kỳ thuế và hồ sơ đã nộp hay chưa. Dữ kiện còn thiếu là cơ quan nào đang giữ hồ sơ hoặc nơi nào xác nhận tiếp nhận hồ sơ mới sau khi đổi nơi cư trú.',
    'Klären Sie zuerst den Steuerzeitraum und ob der Antrag bereits eingereicht ist. Offen ist, welche Stelle ihn derzeit bearbeitet oder nach dem Umzug einen neuen Antrag annimmt.',
   ];
-  return summaryRequested?summary[locale]:history.includes(normalized(receipt[locale]))?newFiling[locale]:receipt[locale];
+  return summaryRequested||history.includes(normalized(newFiling[locale]))?summary[locale]:history.includes(normalized(receipt[locale]))?newFiling[locale]:receipt[locale];
  }
  if(initial.key!=='intake.married-surname-change'&&marriedSurnameChange(text)){
   const next:Pair=[
