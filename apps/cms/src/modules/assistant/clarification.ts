@@ -389,6 +389,9 @@ export function documentEvidencePreparation(question:string):string|null{
  }
  if(enrollmentIdentityEvidence(text)&&(followup||enrollmentIdentityEvidence(latest)||/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là so thông tin trong hồ sơ nhập học đã nộp với giấy tờ đang ghi tên mới. Hỏi đơn vị tuyển sinh họ cần cập nhật mục nào và cần chứng từ nào để nối thông tin cũ với thông tin mới. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+  if(/\b(?:hai buoc|theo thu tu)\b/.test(latest))return '1. Mở hồ sơ đã nộp theo mã hồ sơ và ghi lại mục còn dùng tên cũ. 2. Hỏi đơn vị tuyển sinh cách cập nhật mục đó và cách họ đối chiếu hai tên. Mình chưa tìm thấy nguồn đã duyệt xác nhận quy trình cụ thể của đơn vị.';
+  if(/\b(?:tu kiem tra|khong gui anh|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự so họ tên, ngày sinh và mã hồ sơ giữa phiếu đăng ký hoặc thư xác nhận nhập học với thông tin đang có. Ghi lại mục nào lệch, chẳng hạn chỉ lệch họ tên hay cả ngày sinh. Bạn có thể mô tả mục bị lệch mà không gửi ảnh hoặc số hộ chiếu.';
+  if(/\bgiay to nao can doi chieu\b/.test(latest))return 'Đặt bản sao phiếu đăng ký hoặc thư xác nhận nhập học cạnh hộ chiếu ghi tên mới để xem tên đang khác ở đâu. Nếu đã có giấy tờ ghi nhận việc đổi tên, có thể đối chiếu thêm để nối hai cách ghi. Mình chưa tìm thấy nguồn đã duyệt xác nhận trường yêu cầu nộp loại giấy tờ nào.';
   return 'Đối chiếu cách ghi họ tên trong hồ sơ đã nộp với giấy tờ đang ghi tên mới. Nếu có mã hồ sơ hoặc thông báo tiếp nhận, dùng thông tin đó để hỏi đơn vị tuyển sinh cần sửa mục nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cần nộp.';
  }
  if(translationAppendixEvidence(text)&&(followup||translationAppendixEvidence(latest)||/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))){
