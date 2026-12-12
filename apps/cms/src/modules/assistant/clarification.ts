@@ -269,6 +269,8 @@ export function damagedResidenceDocumentPreparation(question:string):string|null
 
 const asksForCrossBorderSteps=(text:string)=>/\b(?:phan biet|tach) (?:hai )?buoc\b/.test(text)&&/\b(?:duc|viet nam)\b/.test(text);
 
+const addressHistoryEvidence=(text:string)=>/\b(?:lich su (?:cac )?dia chi (?:da )?dang ky|chung minh (?:da )?chuyen khoi dia chi cu)\b/.test(text);
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
@@ -286,6 +288,12 @@ export function documentEvidencePreparation(question:string):string|null{
   return followup
    ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
    :'Bạn có thể xác định cơ quan cấp và tệp điện tử gốc có chữ ký số. Hỏi nơi nhận họ muốn kiểm tra tệp gốc bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách chứng nhận cụ thể.';
+ }
+ if(addressHistoryEvidence(text)&&(addressHistoryEvidence(latest)||followup||/\b(?:ban dich|yeu cau bo sung|buoc tiep theo)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi lại địa chỉ và mốc thời gian cần xác minh. Còn cần hỏi nơi tiếp nhận họ muốn đối chiếu giấy tờ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+  if(/\bban dich\b/.test(latest))return 'Hỏi nơi nhận họ cần dịch giấy nào, sang ngôn ngữ nào và chấp nhận bản dịch theo hình thức nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể của nơi nhận.';
+  if(/\b(?:chuyen khoi dia chi cu|yeu cau bo sung)\b/.test(text))return 'Kiểm tra đúng thông báo bổ sung và đơn vị gửi. Ghi lại địa chỉ cũ, ngày chuyển đi và giấy bàn giao đang do ai giữ để hỏi nơi nhận cần đối chiếu gì. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy bàn giao có đủ hay không.';
+  return 'Ghi lại từng địa chỉ đã đăng ký và khoảng thời gian cần chứng minh. Xác minh với cơ quan quản lý hồ sơ tại nơi cấp họ có thể cung cấp thông tin nào, rồi hỏi nơi nhận cần đối chiếu gì. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cụ thể.';
  }
  if(/\b(?:ho so|giay to)\b[^.!?]*\bnguoi thua ke\b/.test(text)&&/\b(?:o nuoc khac|o nuoc ngoai|khong the ve)\b/.test(text)
    &&(followup||/\bnguoi thua ke\b/.test(latest))){
@@ -349,6 +357,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
+ if(addressHistoryEvidence(text)&&documentEvidencePreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;

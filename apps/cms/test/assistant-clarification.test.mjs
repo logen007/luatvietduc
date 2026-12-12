@@ -516,3 +516,14 @@ test('cross-border document preparation names the evidence to verify', () => {
  assert.match(documentEvidencePreparation(signedFile),/tệp điện tử gốc có chữ ký số/);
  assert.equal(documentEvidencePreparation(parentage+'\nTôi muốn khiếu nại quyết định.'),null);
 });
+
+test('address history evidence keeps the issuing office and receiving office distinct', () => {
+ const history = 'Tôi cần xin xác nhận lịch sử các địa chỉ đã đăng ký, do cơ quan Việt Nam cấp để dùng tại Đức.';
+ const translation = history+'\nCơ quan nhận mới nói cần bản dịch.';
+ const moved = 'Tôi cần chứng minh đã chuyển khỏi địa chỉ cũ, tại Việt Nam. Chủ nhà cũ đang giữ giấy bàn giao.';
+ assert.equal(isPublicSourceLookup(history),true);
+ assert.equal(isPublicSourceLookup(translation),true);
+ assert.match(documentEvidencePreparation(translation),/Hỏi nơi nhận.*hình thức nào/);
+ assert.match(documentEvidencePreparation(moved),/giấy bàn giao.*chưa tìm thấy nguồn đã duyệt/);
+ assert.equal(documentEvidencePreparation(moved+'\nTôi muốn khiếu nại quyết định.'),null);
+});
