@@ -351,10 +351,12 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể lập bảng đối chiếu theo từng học phần: tên môn, số tín chỉ, điểm và thang điểm tối đa. Đánh dấu những mục chưa có đề cương hoặc chưa rõ cách quy đổi để hỏi trường nhận.';
   return 'Ghi lại tên môn, số tín chỉ, kết quả và thang điểm ở trường cũ. Hỏi trường nhận họ đối chiếu theo nội dung học phần hay theo quy định chuyển tín chỉ riêng. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của trường.';
  }
- if(oldCopyAfterRenumbering(text)&&(followup||oldCopyAfterRenumbering(latest)||/\b(?:ban chup|hai buoc)\b/.test(latest))){
+ if(oldCopyAfterRenumbering(text)&&(followup||oldCopyAfterRenumbering(latest)||/\b(?:ban chup|hai buoc|noi mieng|xu ly truc tuyen)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu giấy tờ có số mới với bản sao đã nộp và thông báo đổi số nếu có. Còn cần hỏi nơi đang xử lý họ cần cập nhật giấy nào và bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản sao cũ còn dùng được cho hồ sơ này.';
   if(/\bban chup\b/.test(latest))return 'Kiểm tra bản chụp thể hiện số cũ hay số mới. Giữ thông báo đổi số nếu có và hỏi nơi xử lý họ cần bản chụp nào để đối chiếu. Bạn không cần gửi số giấy tờ trong cuộc trò chuyện này.';
   if(/\bhai buoc\b/.test(latest))return 'Trước hết, đối chiếu giấy có số mới với bản đã nộp để biết thông tin nào thay đổi. Sau đó hỏi nơi xử lý có cần thông báo đổi số, bản sao mới hoặc giấy khác để nối hai số hay không.';
+  if(/\bxu ly truc tuyen\b/.test(latest))return 'Mở yêu cầu bổ sung trong hồ sơ trực tuyến, kiểm tra mục cần bổ sung, hạn phản hồi nếu có và đường dẫn nộp trong hồ sơ. Hỏi đơn vị xử lý trên kênh đó họ cần bản có số mới hay thêm giấy đối chiếu hai số. Bạn không cần gửi mã hồ sơ hoặc số giấy tờ trong cuộc trò chuyện này.';
+  if(/\bnoi mieng\b/.test(latest))return 'Ghi lại nội dung đã được nói và kiểm tra hồ sơ có thông báo bổ sung ghi rõ giấy nào đang thiếu hay không. Nếu chưa thấy, hỏi nơi đang xử lý xác nhận mục cần bổ sung và họ muốn đối chiếu số cũ với số mới bằng giấy nào.';
   return 'Ghi lại giấy đã nộp đang dùng số cũ hay số mới, ngày đổi số và loại xác nhận đổi số đang có. Hỏi đúng nơi đã nhận hồ sơ họ cần bổ sung bản nào để đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
  if(translationAndNotarizationComparison(text)&&(followup||translationAndNotarizationComparison(latest)||/\b(?:bao gia|ban dich|tu kiem tra|hai buoc)\b/.test(latest))){
@@ -362,10 +364,12 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\b(?:tu kiem tra|hai buoc)\b/.test(latest))return 'Đối chiếu tên từng dịch vụ với tài liệu đi kèm, rồi hỏi nơi nhận họ cần xác minh hợp đồng hay chữ ký người dịch. Giữ riêng thông tin của từng mục để kiểm tra chi phí và giấy tờ cần nộp.';
   return 'Ghi riêng mục công chứng hợp đồng và mục xác nhận chữ ký người dịch trên báo giá. Hỏi đơn vị cung cấp họ xử lý giấy nào ở từng mục, rồi kiểm tra với nơi nhận họ cần mục nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
- if(scholarshipProgramChange(text)&&(followup||scholarshipProgramChange(latest)||/\b(?:tu kiem tra|hai buoc)\b/.test(latest))){
+ if(scholarshipProgramChange(text)&&(followup||scholarshipProgramChange(latest)||/\b(?:tu kiem tra|hai buoc|uy quyen)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu tên chương trình trong quyết định học bổng với xác nhận chương trình mới. Còn cần hỏi đơn vị cấp học bổng họ yêu cầu thông báo, hồ sơ cập nhật hay quyết định mới. Mình chưa tìm thấy nguồn đã duyệt xác nhận việc đổi chương trình ảnh hưởng thế nào đến học bổng này.';
   if(/\bhai buoc\b/.test(latest))return 'Trước hết, đánh dấu những mục trong quyết định học bổng ghi chương trình cũ. Tiếp theo, hỏi đơn vị cấp học bổng cần đối chiếu xác nhận đổi chương trình hoặc thông báo nào để cập nhật hồ sơ.';
   if(/\btu kiem tra\b/.test(latest))return 'So ngày bắt đầu chương trình mới với thời gian hỗ trợ ghi trong quyết định. Sau đó tìm điều khoản về đổi chương trình hoặc nghĩa vụ thông báo để hỏi đơn vị cấp học bổng. Bạn có thể tự đối chiếu và không cần gửi ảnh giấy tờ.';
+  if(/\b(?:mau uy quyen|chua ky)\b/.test(latest))return 'Hỏi đơn vị cấp học bổng mẫu hiện có dành cho việc nộp hộ hay cho cả việc ký và cập nhật hồ sơ, ai cần ký và họ nhận qua kênh nào. Đối chiếu tên chương trình trên mẫu với quyết định cấp học bổng trước khi dùng. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của đơn vị này.';
+  if(/\buy quyen\b/.test(latest))return 'Trước khi chuẩn bị giấy ủy quyền, hỏi đơn vị cấp học bổng người thân có thể thay bạn làm việc nào khi đổi chương trình. Nêu rõ bạn cần họ chỉ nộp hồ sơ hay cũng cần ký và nhận phản hồi. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của đơn vị này.';
   return 'Xem quyết định học bổng ghi tên chương trình, thời gian hỗ trợ và điều kiện cập nhật hồ sơ ra sao. Đối chiếu với thông báo đổi chương trình rồi hỏi đơn vị cấp học bổng cần giấy tờ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
  if(birthExtractForEnrollment(text)&&(followup||birthExtractForEnrollment(latest)||/\b(?:ban dich|ban chup|ban goc|hai buoc)\b/.test(latest))){
@@ -407,8 +411,13 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu mã tài liệu, ngày cấp và số trang để xác định phụ lục đi cùng bản dịch nào. Còn cần xác minh nơi tiếp nhận yêu cầu nộp riêng hay nộp lại nguyên bộ. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách đính phụ lục trong hồ sơ này.';
   return 'So ngày cấp, mã tài liệu và số trang trên bản dịch với phụ lục. Kiểm tra xem phụ lục có ghi rõ nó bổ sung cho bản nào, rồi hỏi nơi nhận cần nộp riêng hay nộp lại nguyên bộ. Bạn có thể tự đối chiếu các mục này mà không cần gửi ảnh. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách nộp cụ thể.';
  }
- if(incomeEvidenceAfterFiling(text)&&(followup||/\b(?:chung tu thu nhap|noi xu ly|truong hop vua noi|thong tin nao con can)\b/.test(latest))){
+ if(incomeEvidenceAfterFiling(text)&&(followup||/\b(?:chung tu thu nhap|noi xu ly|truong hop vua noi|thong tin nao con can|phieu hen)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu năm ghi trên chứng từ với năm của hồ sơ đã quyết toán. Còn cần làm rõ loại thu nhập, nơi phát sinh và cơ quan đang xử lý hồ sơ. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách xử lý cụ thể.';
+  if(/\bhai buoc\b/.test(latest))return '1. Đối chiếu năm trên chứng từ thu nhập với năm ghi trên hồ sơ đã quyết toán. 2. Dùng thông tin liên hệ trên phiếu hẹn để hỏi đơn vị tiếp nhận cuộc hẹn liên quan đến hồ sơ năm nào và họ cần xem chứng từ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận thủ tục cụ thể.';
+  if(/\bphieu hen\b/.test(latest)){
+   if(/\bkhong ghi\b/.test(latest))return 'Có, bạn nên hỏi đơn vị tiếp nhận xác nhận mục đích cuộc hẹn, năm của hồ sơ họ đang xử lý và chứng từ cần mang theo. Bạn có thể mô tả việc chứng từ ghi một năm khác mà không gửi mã hồ sơ hay giấy tờ cá nhân tại đây.';
+   return 'Trên phiếu hẹn điện tử, kiểm tra tên đơn vị tiếp nhận, ngày hẹn và nội dung cuộc hẹn nếu có. Đối chiếu xem phiếu ghi năm của hồ sơ đã quyết toán hay chỉ ghi ngày hẹn. Nếu chưa rõ, dùng kênh liên hệ trên phiếu để hỏi họ muốn kiểm tra hồ sơ của năm nào.';
+  }
   return 'Ghi riêng năm phát sinh thu nhập, năm của hồ sơ đã quyết toán và nơi đang xử lý hồ sơ. Sau đó đối chiếu loại chứng từ và hỏi nơi xử lý họ cần kiểm tra hồ sơ của năm nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận thủ tục cụ thể.';
  }
  if(maritalStatusPeriod(text)&&(followup||/\b(?:noi xu ly|yeu cau bo sung|buoc tiep theo|noi mieng)\b/.test(latest))){
@@ -825,6 +834,12 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   if(initial.key!=='asset-division.basis'||history.includes(normalized(initial.text)))return history.includes(normalized(list[locale]))?verify[locale]:list[locale];
  }
  if(initial.key!=='intake.marriage-record-error'&&marriageRecordCorrection(text)){
+  const germanCertificateForVietnam=/\bco quan duc cap\b/.test(text)&&/\b(?:dung|nop) tai viet nam\b/.test(text);
+  if(germanCertificateForVietnam&&locale===0){
+   if(summaryRequested)return 'Trước hết, ghi lại phần tên bị sai trên giấy kết hôn và phần tên đúng trên hộ chiếu, giấy khai sinh. Còn cần xác minh ở Đức liệu lỗi nằm trên giấy hay cả trong sổ gốc, và ở Việt Nam nơi nhận cần đối chiếu tài liệu nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận các yêu cầu cụ thể này.';
+   if(/\b(?:hai buoc|theo thu tu)\b/.test(latest))return '1. Hỏi cơ quan đã cấp giấy ở Đức cách kiểm tra mục họ tên trong sổ gốc, dựa trên chỗ bị sai đã ghi lại. 2. Hỏi nơi nhận tại Việt Nam họ cần xem giấy kết hôn đã sửa, giấy tờ thể hiện tên đúng hay cả hai trước khi nộp.';
+   if(asksForCrossBorderSteps(latest))return 'Ở Đức, hỏi cơ quan đã cấp giấy cách kiểm tra tên trên sổ gốc và xử lý nếu tên bị ghi sai. Ở Việt Nam, hỏi đúng nơi nhận tài liệu họ cần xem giấy nào và cần bản chính, bản sao hay bản dịch để đối chiếu.';
+  }
   const compare:Pair=[
    'Bạn có thể tự đối chiếu phần họ tên trên giấy kết hôn với hộ chiếu và giấy khai sinh. Ghi lại ký tự hoặc phần tên sai, cùng cơ quan cấp giấy kết hôn. Bạn không cần gửi ảnh hay tên đầy đủ.',
    'Vergleichen Sie den Namen auf der Heiratsurkunde mit dem Reisepass und der Geburtsurkunde. Notieren Sie die abweichende Stelle und die ausstellende Behörde, ohne Bilder oder vollständige Namen zu senden.',

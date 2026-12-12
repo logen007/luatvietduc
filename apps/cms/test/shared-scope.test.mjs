@@ -36,3 +36,9 @@ test('shared article excerpts cannot cite Vietnamese regulations for a German fi
  assert.equal(passageInScope(passage,'BOTH','So sánh hồ sơ Việt Nam và Đức'),true);
  assert.equal(passageInScope('Die Erklärung ist nach dem EStG einzureichen.','BOTH',question),true);
 });
+
+test('a scholarship follow-up cannot cite unrelated bank account authorization', () => {
+ const question='Hội thoại trước:\nTôi cần đổi chương trình học và cập nhật giấy tờ học bổng tại Đức.\nCâu hỏi tiếp: Tóm tắt giúp giấy ủy quyền cần kiểm tra.';
+ assert.equal(passageInScope('Chủ tài khoản gửi ngân hàng văn bản ủy quyền theo Thông tư 17/2024/TT-NHNN.', '', question),false);
+ assert.equal(passageInScope('Hỏi đơn vị cấp học bổng về yêu cầu đối với người nộp hộ.', '', question),true);
+});

@@ -27,7 +27,10 @@ export const sourceInScope=(scope:string,country:string,question='')=>sourceScop
 export function passageInScope(passage:string,country:string,question:string){
  const scopes=sourceScopes(country,question);
  const text=passage.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
- const vietnam=/\b(?:\d+\/\d{4}\/(?:nd-cp|tt-btc|qh\d+)|(?:phap luat|luat|co quan thue) (?:cua )?viet nam)\b/.test(text);
+ const vietnam=/\b(?:\d+\/\d{4}\/(?:nd-cp|tt-btc|tt-nhnn|qh\d+)|(?:phap luat|luat|co quan thue) (?:cua )?viet nam)\b/.test(text);
  const germany=/\b(?:estg|aufenthg|bgb|sgb|(?:phap luat|luat) (?:cua )?duc)\b/.test(text);
+ const relevantQuestion=question.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase();
+ const scholarshipChange=/\bhoc bong\b/.test(relevantQuestion)&&/\b(?:doi|thay doi) chuong trinh hoc\b/.test(relevantQuestion);
+ if(scholarshipChange&&!/\b(?:hoc bong|stipendium|stipendien|scholarship)\b/.test(text))return false;
  return scopes.length>0&&(!vietnam||scopes.includes('VN'))&&(!germany||scopes.includes('DE'));
 }
