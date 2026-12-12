@@ -283,6 +283,9 @@ const maritalStatusPeriod=(text:string)=>/\b(?:xac nhan|chung nhan) tinh trang h
   &&/\b(?:giai doan|thoi gian|tung o nuoc ngoai)\b/.test(text)
   &&!/\b(?:khieu nai|tranh chap|tu choi cap|ket luan vu viec)\b/.test(text);
 
+const birthRecordNationality=(text:string)=>/\bbo sung quoc tich\b/.test(text)
+ &&/\bgiay khai sinh\b/.test(text);
+
 const signedElectronicDocument=(text:string)=>/\b(?:chung nhan|chung thuc|xac minh)\b[^.!?]*\bban dien tu\b/.test(text)
  &&/\b(?:ky so|chu ky so)\b/.test(text);
 
@@ -377,6 +380,11 @@ export function documentEvidencePreparation(question:string):string|null{
    ?'Đối chiếu giấy nào ghi quan hệ cha hoặc mẹ với con, giấy nào ghi tên khác dấu và cơ quan nào cấp từng giấy. Hỏi nơi nhận họ cần đối chiếu tên hay cần thêm giấy thể hiện quan hệ. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.'
    :'Trước hết, xác định giấy hộ tịch nào ghi thông tin của cả cha hoặc mẹ và con. Tách phần chứng minh quan hệ khỏi phần đối chiếu tên trên hai giấy. Mình chưa tìm thấy nguồn đã duyệt để xác nhận nơi nhận sẽ chấp nhận giấy nào.';
  }
+ if(birthRecordNationality(text)&&(followup||birthRecordNationality(latest)||/\b(?:noi xu ly|thong tin nao con can)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là kiểm tra giấy khai sinh và ghi lại cơ quan đã cấp, ngày cấp và mục quốc tịch đang để trống. Còn cần xác minh nơi tiếp nhận cần giấy nào để đối chiếu mục đó. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
+  if(/\bhai buoc\b/.test(latest))return '1. Xem mục quốc tịch trên giấy khai sinh và ghi lại thông tin cơ quan cấp. 2. Hỏi nơi tiếp nhận họ cần đối chiếu giấy tờ nào để làm rõ mục còn thiếu và có cần xem bản chính không.';
+  return 'Cần làm rõ mục quốc tịch đang để trống hay có ghi chú khác, giấy do cơ quan nào cấp và hiện có giấy tờ nào ghi quốc tịch của trẻ. Bạn chỉ cần mô tả loại giấy đang có, không cần gửi tên hoặc ảnh giấy tờ của trẻ.';
+ }
  if(signedElectronicDocument(text)&&(followup||/\b(?:ban dien tu|ban dich|noi mieng|xu ly truc tuyen)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là tìm đúng tệp điện tử gốc và xem cơ quan nào ký số. Còn cần xác minh đơn vị xử lý muốn kiểm tra chữ ký trên tệp hay cần thêm xác nhận từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể của hồ sơ này.';
   if(/\bhai buoc\b/.test(latest))return '1. Giữ nguyên tệp điện tử gốc và ghi cơ quan ký, ngày ký nếu xem được. 2. Hỏi đơn vị tiếp nhận qua kênh của hồ sơ họ cần tải tệp gốc hay cần thêm giấy để xác minh.';
@@ -431,6 +439,12 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bban dich\b/.test(latest))return 'Hỏi nơi nhận cần dịch bản sao nào, chấp nhận hình thức bản dịch nào và có cần nộp kèm giấy dùng để dịch không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể của nơi nhận.';
   if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi lại năm và nơi đăng ký kết hôn. Còn cần xác minh nơi giữ thông tin đăng ký có thể tra theo dữ kiện nào và nơi nhận hồ sơ yêu cầu loại bản sao nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận thủ tục cụ thể.';
   return 'Ghi lại năm và nơi đăng ký kết hôn. Hỏi đơn vị lưu thông tin đăng ký họ có thể đối chiếu bằng các dữ kiện nào khi bạn không nhớ số giấy. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
+ }
+ if(willWitnessAndRepresentation(text)&&(followup||/\buy quyen\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là lập danh sách các bản di chúc, ngày lập và người được ghi là làm chứng ở từng bản. Còn cần xác định người thân sẽ thay bạn làm việc gì và nơi tiếp nhận chấp nhận cách ủy quyền nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận vai trò hay hiệu lực của từng bản.';
+  if(/\bhai buoc\b/.test(latest))return '1. Ghi riêng ngày lập, người ký và người được ghi là làm chứng trên từng bản di chúc. 2. Hỏi nơi tiếp nhận người thân có thể thay bạn nộp giấy, xin thông tin hay nhận phản hồi, và cần xác nhận việc đại diện thế nào.';
+  if(/\b(?:mau uy quyen|chua ky)\b/.test(latest))return 'Hỏi nơi tiếp nhận ai cần ký mẫu ủy quyền, mẫu cho phép người thân làm việc nào và chấp nhận nộp qua kênh nào. Việc một người có tên trên di chúc với tư cách làm chứng là dữ kiện riêng cần ghi lại theo từng bản.';
+  return 'Trước khi làm giấy ủy quyền, ghi rõ người thân sẽ thay bạn nộp tài liệu, xin thông tin hay nhận kết quả. Hỏi nơi tiếp nhận họ cần xác nhận việc đại diện ra sao. Bạn có thể tự đối chiếu ngày lập và tên người làm chứng trên từng bản mà không gửi ảnh.';
  }
  if(inheritanceNameChange(text)&&(followup||asksForCrossBorderSteps(latest)||/\b(?:ban chup|ban goc|chua co huong dan)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là so tên trên giấy chứng minh quan hệ với tên trên giấy tờ hiện tại. Còn cần xác minh quyết định đổi họ có nối được hai tên và nơi nhận cần loại bản nào để đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
@@ -635,7 +649,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||travelReimbursementEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||invoiceAdjustmentEvidence(text)||signedElectronicDocument(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||inheritanceNameChange(text)||travelInsuranceDates(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||travelReimbursementEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||invoiceAdjustmentEvidence(text)||signedElectronicDocument(text)||birthRecordNationality(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||inheritanceNameChange(text)||willWitnessAndRepresentation(text)||travelInsuranceDates(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  if(countryState(state.countryText).known&&rentalRepairPreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
