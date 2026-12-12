@@ -366,3 +366,9 @@ test('fallback clarification prefers an unused question over a recently repeated
  const previous=['Bạn đang hỏi trường hợp nào?','Bạn có thể cho biết nơi nhận hồ sơ?','Nơi nhận đã phản hồi chưa?',initial.text];
  assert.equal(unrepeatedClarification(initial,previous,'Tôi cần hỏi về quy trình này.'),'Bạn cho biết quốc gia nơi sự việc xảy ra nhé?');
 });
+
+test('wages from two paying entities already identify the tax activity',async()=>{
+ const {intakeClarification}=await import('../src/modules/assistant/clarification.ts');
+ const question='Tôi cần xác định chứng từ khi tiền công cùng kỳ do hai tổ chức chi trả, tại Việt Nam. Một tổ chức đã khấu trừ thuế. Cần kiểm tra gì trước?';
+ assert.notEqual(intakeClarification(question)?.key,'tax.activity');
+});

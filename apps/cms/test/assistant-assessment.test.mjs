@@ -661,3 +661,10 @@ test('marital status certificate for multiple residences asks which period the r
  assert.equal(state.replies[0].metadata.clarificationKey,'intake.marital-status-period');
  assert.match(state.replies[0].body,/Nơi nhận hồ sơ yêu cầu.*từ tháng, năm nào/);
 });
+
+test('marriage certificate name typo asks about the receiving office requirement',async t=>{
+ const state=fixture(t,{body:'Tôi cần sửa lỗi đánh máy tên một người trên giấy kết hôn, ở Việt Nam. Hộ chiếu và giấy khai sinh ghi giống nhau. Cần kiểm tra gì trước?'});
+ await state.run();
+ assert.equal(state.replies[0].metadata.clarificationKey,'intake.marriage-record-error');
+ assert.match(state.replies[0].body,/bản chính giấy kết hôn/);
+});

@@ -122,7 +122,7 @@ const topics:Topic[]=[
   {key:'property.ownership',text:['Mảnh đất hiện đứng tên ai và đã có giấy chứng nhận chưa? Bạn chỉ cần nói quan hệ, không cần gửi tên hoặc số giấy tờ.','Auf wen ist das Grundstück eingetragen und gibt es einen Eigentumsnachweis? Die Beziehung genügt; Namen oder Dokumentnummern sind nicht nötig.'],retry:['Bạn đang đứng tên trên giấy chứng nhận hay đất vẫn đứng tên người khác? Nếu chưa rõ, cứ nói phần bạn biết nhé.','Sind Sie selbst als Eigentümer eingetragen oder eine andere Person? Wenn Sie unsicher sind, nennen Sie nur die bekannten Angaben.'],known:value=>propertyFacts(value).complete},timeline,
   {key:'property.goal',text:['Bạn muốn làm rõ điều kiện, giấy tờ, thủ tục hay vướng mắc nào của giao dịch?','Welche Voraussetzungen, Unterlagen, Verfahren oder Schwierigkeiten des Geschäfts möchten Sie klären?'],known:goalKnown}]},
  {id:'tax',match:/\b(thue|steuer\w*|ke khai (?:khoan )?(?:thu lao|thu nhap|tien luong))\b/,bare:/^(?:thue|steuer\w*)$/,slots:[country,
-  {key:'tax.activity',text:['Vấn đề thuế liên quan đến thu nhập, hoạt động kinh doanh, tài sản hay giao dịch nào?','Geht es um Einkommen, eine Geschäftstätigkeit, Vermögen oder ein bestimmtes Geschäft?'],known:/\b(thu nhap|thu lao|kinh doanh|tai san|tien luong|einkommen|geschaft|vermogen|gehalt)\b/},timeline,
+  {key:'tax.activity',text:['Vấn đề thuế liên quan đến thu nhập, hoạt động kinh doanh, tài sản hay giao dịch nào?','Geht es um Einkommen, eine Geschäftstätigkeit, Vermögen oder ein bestimmtes Geschäft?'],known:/\b(thu nhap|thu lao|kinh doanh|tai san|tien luong|tien cong|einkommen|geschaft|vermogen|gehalt)\b/},timeline,
   {key:'tax.goal',text:['Bạn muốn làm rõ nghĩa vụ, cách kê khai, thời hạn hay vấn đề nào khác?','Geht es um Pflichten, die Erklärung, Fristen oder eine andere Frage?'],known:goalKnown}]},
  {id:'contract',match:/\b(hop dong|dienstleistungsvertrag\w*|vertrag\w*)\b/,bare:/^(?:hop dong|vertrag\w*)$/,slots:[country,
   {key:'contract.kind',text:['Đây là hợp đồng về việc gì và các bên có vai trò nào? Không cần nêu tên.','Worum geht es in dem Vertrag und welche Rollen haben die Parteien? Namen sind nicht erforderlich.'],known:/\b(mua ban|dich vu|vay|thue|kauf|dienstleistung(?:svertrag)?|darlehen|miet)\b/},timeline,
@@ -417,6 +417,13 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
  const receivingCoOwnedDocument=/\b(?:co quan tiep nhan|noi tiep nhan|noi nhan)\b/.test(text)
   &&/\b(?:tai san dong so huu|tai san so huu chung)\b/.test(text)
   &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec|giay chung nhan|van ban thoa thuan|ban an|quyet dinh)\b/.test(text);
+ const marriageRecordCorrection=/\b(?:sua|dinh chinh|cai chinh)\b[^.!?\n]*\bgiay (?:chung nhan )?ket hon\b/.test(text)
+  &&/\b(?:danh may|ghi sai|loi ten|ho ten)\b/.test(text)
+  &&!/\b(?:khieu nai|tranh chap|tu choi sua)\b/.test(text);
+ if(marriageRecordCorrection&&!asked.includes('intake.marriage-record-error'))return prompt('intake.marriage-record-error',[
+  'Bạn có thể ghi lại phần tên bị sai trên giấy kết hôn và đối chiếu với hộ chiếu hoặc giấy khai sinh. Nơi tiếp nhận đã cho biết có cần bản chính giấy kết hôn để kiểm tra không? Bạn chỉ cần mô tả chỗ sai, không cần gửi tên đầy đủ.',
+  'Notieren Sie, welcher Teil des Namens in der Heiratsurkunde abweicht, und vergleichen Sie ihn mit dem Pass oder der Geburtsurkunde. Hat die zuständige Stelle gesagt, ob sie das Original benötigt? Sie brauchen den vollständigen Namen nicht mitzuteilen.',
+ ]);
  const maritalStatusPeriod=/\b(?:xac nhan|chung nhan) tinh trang hon nhan\b/.test(text)
   &&/\b(?:giai doan|thoi gian|tung o nuoc ngoai)\b/.test(text)
   &&!/\b(?:khieu nai|tranh chap|tu choi cap|ket luan vu viec)\b/.test(text);
