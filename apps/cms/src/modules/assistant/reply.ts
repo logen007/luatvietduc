@@ -121,7 +121,9 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
     const detail=assessment.detail||'goal';clarificationKey=required?.key||'intake.'+detail;
     const followup=required||{key:clarificationKey,text:clarificationText(detail,question)};
     const proposed=assessment.question;
-    const contextual=clarify(followup);
+    const sourceGapSummary=asksForSummary&&work.clarificationKeys.includes('intake.no-source')
+     ?documentEvidencePreparation(contextualQuestion):null;
+    const contextual=sourceGapSummary||clarify(followup);
     const hasContextualSummary=asksForSummary&&contextual!==followup.text&&!/[?？]/.test(contextual)
      &&!isRepeatedClarification(contextual,work.previousQuestions);
     answer=!hasContextualSummary&&proposed&&!isRepeatedClarification(proposed,[...work.previousQuestions,followup.text])?proposed:contextual;
