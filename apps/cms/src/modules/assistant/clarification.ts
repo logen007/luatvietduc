@@ -253,6 +253,25 @@ const willWitnessAndRepresentation=(text:string)=>
  &&/\b(?:nguoi than (?:thuc hien|lam|nop) thay|uy quyen cho nguoi than)\b/.test(text)
  &&!/\b(?:tranh chap|khieu nai|ket luan vu viec|nguoi than nop (?:don|ho so)|nguoi than nhan ho so)\b/.test(text);
 
+function proxyTaxChecklist(text:string){
+ return /\b(?:giay to|giay uy quyen)\b/.test(text)
+  &&/\b(?:nop|gui) (?:ho so|to khai) thue\b[^.!?]*\b(?:thay|ho) (?:nguoi khac|nguoi than)\b/.test(text)
+  &&!/\b(?:tu choi|khieu nai|tranh chap|tinh (?:giup|minh)|so thue (?:phai|can) nop)\b/.test(text);
+}
+
+export function proxyTaxPreparation(question:string):string|null{
+ const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
+ const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
+ if(!proxyTaxChecklist(text)||(!proxyTaxChecklist(latest)&&!isChecklistFollowup(latest)))return null;
+ if(/\btom tat\b/.test(latest)){
+  return 'Bước đầu là xác định loại hồ sơ và việc bạn sẽ làm thay. Cần hỏi nơi tiếp nhận họ yêu cầu giấy ủy quyền hoặc giấy tờ đối chiếu nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ cho trường hợp này.';
+ }
+ if(/\b(?:hai buoc|theo thu tu|quay lai)\b/.test(latest)){
+  return 'Bước một, ghi rõ bạn sẽ ký hay chỉ nộp hồ sơ thay, cùng loại hồ sơ và kỳ thuế. Bước hai, hỏi nơi tiếp nhận cách họ xác minh ủy quyền khi người nộp thuế ở nước ngoài. Mình chưa tìm thấy nguồn đã duyệt để khẳng định cần giấy tờ cụ thể nào.';
+ }
+ return 'Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ. Để tự kiểm tra, bạn có thể ghi lại loại hồ sơ, kỳ thuế và ai sẽ ký hoặc nộp thay. Hỏi nơi tiếp nhận họ cần xác minh việc ủy quyền bằng giấy tờ nào. Bạn không cần gửi ảnh giấy tờ cá nhân tại đây.';
+}
+
 // Public document requirements can be looked up once the place is known.
 // Personal disputes and requests for a case determination still use intake.
 export function isPublicSourceLookup(question:string){
@@ -272,10 +291,8 @@ export function isPublicSourceLookup(question:string){
   &&/\b(?:thue goc|bien nhan nop tien)\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap|tinh (?:giup|minh)|so thue (?:phai|can) nop)\b/.test(latest);
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
- const proxyTaxChecklist=/\b(?:giay to|giay uy quyen)\b/.test(latest)
-  &&/\b(?:nop|gui) (?:ho so|to khai) thue\b[^.!?]*\b(?:thay|ho) (?:nguoi khac|nguoi than)\b/.test(latest)
-  &&!/\b(?:tu choi|khieu nai|tranh chap|tinh (?:giup|minh)|so thue (?:phai|can) nop)\b/.test(latest);
- if(proxyTaxChecklist&&countryState(state.countryText).known)return true;
+ const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
+ if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
  const receivingOfficeTranslation=/\b(?:co quan nhan|noi nhan|co quan tiep nhan)\b/.test(latest)
   &&/\b(?:hinh thuc|yeu cau|chap nhan|chung thuc|cong chung)\b/.test(latest)
   &&/\bban dich\b/.test(latest)

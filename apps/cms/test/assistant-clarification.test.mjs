@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialClarification,intakeClarification,clarificationText,detailKinds,nextClarification,clarificationHistory,currentIntakeContext,unrepeatedClarification,MAX_CLARIFICATIONS} from '../src/modules/assistant/clarification.ts';
+import {initialClarification,intakeClarification,clarificationText,detailKinds,nextClarification,clarificationHistory,currentIntakeContext,unrepeatedClarification,isPublicSourceLookup,proxyTaxPreparation,MAX_CLARIFICATIONS} from '../src/modules/assistant/clarification.ts';
 import {validateSelection} from '../src/modules/rag/core.ts';
 test('incomplete requests and bare topics ask a question before retrieval or handoff',()=>{
  for(const text of ['tôi muốn','Tôi cần hỏi','tôi đang cần hỏi','Xin chào','thế chấp tài sản','tôi muốn hỏi về thế chấp tài sản','ich möchte','Ich habe eine Frage zum Aufenthalt'])assert.ok(initialClarification(text),text);
@@ -441,4 +441,15 @@ test('a workplace change sent by email asks for the new address and start date',
  assert.match(next,/đối chiếu với mục địa điểm làm việc trong hợp đồng/);
  const summary = unrepeatedClarification(fallback,[next,initial.text],opening+'\nTóm tắt bước đầu.');
  assert.match(summary,/xin bên gửi xác nhận địa điểm và ngày có hiệu lực/);
+});
+
+
+test('filing tax papers on behalf of someone stays a document lookup', () => {
+ const opening = 'Tôi cần xác định giấy tờ khi nộp hồ sơ thuế thay người khác ở Việt Nam.';
+ const followup = opening+'\nTóm tắt giúp bước đầu tiên, dữ kiện còn thiếu và nguồn nào hỗ trợ trực tiếp.';
+ assert.equal(isPublicSourceLookup(opening),true);
+ assert.equal(isPublicSourceLookup(followup),true);
+ assert.match(proxyTaxPreparation(opening),/loại hồ sơ, kỳ thuế và ai sẽ ký hoặc nộp thay/);
+ assert.match(proxyTaxPreparation(followup),/chưa tìm thấy nguồn đã duyệt/);
+ assert.equal(proxyTaxPreparation(opening+'\nTôi cần khiếu nại vì cơ quan từ chối.'),null);
 });
