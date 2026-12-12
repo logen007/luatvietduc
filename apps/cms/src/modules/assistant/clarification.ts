@@ -52,6 +52,7 @@ const refundOfficeAfterMove=(text:string)=>/\b(?:co quan|noi) tiep nhan ho so ho
 const multipleWageStatements=(text:string)=>/\bchung tu\b/.test(text)&&/\btien cong\b/.test(text)&&/\bhai (?:to chuc|noi|ben) chi tra\b/.test(text);
 const workplaceChangeByEmail=(text:string)=>/\b(?:doi|thay doi) dia diem lam viec\b/.test(text)&&/\b(?:email|thu dien tu)\b/.test(text);
 const insuranceContributionGap=(text:string)=>/\b(?:gian doan|thieu) (?:thoi gian )?dong bao hiem\b/.test(text)&&/\b(?:chung tu|xac nhan|doi chieu)\b/.test(text);
+const rentAndManagementFees=(text:string)=>/\b(?:phan biet|so sanh|doi chieu)\b[^.!?\n]*\bphi quan ly\b[^.!?\n]*\btien thue\b/.test(text);
 function slotText(slot:Slot,question:string):Pair{
  const text=normalized(question);
  if(slot.key==='country'&&marriageRegistration.test(text))return registrationCountry;
@@ -455,6 +456,10 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
   'Trước hết, ghi lại nước cấp bằng, hạng bằng và ngày hết hạn. Bạn cần dùng bằng để lái xe, đổi sang bằng của nước nơi ở mới hay bổ sung hồ sơ đã nộp?',
   'Notieren Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Möchten Sie damit fahren, ihn am neuen Wohnort umtauschen oder bereits eingereichte Unterlagen ergänzen?',
  ]);
+ if(rentAndManagementFees(text)&&!asked.includes('intake.rent-management-fees'))return prompt('intake.rent-management-fees',[
+  'Trước hết, đối chiếu tên khoản thu, kỳ thu và đơn vị ghi trên từng bảng phí với hợp đồng thuê. Hợp đồng ghi phí quản lý thành khoản riêng hay gộp vào tiền thuê?',
+  'Vergleichen Sie zuerst Bezeichnung, Abrechnungszeitraum und Aussteller beider Abrechnungen mit dem Mietvertrag. Sind die Verwaltungskosten separat aufgeführt oder in der Miete enthalten?',
+ ]);
  if(insuranceContributionGap(text)&&!asked.includes('intake.insurance-contribution-gap'))return prompt('intake.insurance-contribution-gap',[
   'Đối chiếu tháng cuối ghi nhận ở đơn vị cũ, tháng đầu ở đơn vị mới và các tháng còn thiếu. Bạn đã có bản ghi quá trình đóng của cả hai giai đoạn hay chỉ có chứng từ từ một đơn vị?',
   'Vergleichen Sie den letzten erfassten Monat beim früheren und den ersten beim neuen Arbeitgeber. Haben Sie Beitragsnachweise für beide Zeiträume oder nur von einer Stelle?',
@@ -602,6 +607,21 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Prüfen Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Klären Sie danach, welche Nachweise die zuständige Stelle für Nutzung oder Umtausch verlangt.',
   ];
   return summaryRequested?summary[locale]:history.includes(normalized(verify[locale]))?receiver[locale]:verify[locale];
+ }
+ if(initial.key!=='intake.rent-management-fees'&&rentAndManagementFees(text)){
+  const compare:Pair=[
+   'Ghi riêng từng khoản, kỳ thu và đơn vị lập bảng. Nếu hai bảng ghi cùng một khoản cho cùng kỳ, hỏi từng bên khoản đó dựa trên mục nào trong hợp đồng hoặc thông báo thu.',
+   'Notieren Sie jede Position, den Zeitraum und den Aussteller getrennt. Erscheint dieselbe Position für denselben Zeitraum zweimal, fragen Sie nach der jeweiligen Vertrags- oder Abrechnungsgrundlage.',
+  ];
+  const verify:Pair=[
+   'Nếu hồ sơ cũ vẫn đang xử lý, giữ mốc nộp và hỏi nơi đã nhận họ cần bảng phí nào để đối chiếu. Giữ cả hai bảng nếu chưa xác định được khoản nào trùng.',
+   'Läuft das frühere Verfahren noch, halten Sie das Einreichungsdatum fest und klären Sie, welche Abrechnung die bisherige Stelle benötigt. Bewahren Sie beide auf, solange die Überschneidung ungeklärt ist.',
+  ];
+  const summary:Pair=[
+   'Bước đầu là đối chiếu hai bảng phí với hợp đồng thuê theo tên khoản và kỳ thu. Còn cần xác minh phí quản lý đã bao gồm trong tiền thuê chưa và vì sao hai đơn vị cùng lập bảng.',
+   'Vergleichen Sie zuerst beide Abrechnungen nach Position und Zeitraum mit dem Mietvertrag. Zu klären bleibt, ob die Verwaltungskosten in der Miete enthalten sind und warum zwei Stellen abrechnen.',
+  ];
+  return summaryRequested||history.includes(normalized(verify[locale]))?summary[locale]:history.includes(normalized(compare[locale]))?verify[locale]:compare[locale];
  }
  if(initial.key!=='intake.insurance-contribution-gap'&&insuranceContributionGap(text)){
   const compare:Pair=[

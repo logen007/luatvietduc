@@ -463,3 +463,13 @@ test('an insurance contribution gap asks for evidence by period', () => {
  const summary = unrepeatedClarification(fallback,[initial.text],opening+'\nTóm tắt giúp bước đầu tiên.');
  assert.match(summary,/tháng nào chưa được ghi nhận và nơi nào có chứng từ/);
 });
+
+test('apartment charges intake compares the two named amounts', () => {
+ const opening = 'Tôi cần phân biệt phí quản lý và tiền thuê căn hộ. Bảng phí do hai đơn vị lập.';
+ const initial = intakeClarification(opening);
+ assert.equal(initial.key, 'intake.rent-management-fees');
+ assert.match(initial.text, /phí quản lý thành khoản riêng hay gộp vào tiền thuê/);
+ const fallback = {key:'property.goal',text:'Bạn muốn làm rõ điều kiện, giấy tờ, thủ tục hay vướng mắc nào của giao dịch?'};
+ const summary = unrepeatedClarification(fallback,[initial.text],opening+'\nTóm tắt giúp bước đầu.');
+ assert.match(summary,/đối chiếu hai bảng phí với hợp đồng thuê/);
+});
