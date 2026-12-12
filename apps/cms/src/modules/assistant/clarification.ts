@@ -280,6 +280,12 @@ const maritalStatusPeriod=(text:string)=>/\b(?:xac nhan|chung nhan) tinh trang h
   &&/\b(?:giai doan|thoi gian|tung o nuoc ngoai)\b/.test(text)
   &&!/\b(?:khieu nai|tranh chap|tu choi cap|ket luan vu viec)\b/.test(text);
 
+const assetDocumentHandover=(text:string)=>/\bbien nhan giao giay to tai san\b/.test(text)
+ &&/\b(?:ban chinh|ban goc)\b/.test(text);
+
+const leaveCarryoverEvidence=(text:string)=>/\b(?:nghi phep|ngay phep)\b/.test(text)
+ &&/\b(?:chuyen|chuyen tiep) sang nam sau\b/.test(text);
+
 const incomeEvidenceAfterFiling=(text:string)=>/\b(?:bo sung|phat hien)\b/.test(text)
  &&/\bchung tu thu nhap\b/.test(text)&&/\bsau (?:khi )?quyet toan\b/.test(text);
 
@@ -411,6 +417,20 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu mã tài liệu, ngày cấp và số trang để xác định phụ lục đi cùng bản dịch nào. Còn cần xác minh nơi tiếp nhận yêu cầu nộp riêng hay nộp lại nguyên bộ. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách đính phụ lục trong hồ sơ này.';
   return 'So ngày cấp, mã tài liệu và số trang trên bản dịch với phụ lục. Kiểm tra xem phụ lục có ghi rõ nó bổ sung cho bản nào, rồi hỏi nơi nhận cần nộp riêng hay nộp lại nguyên bộ. Bạn có thể tự đối chiếu các mục này mà không cần gửi ảnh. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách nộp cụ thể.';
  }
+ if(assetDocumentHandover(text)&&(followup||assetDocumentHandover(latest)||/\b(?:noi mieng|xu ly truc tuyen)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Trước hết, lập danh sách giấy định giao, ghi ngày cấp và điểm khác nhau của từng bản. Còn cần xác minh với đơn vị xử lý họ yêu cầu bản nào và giao qua kênh nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản nào phù hợp cho hồ sơ này.';
+  if(/\bhai buoc\b/.test(latest))return '1. Đối chiếu tên giấy, cơ quan cấp, ngày cấp và tình trạng của từng bản trước khi ghi danh sách giao nhận. 2. Hỏi đơn vị đang xử lý cần giao bản nào, rồi ghi riêng bản thực tế bàn giao và người nhận trên biên nhận.';
+  if(/\bxu ly truc tuyen\b/.test(latest))return 'Kiểm tra thông báo trong hồ sơ trực tuyến, tìm đúng mục giấy tờ cần bổ sung và kênh gửi. Hỏi đơn vị gửi yêu cầu họ muốn đối chiếu bản có ngày cấp nào và cần ảnh, bản sao hay mang bản chính để kiểm tra.';
+  if(/\bnoi mieng\b/.test(latest))return 'Ghi lại ai đã nói, lúc nào và họ yêu cầu bổ sung giấy gì. Nếu chưa rõ bản nào cần giao, hỏi đơn vị đang xử lý xác nhận qua kênh của hồ sơ trước khi ghi nhận đã bàn giao bản chính.';
+  return 'Đặt hai bản cạnh nhau và ghi riêng tên giấy, cơ quan cấp, ngày cấp và khác biệt nhìn thấy. Nếu lập biên nhận, ghi rõ bản thực tế được giao và người nhận. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản nào cần nộp.';
+ }
+ if(leaveCarryoverEvidence(text)&&(followup||leaveCarryoverEvidence(latest)||/\btu kiem tra\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu đơn nghỉ với số ngày phép còn lại của năm hiện tại. Còn cần làm rõ đơn đã được duyệt chưa, đơn vị đang ghi nhận số dư thế nào và có hướng dẫn chuyển sang năm sau không. Mình chưa tìm thấy nguồn đã duyệt xác nhận điều kiện áp dụng cho hồ sơ này.';
+  if(/\bhai buoc\b/.test(latest))return '1. Ghi lại năm phát sinh ngày phép, số dư và trạng thái của đơn nghỉ. 2. Hỏi bộ phận quản lý phép số ngày đang chờ duyệt được ghi nhận thế nào và nếu muốn chuyển sang năm sau thì cần xác nhận ở đâu.';
+  if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự so năm tính phép, số ngày còn lại, ngày dự kiến nghỉ và trạng thái duyệt. Ghi riêng điều còn thiếu, chẳng hạn bảng phép chưa cập nhật hoặc đơn chưa có phản hồi. Bạn không cần gửi ảnh đơn hay thông tin cá nhân.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đối chiếu đơn nghỉ với bảng theo dõi ngày phép và mục về chuyển phép trong nội quy hoặc hướng dẫn của đơn vị nếu có. Kiểm tra các giấy này có ghi cùng năm tính phép và cùng số ngày còn lại hay không.';
+  return 'Trước hết, kiểm tra năm tính phép, số dư và trạng thái duyệt trên đơn nghỉ. Xem hướng dẫn của đơn vị có đề cập chuyển ngày phép sang năm sau hay không. Mình chưa tìm thấy nguồn đã duyệt xác nhận điều kiện cụ thể.';
+ }
  if(incomeEvidenceAfterFiling(text)&&(followup||/\b(?:chung tu thu nhap|noi xu ly|truong hop vua noi|thong tin nao con can|phieu hen)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu năm ghi trên chứng từ với năm của hồ sơ đã quyết toán. Còn cần làm rõ loại thu nhập, nơi phát sinh và cơ quan đang xử lý hồ sơ. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách xử lý cụ thể.';
   if(/\bhai buoc\b/.test(latest))return '1. Đối chiếu năm trên chứng từ thu nhập với năm ghi trên hồ sơ đã quyết toán. 2. Dùng thông tin liên hệ trên phiếu hẹn để hỏi đơn vị tiếp nhận cuộc hẹn liên quan đến hồ sơ năm nào và họ cần xem chứng từ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận thủ tục cụ thể.';
@@ -499,7 +519,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  if(countryState(state.countryText).known&&rentalRepairPreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
@@ -811,6 +831,14 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Nếu nơi tiếp nhận yêu cầu đối chiếu, hãy hỏi họ cần xem bằng gốc hay cần xác nhận bổ sung từ cơ quan đã cấp bằng.',
    'Wenn die empfangende Stelle einen Abgleich verlangt, fragen Sie nach dem Original oder einer zusätzlichen Bestätigung der ausstellenden Behörde.',
   ];
+  if(/\b(?:hai buoc|theo thu tu)\b/.test(latest))return [
+   '1. Kiểm tra nước cấp, hạng và hạn dùng trên bằng gốc. Nếu nơi nhận cần xác nhận thông tin trên bằng, hỏi cơ quan đã cấp họ có thể xác nhận mục nào. 2. Nói rõ với nơi nhận bạn muốn dùng bằng để lái xe hay đổi bằng, rồi hỏi họ cần xem tài liệu nào.',
+   '1. Prüfen Sie Ausstellungsland, Klasse und Gültigkeit am Original. Fragen Sie bei Bedarf die ausstellende Stelle, welche Angaben sie bestätigen kann. 2. Klären Sie mit der empfangenden Stelle, welche Nachweise sie für das Fahren oder den Umtausch benötigt.',
+  ][locale];
+  if(asksForCrossBorderSteps(latest))return [
+   'Ở nơi cấp bằng, nếu cần đối chiếu thông tin, hỏi cơ quan cấp họ có thể xác nhận hạng và tình trạng của bằng thế nào. Ở nơi sử dụng bằng, hỏi cơ quan tiếp nhận họ cần bằng gốc hay tài liệu bổ sung cho đúng mục đích sử dụng hoặc đổi bằng.',
+   'Fragen Sie bei der ausstellenden Stelle nach einer Bestätigung von Klasse und Status. Klären Sie bei der empfangenden Stelle, ob sie für die Nutzung oder den Umtausch das Original oder ergänzende Nachweise benötigt.',
+  ][locale];
   const summary:Pair=[
    'Bước đầu là kiểm tra nước cấp, hạng bằng và hạn dùng. Dữ kiện cần xác minh tiếp là nơi tiếp nhận yêu cầu gì cho mục đích sử dụng hoặc đổi bằng của bạn.',
    'Prüfen Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Klären Sie danach, welche Nachweise die zuständige Stelle für Nutzung oder Umtausch verlangt.',
