@@ -548,3 +548,15 @@ test('renamed administrative places need evidence about the rename rather than g
  paragraphIndex=1;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });
+
+test('signature authentication for an authorization requires evidence about that document',async t=>{
+ const question='Tôi cần tìm nơi xác nhận chữ ký ủy quyền, do cơ quan Việt Nam cấp để dùng tại Đức.';
+ const general='Cơ quan khác được ủy quyền thực hiện chức năng lãnh sự có thể chứng thực chữ ký người dịch.';
+ const relevant='Hỏi cơ quan tiếp nhận về chứng thực chữ ký trên văn bản ủy quyền.';
+ const source={...evidence[0],text:general+'\n\n'+relevant};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});

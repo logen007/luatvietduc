@@ -641,3 +641,10 @@ test('an enrollment birth extract keeps photo, original and translation requests
  assert.match(documentEvidencePreparation(opening+'\nChỉ còn bản chụp tài liệu gốc.'),/bản chụp.*bản trích lục do cơ quan cấp/);
  assert.match(documentEvidencePreparation(opening+'\nNơi nhận nói cần bản dịch.'),/dịch từ bản trích lục hay từ giấy gốc/);
 });
+
+test('scholarship preparation checks the award decision before drawing conclusions', () => {
+ const opening='Tôi cần xác định giấy tờ học bổng khi đổi chương trình học, ở Việt Nam. Quyết định cấp học bổng ghi chương trình cũ.';
+ assert.equal(isPublicSourceLookup(opening),true);
+ assert.match(documentEvidencePreparation(opening+'\nTôi muốn tự kiểm tra trước.'),/thời gian hỗ trợ.*nghĩa vụ thông báo/);
+ assert.match(documentEvidencePreparation(opening+'\nTóm tắt giúp bước đầu tiên.'),/quyết định học bổng.*xác nhận chương trình mới/);
+});

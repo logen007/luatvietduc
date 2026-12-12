@@ -302,6 +302,9 @@ const marriageRecordCopyEvidence=(text:string)=>/\b(?:cap lai|xin) ban sao\b/.te
 const birthExtractForEnrollment=(text:string)=>/\btrich luc (?:giay )?khai sinh\b/.test(text)
  &&/\b(?:nhap hoc|nhap truong)\b/.test(text);
 
+const scholarshipProgramChange=(text:string)=>/\bhoc bong\b/.test(text)
+ &&/\b(?:doi|thay doi) chuong trinh hoc\b/.test(text)&&/\b(?:quyet dinh|giay to)\b/.test(text);
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
@@ -320,6 +323,12 @@ export function documentEvidencePreparation(question:string):string|null{
   return followup
    ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
    :'Bạn có thể xác định cơ quan cấp và tệp điện tử gốc có chữ ký số. Hỏi nơi nhận họ muốn kiểm tra tệp gốc bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách chứng nhận cụ thể.';
+ }
+ if(scholarshipProgramChange(text)&&(followup||scholarshipProgramChange(latest)||/\b(?:tu kiem tra|hai buoc)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu tên chương trình trong quyết định học bổng với xác nhận chương trình mới. Còn cần hỏi đơn vị cấp học bổng họ yêu cầu thông báo, hồ sơ cập nhật hay quyết định mới. Mình chưa tìm thấy nguồn đã duyệt xác nhận việc đổi chương trình ảnh hưởng thế nào đến học bổng này.';
+  if(/\bhai buoc\b/.test(latest))return 'Trước hết, đánh dấu những mục trong quyết định học bổng ghi chương trình cũ. Tiếp theo, hỏi đơn vị cấp học bổng cần đối chiếu xác nhận đổi chương trình hoặc thông báo nào để cập nhật hồ sơ.';
+  if(/\btu kiem tra\b/.test(latest))return 'So ngày bắt đầu chương trình mới với thời gian hỗ trợ ghi trong quyết định. Sau đó tìm điều khoản về đổi chương trình hoặc nghĩa vụ thông báo để hỏi đơn vị cấp học bổng. Bạn có thể tự đối chiếu và không cần gửi ảnh giấy tờ.';
+  return 'Xem quyết định học bổng ghi tên chương trình, thời gian hỗ trợ và điều kiện cập nhật hồ sơ ra sao. Đối chiếu với thông báo đổi chương trình rồi hỏi đơn vị cấp học bổng cần giấy tờ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
  if(birthExtractForEnrollment(text)&&(followup||birthExtractForEnrollment(latest)||/\b(?:ban dich|ban chup|ban goc|hai buoc)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là xác định bạn đang có bản trích lục do cơ quan cấp hay chỉ có bản chụp. Còn cần hỏi cơ sở nhập học họ chấp nhận bản nào và có yêu cầu bản dịch không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của cơ sở này.';
@@ -431,7 +440,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text))&&documentEvidencePreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;

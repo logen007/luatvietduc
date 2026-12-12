@@ -67,6 +67,10 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const renamedPlace=/\b(?:doi ten|sap nhap|sap xep|thay doi ten)\b/;
  const requiresRenamedPlace=administrativePlaceChange.test(currentMatter)&&renamedPlace.test(currentMatter)
   &&/\b(?:giay to|ho so|giay chung nhan)\b/.test(currentMatter);
+ const signatureAuthentication=/\b(?:xac nhan|chung thuc) chu ky\b/;
+ const authorizationDocument=/\b(?:giay|van ban|hop dong) uy quyen\b/;
+ const requiresAuthorizationSignature=signatureAuthentication.test(currentMatter)
+  &&(/\bchu ky uy quyen\b/.test(currentMatter)||authorizationDocument.test(currentMatter));
  const witnesses=/\b(?:lam chung|nhan chung|zeug\w*)\b/;
  const wills=/\b(?:di chuc|testament\w*)\b/;
  const requiresWillWitness=witnesses.test(activeText)&&wills.test(activeText);
@@ -92,6 +96,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    &&(!comparesEstateCosts||estatePreservationCost.test(text)&&deceasedObligation.test(text))
    &&(!comparesTranslationServices||contractNotarization.test(text)&&translatorSignature.test(text))
    &&(!requiresRenamedPlace||administrativePlaceChange.test(text)&&renamedPlace.test(text))
+   &&(!requiresAuthorizationSignature||signatureAuthentication.test(text)&&authorizationDocument.test(text))
    &&(!requiresWillWitness||witnesses.test(text)&&wills.test(text))
    &&(!requiresEnrollmentRecord||enrollmentRecord.test(text))
    &&(!requiresEnrollmentExtract||birthExtract.test(text)&&enrollment.test(text))
