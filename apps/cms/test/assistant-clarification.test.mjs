@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialClarification,intakeClarification,clarificationText,detailKinds,nextClarification,clarificationHistory,currentIntakeContext,MAX_CLARIFICATIONS} from '../src/modules/assistant/clarification.ts';
+import {initialClarification,intakeClarification,clarificationText,detailKinds,nextClarification,clarificationHistory,currentIntakeContext,unrepeatedClarification,MAX_CLARIFICATIONS} from '../src/modules/assistant/clarification.ts';
 import {validateSelection} from '../src/modules/rag/core.ts';
 test('incomplete requests and bare topics ask a question before retrieval or handoff',()=>{
  for(const text of ['tôi muốn','Tôi cần hỏi','tôi đang cần hỏi','Xin chào','thế chấp tài sản','tôi muốn hỏi về thế chấp tài sản','ich möchte','Ich habe eine Frage zum Aufenthalt'])assert.ok(initialClarification(text),text);
@@ -397,4 +397,24 @@ test('specific contract requests focus intake on remaining facts', () => {
  assert.match(intakeClarification(utility)?.text, /chỉ số công tơ/);
  assert.equal(intakeClarification(confidentiality)?.key, 'intake.post-contract-confidentiality');
  assert.match(intakeClarification(confidentiality)?.text, /thời hạn bảo mật.*thông tin đã công khai/);
+});
+
+
+test('marriage document follow-ups stay with the requested procedure without repeating', () => {
+ const cases = [
+  ['Tôi cần đổi họ sau kết hôn. Hộ chiếu vẫn ghi họ cũ.', 'intake.married-surname-change', /giấy nào còn họ cũ/],
+  ['Tôi cần ghi nhận việc kết hôn ở nước ngoài. Giấy kết hôn đã có bản dịch.', 'intake.foreign-marriage-recording', /yêu cầu bổ sung/],
+ ];
+ const fallback = {key:'family.kind',text:'Bạn đang tìm hiểu việc đăng ký hay chấm dứt hôn nhân?'};
+ for (const [opening,key,evidence] of cases) {
+  const initial = intakeClarification(opening);
+  assert.equal(initial.key,key);
+  const question = opening+'\nHồ sơ đã được nộp.';
+  const next = unrepeatedClarification(fallback,[initial.text],question);
+  const later = unrepeatedClarification(fallback,[next,initial.text],question);
+  const summary = unrepeatedClarification(fallback,[later,next,initial.text],question+'\nTóm tắt giúp bước đầu.');
+  assert.match(later,evidence);
+  assert.match(summary,/Bước đầu/);
+  assert.equal(new Set([initial.text,next,later,summary]).size,4);
+ }
 });

@@ -46,6 +46,8 @@ const drivingLicenceMove=(text:string)=>/\bgiay phep lai xe\b[^.!?\n]*\bchuyen n
 const residenceAddressCorrection=(text:string)=>/\b(?:dinh chinh|cai chinh|sua)\b[^.!?\n]*\b(?:so nha|dia chi)\b[^.!?\n]*\bgiay xac nhan cu tru\b/.test(text);
 const utilityAccountChange=(text:string)=>/\bdoi nguoi dung ten hop dong dien nuoc\b/.test(text);
 const postContractConfidentiality=(text:string)=>/\bdieu khoan bao mat sau khi het hop dong\b/.test(text)&&/\b(?:cong khai|da dang)\b/.test(text);
+const marriedSurnameChange=(text:string)=>/\bdoi ho sau ket hon\b/.test(text);
+const foreignMarriageRecording=(text:string)=>/\bghi nhan (?:viec )?ket hon o nuoc ngoai\b/.test(text);
 function slotText(slot:Slot,question:string):Pair{
  const text=normalized(question);
  if(slot.key==='country'&&marriageRegistration.test(text))return registrationCountry;
@@ -432,6 +434,14 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
   'Trước hết, ghi lại nước cấp bằng, hạng bằng và ngày hết hạn. Bạn cần dùng bằng để lái xe, đổi sang bằng của nước nơi ở mới hay bổ sung hồ sơ đã nộp?',
   'Notieren Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Möchten Sie damit fahren, ihn am neuen Wohnort umtauschen oder bereits eingereichte Unterlagen ergänzen?',
  ]);
+ if(marriedSurnameChange(text)&&!asked.includes('intake.married-surname-change'))return prompt('intake.married-surname-change',[
+  'Hãy đối chiếu họ trên hộ chiếu với họ trên giấy kết hôn và giấy tờ ghi nhận họ mới nếu có. Nơi tiếp nhận cần chứng minh việc đổi họ hay cần cập nhật họ trên một giấy tờ cụ thể?',
+  'Vergleichen Sie den Familiennamen im Reisepass mit dem in der Heiratsurkunde und einem gegebenenfalls vorhandenen Namensnachweis. Geht es um den Nachweis der Namensänderung oder um die Aktualisierung eines Dokuments?',
+ ]);
+ if(foreignMarriageRecording(text)&&!asked.includes('intake.foreign-marriage-recording'))return prompt('intake.foreign-marriage-recording',[
+  'Trước hết, đối chiếu giấy kết hôn với bản dịch về họ tên, ngày đăng ký và nơi cấp. Bạn cần ghi việc kết hôn vào hồ sơ hộ tịch ở nước nào?',
+  'Vergleichen Sie zuerst Urkunde und Übersetzung hinsichtlich Namen, Eintragungsdatum und Ausstellungsort. In welchem Land soll die Eheschließung ins Register eingetragen werden?',
+ ]);
  if(utilityAccountChange(text)&&!asked.includes('intake.utility-account-change'))return prompt('intake.utility-account-change',[
   'Trước hết, kiểm tra tên đơn vị cung cấp và ghi lại ngày bàn giao cùng chỉ số công tơ. Hợp đồng hiện vẫn còn hiệu lực hay người đứng tên cũ đã yêu cầu chấm dứt?',
   'Prüfen Sie zuerst den Anbieter und halten Sie Übergabedatum und Zählerstand fest. Läuft der Vertrag noch oder hat die bisherige Vertragspartei ihn bereits gekündigt?',
@@ -551,6 +561,36 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Prüfen Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Klären Sie danach, welche Nachweise die zuständige Stelle für Nutzung oder Umtausch verlangt.',
   ];
   return summaryRequested?summary[locale]:history.includes(normalized(verify[locale]))?receiver[locale]:verify[locale];
+ }
+ if(initial.key!=='intake.married-surname-change'&&marriedSurnameChange(text)){
+  const next:Pair=[
+   'Nếu hộ chiếu vẫn ghi họ cũ, hãy hỏi nơi nhận họ cần giấy tờ nào nối họ cũ với họ mới. Chỉ mô tả loại giấy và nơi cấp, không cần gửi họ tên đầy đủ.',
+   'Steht im Reisepass noch der frühere Name, fragen Sie nach dem Nachweis, der beide Namen verbindet. Nennen Sie nur Dokumentart und Ausstellungsstelle, nicht den vollständigen Namen.',
+  ];
+  const summary:Pair=[
+   'Bước đầu là đối chiếu họ trên giấy kết hôn và hộ chiếu. Dữ kiện còn thiếu là nơi nhận cần chứng minh họ mới để làm việc gì và chấp nhận giấy nào.',
+   'Vergleichen Sie zunächst die Namen in Heiratsurkunde und Reisepass. Zu klären ist, wofür und mit welchem Dokument der neue Name nachgewiesen werden soll.',
+  ];
+  const evidence:Pair=[
+   'Ghi riêng giấy nào còn họ cũ và giấy nào đã có họ mới. Nếu giấy kết hôn không ghi họ mới, hỏi nơi nhận xem họ chấp nhận loại giấy xác nhận nào.',
+   'Listen Sie auf, welche Dokumente den früheren und welche den neuen Namen zeigen. Fehlt der neue Name in der Heiratsurkunde, klären Sie, welchen Nachweis die Stelle akzeptiert.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(next[locale]))?evidence[locale]:next[locale];
+ }
+ if(initial.key!=='intake.foreign-marriage-recording'&&foreignMarriageRecording(text)){
+  const next:Pair=[
+   'Bản dịch đã có thì kiểm tra thông tin khớp với giấy kết hôn. Hãy xác minh với nơi ghi nhận họ cần bản chính hay bản sao và yêu cầu gì đối với bản dịch.',
+   'Vergleichen Sie die fertige Übersetzung mit der Heiratsurkunde. Fragen Sie die zuständige Stelle, ob sie Original oder Kopie benötigt und welche Anforderungen an die Übersetzung gelten.',
+  ];
+  const summary:Pair=[
+   'Bước đầu là đối chiếu giấy kết hôn và bản dịch. Dữ kiện còn cần xác minh là nơi ghi nhận yêu cầu phiên bản giấy tờ và hình thức bản dịch nào.',
+   'Vergleichen Sie zuerst Heiratsurkunde und Übersetzung. Zu klären ist, welche Urkundenversion und Übersetzungsform die zuständige Stelle verlangt.',
+  ];
+  const evidence:Pair=[
+   'Nếu đã nộp hồ sơ, đối chiếu yêu cầu bổ sung với giấy đã gửi. Hỏi nơi giữ hồ sơ họ cần xem giấy kết hôn, bản dịch hay xác nhận bổ sung.',
+   'Falls der Antrag bereits eingereicht wurde, vergleichen Sie die Nachforderung mit den eingereichten Dokumenten. Fragen Sie die zuständige Stelle, welche Urkunde, Übersetzung oder Bestätigung noch benötigt wird.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(next[locale]))?evidence[locale]:next[locale];
  }
  if(initial.key!=='intake.utility-account-change'&&utilityAccountChange(text)){
   const provider:Pair=[
