@@ -32,7 +32,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const bonus=/\b(?:tien thuong|khoan thuong|thuong (?:theo |hieu qua)|leistungspramie|bonuszahlung)\b/;
  const coOwnership=/\b(?:dong so huu|so huu chung|mit(?:eigentum|eigentumer\w*)|gemeinschaftliches eigentum)\b/;
  const marriageRecord=/\b(?:giay (?:chung nhan )?ket hon|giay chung nhan dang ky ket hon|eheurkunde|heiratsurkunde)\b/;
- const documentComparison=/\b(?:giay to (?:nao|gi) can doi chieu|du kien (?:co the|can) doi chieu|tai lieu de doi chieu)\b/.test(inquiry);
+ const documentComparison=/\b(?:giay to (?:nao|gi) can doi chieu|du kien (?:co the|can) doi chieu|tai lieu de doi chieu|tom tat (?:giup )?buoc dau tien)\b/.test(inquiry);
  const referencesPriorMatter=/\b(?:truong hop vua noi|viec vua noi|nhu (?:da )?mo ta|nhu (?:da )?noi|wie zuvor beschrieben|im genannten fall)\b/.test(inquiry);
  const activeText=documentComparison||referencesPriorMatter?normalizeQuestion(currentIntakeContext(question.replace(/\nCâu hỏi tiếp: /g,'\n')).text):inquiry;
  const comparesPay=/\b(?:phan biet|so sanh|khac nhau|unterschied|vergleich)\b/.test(activeText)&&overtime.test(activeText)&&bonus.test(activeText);
@@ -48,6 +48,8 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const requiresWillWitness=witnesses.test(activeText)&&wills.test(activeText);
  const enrollmentRecord=/\b(?:ho so nhap hoc|ho so nhap truong|giay to nhap hoc|einschreibungsunterlagen|anmeldeunterlagen)\b/;
  const requiresEnrollmentRecord=enrollmentRecord.test(activeText)&&/\b(?:doi|cap nhat|dinh chinh|cai chinh|sua)\b/.test(activeText);
+ const workingSchedule=/\b(?:ca lam|thoi gio lam viec|schicht\w*|arbeitszeit\w*)\b/;
+ const requiresWorkingSchedule=workingSchedule.test(activeText)&&/\b(?:doi|thay doi|phan biet|so sanh|ander\w*|vergleich)\b/.test(activeText);
  const headingOnly=(quote:string)=>/^\d+(?:\.\d+)+(?:\.)?\s+[^\n.!?]+$/u.test(quote.trim());
  const coversRequest=(value:string)=>{
   const text=normalizeQuestion(value);
@@ -58,6 +60,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    &&(!requiresParentRelationship||parentRelationship.test(text))
    &&(!requiresWillWitness||witnesses.test(text)&&wills.test(text))
    &&(!requiresEnrollmentRecord||enrollmentRecord.test(text))
+   &&(!requiresWorkingSchedule||workingSchedule.test(text))
    &&(!proxyFiling.test(inquiry)||filingAuthority.test(text));
  };
  if(!coversRequest(evidence.map(source=>source.text).join('\n')))return {kind:'handoff'};

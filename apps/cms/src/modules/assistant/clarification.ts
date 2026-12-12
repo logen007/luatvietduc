@@ -215,8 +215,8 @@ export function isPublicSourceLookup(question:string){
   &&/\b(?:o nuoc khac|o nuoc ngoai|khong the ve)\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap|ket luan vu viec)\b/.test(latest);
  if(absentHeirChecklist&&countryState(state.countryText).known)return true;
- const scheduleFollowup=/\b(?:giay to (?:nao|gi) can doi chieu|du kien (?:co the|can) doi chieu|tom tat (?:giup )?buoc dau tien)\b/.test(latest);
- const scheduleRequest=scheduleFollowup&&state.topic?.id==='work'?text:latest;
+ const checklistFollowup=/\b(?:giay to (?:nao|gi) can doi chieu|du kien (?:co the|can) doi chieu|tom tat (?:giup )?buoc dau tien)\b/.test(latest);
+ const scheduleRequest=checklistFollowup&&state.topic?.id==='work'?text:latest;
  const workScheduleComparison=/\b(?:phan biet|so sanh|khac nhau)\b/.test(scheduleRequest)
   &&/\b(?:doi|thay doi) ca lam\b/.test(scheduleRequest)&&/\bthoi gio lam viec\b/.test(scheduleRequest)
   &&!/\b(?:tu choi|khieu nai|tranh chap|danh gia ho so)\b/.test(scheduleRequest);
@@ -225,12 +225,19 @@ export function isPublicSourceLookup(question:string){
   &&/\b(?:buoc (?:dau tien|tiep theo|can xac minh)|can kiem tra gi truoc)\b/.test(latest)
   &&!/\b(?:khieu nai|tranh chap|yeu cau boi thuong|co quyen huy|huy co hieu luc)\b/.test(text);
  if(cancellationChecklist&&countryState(state.countryText).known)return true;
+ const electronicCopyChecklist=state.topic?.id==='contract'
+  &&/\b(?:ban sao|ban chup)\b[^.!?\n]*\bhop dong\b/.test(text)
+  &&/\b(?:ky dien tu|ky so)\b/.test(text)
+  &&/\b(?:buoc (?:nao can lam truoc|tiep theo|can xac minh|dau tien)|giay to (?:nao|gi) can doi chieu)\b/.test(latest)
+  &&!/\b(?:co quyen|bat buoc|buoc ho cap|khieu nai|tranh chap|tu choi)\b/.test(latest);
+ if(electronicCopyChecklist&&countryState(state.countryText).known)return true;
  const birthRecordCorrection=/\b(?:bo sung|dinh chinh|cai chinh)\b[^.!?]*\b(?:giay khai sinh|ho tich)\b/.test(latest)
   &&/\b(?:quoc tich|thieu thong tin|khong ghi|ghi sai)\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(latest);
  if(birthRecordCorrection&&countryState(state.countryText).known)return true;
- const residenceReplacement=/\b(?:cap lai|doi|thay|dinh chinh|cap nhat)\b[^.!?]*\b(?:the|giay(?: to)?) cu tru\b/.test(latest)
-  &&/\b(?:bi hong|bi mat|ghi sai|sai thong tin|doi ten|doi ho ten)\b/.test(latest);
+ const residenceRequest=checklistFollowup&&state.topic?.id==='residence'?text:latest;
+ const residenceReplacement=/\b(?:cap lai|doi|thay|dinh chinh|cap nhat)\b[^.!?]*\b(?:the|giay(?: to)?) cu tru\b/.test(residenceRequest)
+  &&/\b(?:bi hong|bi mat|ghi sai|sai thong tin|doi ten|doi ho ten)\b/.test(residenceRequest);
  if(residenceReplacement&&countryState(state.countryText).known
   &&!/\b(?:bi tu choi|khieu nai|tranh chap|ho so cua toi)\b/.test(text))return true;
  const checklist=/\b(?:giay(?: to)? gi|giay to nao|can (?:gi|mang|nop|xuat trinh|khai)|tu khi nao|thoi diem nao|(?:lam|nop|den) o dau|o dau|mat bao lau|ai co the|nho (?:nguoi than|nguoi khac) (?:di )?(?:nop|nhan)|unterlagen|dokumente|welche|ab wann)\b/;

@@ -239,7 +239,11 @@ test('translation requirements follow the receiving country when the user change
 test('updating residence documents after a name change looks up procedural sources',async()=>{
  const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
  const request='Tôi cần cập nhật giấy tờ cư trú khi đổi tên';
- assert.equal(isPublicSourceLookup(request+', ở Việt Nam. Đã có quyết định đổi tên nhưng chưa đổi hộ chiếu. Cần kiểm tra gì trước?'),true);
+ const opening=request+', ở Việt Nam. Đã có quyết định đổi tên nhưng chưa đổi hộ chiếu. Cần kiểm tra gì trước?';
+ assert.equal(isPublicSourceLookup(opening),true);
+ for(const followup of ['Tôi chưa cần gặp chuyên viên; chỉ hỏi giấy tờ nào cần đối chiếu.','Hãy chỉ cho tôi dữ kiện có thể đối chiếu.','Tóm tắt giúp bước đầu tiên và nguồn nào hỗ trợ trực tiếp.'])
+  assert.equal(isPublicSourceLookup(opening+'\nCâu hỏi tiếp: '+followup),true);
+ assert.equal(isPublicSourceLookup(opening+'\nTôi chuyển sang hỏi hồ sơ ly hôn, giấy tờ nào cần đối chiếu?'),false);
  assert.equal(isPublicSourceLookup(request+', do cơ quan Việt Nam cấp để dùng tại Đức. Đã có quyết định đổi tên nhưng chưa đổi hộ chiếu.'),true);
  assert.equal(isPublicSourceLookup(request+'. Cần kiểm tra gì trước?'),false);
  assert.equal(isPublicSourceLookup(request+', ở Việt Nam. Cơ quan từ chối, tôi muốn khiếu nại.'),false);
@@ -299,4 +303,19 @@ test('remote service cancellation checklist can consult sources before collectin
  assert.equal(isPublicSourceLookup(matter+' Tôi có quyền hủy không? Cần kiểm tra gì trước?'),false);
  assert.equal(isPublicSourceLookup(matter.replace('tại Việt Nam','ở nước chưa xác định')+' Cần kiểm tra gì trước?'),false);
  assert.equal(isPublicSourceLookup(matter+'\nTôi chuyển sang hỏi hồ sơ đăng ký kết hôn. Cần kiểm tra gì trước?'),false);
+});
+
+test('follow-up about verifying an electronic contract copy can consult sources without restarting intake',async()=>{
+ const {isPublicSourceLookup}=await import('../src/modules/assistant/clarification.ts');
+ const opening='Tôi cần kiểm tra quyền nhận bản sao hợp đồng vừa ký, ở Việt Nam. Hợp đồng ký điện tử. Cần kiểm tra gì trước?';
+ const details=opening+'\nChỉ còn bản chụp tài liệu gốc.';
+ assert.equal(isPublicSourceLookup(opening),false);
+ for(const followup of [
+  'Bản chụp khá rõ nhưng tôi chưa lấy lại được bản gốc. Dữ kiện đó đổi bước nào cần làm trước?',
+  'Quay lại việc kiểm tra quyền nhận bản sao hợp đồng vừa ký: giấy tờ hiện có vẫn như tôi mô tả lúc đầu. Có thể nêu hai bước cần xác minh theo thứ tự không?',
+  'Tóm tắt giúp bước đầu tiên, dữ kiện vẫn còn thiếu và nguồn nào hỗ trợ trực tiếp.',
+ ])assert.equal(isPublicSourceLookup(details+'\nCâu hỏi tiếp: '+followup),true);
+ assert.equal(isPublicSourceLookup(details+'\nBên kia từ chối giao bản sao. Bước tiếp theo để khiếu nại là gì?'),false);
+ assert.equal(isPublicSourceLookup(details+'\nTôi chuyển sang hỏi thủ tục đăng ký kết hôn. Bước tiếp theo là gì?'),false);
+ assert.equal(isPublicSourceLookup(details.replace('ở Việt Nam','ở nước chưa xác định')+'\nTóm tắt giúp bước đầu tiên.'),false);
 });

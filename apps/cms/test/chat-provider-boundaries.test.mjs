@@ -422,3 +422,15 @@ test('admission record corrections cannot be answered by excerpts about name cha
  paragraphIndex=1;
  assert.equal((await selectPassages(inquiry,[source],connection,700)).kind,'answer');
 });
+
+test('work schedule follow-ups reject identity-record excerpts',async t=>{
+ const inquiry='Hội thoại trước:\nTôi cần phân biệt thay đổi ca làm với thay đổi thời giờ làm việc theo hợp đồng, ở Việt Nam.\nCâu hỏi tiếp: Hãy chỉ cho tôi dữ kiện có thể đối chiếu mà không gửi ảnh giấy tờ cá nhân.';
+ const identity='Đối chiếu họ tên, ngày sinh và số định danh trên căn cước.';
+ const schedule='Đối chiếu ca làm mới với thời giờ làm việc ghi trong hợp đồng.';
+ const source={...evidence[0],text:identity+'\n\n'+schedule};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(inquiry,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(inquiry,[source],connection,700)).kind,'answer');
+});
