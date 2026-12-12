@@ -286,6 +286,9 @@ const maritalStatusPeriod=(text:string)=>/\b(?:xac nhan|chung nhan) tinh trang h
 const birthRecordNationality=(text:string)=>/\bbo sung quoc tich\b/.test(text)
  &&/\bgiay khai sinh\b/.test(text);
 
+const inheritedEquityDocuments=(text:string)=>/\bdi san\b/.test(text)
+ &&/\b(?:phan gop von|phan von gop|co phan)\b/.test(text)&&/\bgiay (?:to )?so huu\b/.test(text);
+
 const absentHeirEvidence=(text:string)=>/\b(?:ho so|giay to)\b[^.!?]*\bnguoi thua ke\b/.test(text)
  &&/\b(?:o nuoc khac|o nuoc ngoai|khong the ve)\b/.test(text);
 
@@ -526,6 +529,8 @@ export function documentEvidencePreparation(question:string):string|null{
    if(/\b(?:chua lay lai|kha ro)\b/.test(latest))return 'Bạn có thể dùng bản chụp rõ để kiểm tra trước mã tài liệu và phần phụ lục liên quan đến trang nào. Trước khi nộp, hỏi nơi nhận liệu họ có cần đối chiếu bản gốc và có thể tiếp nhận phần nào trong lúc chờ lấy lại bản gốc.';
    return 'Kiểm tra bản chụp còn đủ trang, số hiệu và dấu hoặc thông tin nhận dạng để ghép đúng với bản dịch hay không. Mình chưa tìm thấy nguồn đã duyệt xác nhận nơi nhận chấp nhận bản chụp thay bản gốc.';
   }
+  if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự so ngày cấp, mã tài liệu và số trang giữa bản dịch và phụ lục. Đánh dấu chỗ phụ lục dẫn đến một trang cụ thể hoặc không ghi rõ bản dịch đi kèm. Chỉ cần mô tả mục lệch, không cần gửi ảnh.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đặt bản dịch đã nhận cạnh phụ lục được cấp sau và thông báo bàn giao nếu có. So số hiệu, ngày cấp và tên tài liệu để xem phụ lục thuộc đúng bản dịch nào.';
   return 'So ngày cấp, mã tài liệu và số trang trên bản dịch với phụ lục. Kiểm tra xem phụ lục có ghi rõ nó bổ sung cho bản nào, rồi hỏi nơi nhận cần nộp riêng hay nộp lại nguyên bộ. Bạn có thể tự đối chiếu các mục này mà không cần gửi ảnh. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách nộp cụ thể.';
  }
  if(cashReceiptReconciliation(text)&&(followup||cashReceiptReconciliation(latest)||/\b(?:noi mieng|xu ly truc tuyen)\b/.test(latest))){
@@ -623,6 +628,21 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Nếu có giấy xác nhận thông tin cư trú, thông báo đăng ký hoặc giấy hẹn liên quan đến địa chỉ cũ, xem giấy nào ghi rõ địa chỉ và ngày đăng ký. Đối chiếu với giấy đang ghi địa chỉ mới để tìm khoảng thời gian cần xác minh thêm. Mình chưa tìm thấy nguồn đã duyệt xác nhận nơi nhận yêu cầu nộp giấy nào.';
   return 'Ghi lại từng địa chỉ đã đăng ký và khoảng thời gian cần chứng minh. Xác minh với cơ quan quản lý hồ sơ tại nơi cấp họ có thể cung cấp thông tin nào, rồi hỏi nơi nhận cần đối chiếu gì. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cụ thể.';
  }
+ if(inheritedEquityDocuments(text)&&(followup||inheritedEquityDocuments(latest)||asksForCrossBorderSteps(latest)
+    ||/\b(?:chua co huong dan|ho so cu|chua chuyen ho so|phieu hen|noi mieng|xu ly truc tuyen)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu tên, mã doanh nghiệp và thông tin phần vốn góp giữa giấy đang có và hồ sơ doanh nghiệp. Còn cần xác minh giấy nào thể hiện phần vốn và nơi nhận cần đối chiếu gì khi địa chỉ doanh nghiệp đã đổi. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
+  if(/\bhai buoc\b/.test(latest))return '1. Xác định giấy ghi phần vốn góp, đối chiếu tên và mã doanh nghiệp giữa giấy có địa chỉ cũ với thông tin hiện tại. 2. Hỏi đơn vị giữ hồ sơ thừa kế họ cần chứng minh phần vốn, việc đổi địa chỉ hay cả hai.';
+  if(asksForCrossBorderSteps(latest))return 'Ở nơi cấp giấy, hỏi cơ quan hoặc đơn vị lập tài liệu cách kiểm tra thông tin doanh nghiệp và phần vốn được ghi. Ở nơi tiếp nhận hồ sơ thừa kế, hỏi họ cần đối chiếu bằng giấy nào và cần hình thức bản nào.';
+  if(/\bchua chuyen ho so\b/.test(latest))return 'Hỏi trước đơn vị vẫn đang giữ hồ sơ. Nêu ngày nộp ban đầu và việc doanh nghiệp đã đổi địa chỉ để họ xác nhận mục cần bổ sung trước khi chuyển.';
+  if(/\bho so cu\b/.test(latest))return 'Giữ biên nhận nộp hồ sơ và bản giấy đã gửi. Đối chiếu giấy đang được xử lý có ghi đúng tên, mã doanh nghiệp và phần vốn góp hay chỉ khác địa chỉ.';
+  if(/\bphieu hen\b/.test(latest))return /\bkhong ghi\b/.test(latest)
+   ?'Có, hãy hỏi đơn vị trên phiếu hẹn họ sẽ tiếp nhận hồ sơ hay cấp giấy gì. Nêu rõ bạn cần đối chiếu phần vốn góp và địa chỉ doanh nghiệp đã thay đổi.'
+   :'Kiểm tra phiếu hẹn có ghi đơn vị nhận và mục cần đối chiếu không. Nếu chỉ có ngày hẹn, hỏi qua thông tin liên hệ xem cần mang giấy ghi phần vốn hay giấy cập nhật thông tin doanh nghiệp.';
+  if(/\bxu ly truc tuyen\b/.test(latest))return 'Mở yêu cầu trong hồ sơ trực tuyến và hỏi đúng đơn vị gửi họ cần xác minh dữ liệu về phần vốn hay việc đổi địa chỉ. Ghi lại mục bổ sung, kênh nộp và hạn nếu có.';
+  if(/\bnoi mieng\b/.test(latest))return 'Ghi lại nội dung được báo rồi hỏi đơn vị xử lý xác nhận bằng văn bản họ cần đối chiếu mục nào. Giữ giấy ghi phần vốn và thông tin doanh nghiệp hiện tại để so khi nhận phản hồi.';
+  if(/\bchua co huong dan\b/.test(latest))return 'Hỏi nơi giữ hồ sơ cần xác minh chủ sở hữu phần vốn hay cần đối chiếu doanh nghiệp sau khi đổi địa chỉ. Nêu loại giấy tờ đang có để họ chỉ rõ mục còn thiếu.';
+  return 'Trước hết, xác định giấy nào ghi phần vốn góp và giấy nào chỉ ghi địa chỉ doanh nghiệp. So mã và tên doanh nghiệp trên các giấy để tra xem địa chỉ cũ và mới có liên quan cùng hồ sơ hay không. Mình chưa tìm thấy nguồn đã duyệt xác nhận nơi nhận yêu cầu loại giấy nào.';
+ }
  if(absentHeirEvidence(text)&&(followup||asksForCrossBorderSteps(latest)||/\b(?:nguoi thua ke|ban chup|uy quyen|phieu hen|ho so cu|chua chuyen ho so|noi mieng|xu ly truc tuyen|chua co huong dan)\b/.test(latest))){
   if(asksForCrossBorderSteps(latest))return 'Ở nơi người thừa kế đang ở, ghi lại giấy họ có thể ký hoặc xin xác nhận và nơi có thể cấp giấy đó. Hỏi nơi giữ hồ sơ thừa kế họ cần đối chiếu giấy nào, có cần bản gốc hay chấp nhận hình thức khác.';
   if(/\bban chup\b/.test(latest))return /\b(?:kha ro|chua lay lai)\b/.test(latest)
@@ -700,7 +720,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||travelReimbursementEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||invoiceAdjustmentEvidence(text)||taxPenaltyReceiptEvidence(text)||parentChildRecordEvidence(text)||foreignDivorceRecordEvidence(text)||absentHeirEvidence(text)||signedElectronicDocument(text)||birthRecordNationality(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||inheritanceNameChange(text)||willWitnessAndRepresentation(text)||travelInsuranceDates(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||travelReimbursementEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||invoiceAdjustmentEvidence(text)||taxPenaltyReceiptEvidence(text)||parentChildRecordEvidence(text)||foreignDivorceRecordEvidence(text)||absentHeirEvidence(text)||inheritedEquityDocuments(text)||signedElectronicDocument(text)||birthRecordNationality(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||inheritanceNameChange(text)||willWitnessAndRepresentation(text)||travelInsuranceDates(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  if(countryState(state.countryText).known&&rentalRepairPreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
@@ -1291,6 +1311,8 @@ export function rentalRepairPreparation(question:string):string|null{
  if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi tên thiết bị, dấu hiệu hỏng và thời điểm phát hiện so với lần bảo trì. Còn cần kiểm tra hợp đồng hoặc thông báo bảo trì để biết đầu mối nhận báo hỏng. Mình chưa tìm thấy nguồn đã duyệt xác nhận quy trình cụ thể.';
  if(/\b(?:hai buoc|theo thu tu)\b/.test(latest))return '1. Đối chiếu thời điểm phát hiện hỏng với ngày bảo trì và ghi lại thiết bị có hoạt động sau bảo trì hay không. 2. Xem hợp đồng hoặc thông báo bảo trì ghi ai nhận báo hỏng và qua kênh nào. Khi báo, mô tả dấu hiệu và thời điểm phát hiện.';
  if(/\b(?:thong tin|du kien) nao (?:con )?can lam ro\b/.test(latest))return 'Cần làm rõ thiết bị nào bị hỏng, dấu hiệu cụ thể và thiết bị có hoạt động sau lần bảo trì hay không. Nếu có hợp đồng thuê hoặc thông báo bảo trì, kiểm tra giấy nào ghi đầu mối báo sự cố.';
+ if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự ghi thiết bị nào hỏng, lần cuối còn hoạt động, thời điểm bảo trì và dấu hiệu khi phát hiện. Đối chiếu các mốc với thông báo bảo trì và mục báo sự cố trong hợp đồng, không cần gửi ảnh giấy tờ.';
+ if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Nếu có, đặt hợp đồng thuê, biên bản bàn giao và thông báo bảo trì cạnh nhau. Tìm mục ghi tên thiết bị, ngày đã bảo trì và đầu mối nhận báo hỏng.';
  return 'Mình chưa tìm thấy nguồn đã duyệt về quy trình báo hỏng này. Để chuẩn bị, bạn có thể ghi lại tên thiết bị, dấu hiệu và thời điểm phát hiện hỏng, rồi đối chiếu với mục báo sự cố trong hợp đồng thuê và thông báo bảo trì nếu có. Thiết bị nào đang bị hỏng?';
 }
 
