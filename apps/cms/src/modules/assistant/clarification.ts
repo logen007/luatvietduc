@@ -314,6 +314,9 @@ const oldCopyAfterRenumbering=(text:string)=>/\bban sao cu\b/.test(text)
 const creditTransferEvidence=(text:string)=>/\b(?:chuyen tiep|chuyen doi|cong nhan) tin chi\b/.test(text)
  &&/\b(?:hai truong|thang diem)\b/.test(text);
 
+const originalLostAfterTranslation=(text:string)=>/\b(?:tai lieu|giay to)\b/.test(text)
+ &&/\b(?:that lac|bi mat) sau khi dich\b/.test(text);
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
@@ -332,6 +335,12 @@ export function documentEvidencePreparation(question:string):string|null{
   return followup
    ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
    :'Bạn có thể xác định cơ quan cấp và tệp điện tử gốc có chữ ký số. Hỏi nơi nhận họ muốn kiểm tra tệp gốc bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách chứng nhận cụ thể.';
+ }
+ if(originalLostAfterTranslation(text)&&(followup||originalLostAfterTranslation(latest)||/\b(?:tu kiem tra|hai buoc|phieu nhan)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu bản dịch với phiếu nhận theo tên tài liệu, ngày giao và số trang nếu có. Còn cần xác minh bên nhận đã trả bản gốc chưa và có lưu xác nhận bàn giao không. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ chứng minh việc thất lạc.';
+  if(/\btu kiem tra\b/.test(latest))return 'Xem phiếu nhận ghi nhận bên nào đã cầm tài liệu, ngày nào và có hẹn trả giấy gốc không. So thông tin đó với email hoặc tin nhắn bàn giao nếu còn. Bạn không cần gửi ảnh giấy tờ cá nhân.';
+  if(/\bhai buoc\b/.test(latest))return 'Trước hết, giữ phiếu nhận và bản dịch để đối chiếu tên, ngày và số trang. Sau đó hỏi bên dịch họ còn giữ bản gốc hay có ghi nhận thời điểm trả, và xin phản hồi bằng văn bản.';
+  return 'Giữ nguyên bản dịch, phiếu nhận tài liệu và trao đổi về việc giao nhận. Ghi lại tài liệu nào chưa thấy, ai đã nhận và thời điểm bàn giao gần nhất. Mình chưa tìm thấy nguồn đã duyệt xác nhận bộ chứng từ cụ thể.';
  }
  if(creditTransferEvidence(text)&&(followup||creditTransferEvidence(latest)||/\b(?:tu kiem tra|hai buoc)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là lập danh sách học phần đã học, số tín chỉ và thang điểm. Còn cần hỏi trường nhận cách đối chiếu nội dung và quy đổi điểm. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách trường sẽ xử lý.';
@@ -466,7 +475,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;

@@ -676,3 +676,9 @@ test('a credit transfer question distinguishes course comparability from differe
  assert.equal(isPublicSourceLookup(opening),true);
  assert.match(documentEvidencePreparation(opening+'\nTóm tắt giúp bước đầu tiên.'),/học phần.*thang điểm.*trường nhận/);
 });
+
+test('a lost translation original is followed through the custody record', () => {
+ const opening='Tôi cần chứng minh tài liệu bị thất lạc sau khi dịch, ở Việt Nam. Còn bản dịch và phiếu nhận tài liệu.';
+ assert.equal(isPublicSourceLookup(opening),true);
+ assert.match(documentEvidencePreparation(opening+'\nTóm tắt giúp bước đầu tiên.'),/phiếu nhận.*xác nhận bàn giao/);
+});

@@ -623,3 +623,15 @@ test('tax filing for another person does not use registration or civil registry 
  paragraphIndex=2;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });
+
+test('a missing original after translation needs evidence about the loss',async t=>{
+ const question='Tôi cần chứng minh tài liệu bị thất lạc sau khi dịch. Còn bản dịch và phiếu nhận tài liệu.';
+ const general='Chứng thực chữ ký của người dịch xác nhận chữ ký trên bản dịch.';
+ const relevant='Nếu giấy tờ bị thất lạc khi giao nhận, đối chiếu phiếu bàn giao bản gốc.';
+ const source={...evidence[0],text:general+'\n\n'+relevant};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});

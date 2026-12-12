@@ -80,6 +80,8 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const requiresOldCopyCheck=/\bban sao cu\b/.test(currentMatter)&&documentNumberChange.test(currentMatter);
  const capitalContribution=/\b(?:phan (?:von )?gop|phan von gop|co phan|gesellschaftsanteil\w*)\b/;
  const requiresCapitalContribution=/\b(?:di san|nachlass)\b/.test(currentMatter)&&capitalContribution.test(currentMatter);
+ const missingOriginal=/\b(?:that lac|bi mat|lam mat)\b/;
+ const requiresMissingTranslationOriginal=missingOriginal.test(currentMatter)&&/\bsau khi dich\b/.test(currentMatter)&&/\b(?:tai lieu|giay to)\b/.test(currentMatter);
  const witnesses=/\b(?:lam chung|nhan chung|zeug\w*)\b/;
  const wills=/\b(?:di chuc|testament\w*)\b/;
  const requiresWillWitness=witnesses.test(activeText)&&wills.test(activeText);
@@ -116,6 +118,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    &&(!requiresMultiplePayerRecords||multiplePayers.test(text)&&withholdingRecords.test(text))
    &&(!requiresOldCopyCheck||documentNumberChange.test(text)&&/\b(?:ban sao|giay to)\b/.test(text))
    &&(!requiresCapitalContribution||capitalContribution.test(text))
+   &&(!requiresMissingTranslationOriginal||missingOriginal.test(text)&&/\b(?:ban goc|tai lieu|giay to)\b/.test(text))
    &&(!requiresWillWitness||witnesses.test(text)&&wills.test(text))
    &&(!requiresEnrollmentRecord||enrollmentRecord.test(text))
    &&(!requiresEnrollmentExtract||birthExtract.test(text)&&enrollment.test(text))
