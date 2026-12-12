@@ -271,6 +271,10 @@ const asksForCrossBorderSteps=(text:string)=>/\b(?:phan biet|tach) (?:hai )?buoc
 
 const addressHistoryEvidence=(text:string)=>/\b(?:lich su (?:cac )?dia chi (?:da )?dang ky|chung minh (?:da )?chuyen khoi dia chi cu)\b/.test(text);
 
+const incompleteCopyEvidence=(text:string)=>/\bban sao\b/.test(text)
+ &&/\b(?:chi co mot mat|thieu mot mat)\b/.test(text)
+ &&/\b(?:hai mat|ca hai mat)\b/.test(text);
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
@@ -284,10 +288,15 @@ export function documentEvidencePreparation(question:string):string|null{
    :'Trước hết, xác định giấy hộ tịch nào ghi thông tin của cả cha hoặc mẹ và con. Tách phần chứng minh quan hệ khỏi phần đối chiếu tên trên hai giấy. Mình chưa tìm thấy nguồn đã duyệt để xác nhận nơi nhận sẽ chấp nhận giấy nào.';
  }
  if(/\b(?:chung nhan|chung thuc|xac minh)\b[^.!?]*\bban dien tu\b/.test(text)&&/\b(?:ky so|chu ky so)\b/.test(text)
-   &&(followup||/\bban dien tu\b/.test(latest))){
+   &&(followup||/\b(?:ban dien tu|ban dich)\b/.test(latest))){
+  if(/\bban dich\b/.test(latest))return 'Giữ tệp gốc có chữ ký số. Hỏi nơi nhận họ cần dịch nội dung nào, chấp nhận hình thức bản dịch nào và có cần nộp kèm tệp gốc để kiểm tra chữ ký không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   return followup
    ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
    :'Bạn có thể xác định cơ quan cấp và tệp điện tử gốc có chữ ký số. Hỏi nơi nhận họ muốn kiểm tra tệp gốc bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách chứng nhận cụ thể.';
+ }
+ if(incompleteCopyEvidence(text)&&/\b(?:ban sao|ban chup|ban goc|tom tat)\b/.test(latest)){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là kiểm tra bản chụp có đủ nội dung ở cả hai mặt hay chưa. Còn cần xác minh khi nào có thể đối chiếu với bản gốc và nơi nhận yêu cầu dạng bản sao nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản chụp hiện có có thể dùng thay bản gốc trong trường hợp này.';
+  return 'Đối chiếu nội dung ở cả hai mặt để xác định bản sao đang thiếu gì. Nếu chỉ còn bản chụp, hỏi nơi nhận họ cần bản sao đủ hai mặt hay cần đối chiếu bản gốc. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản chụp hiện có đáp ứng yêu cầu của nơi nhận.';
  }
  if(addressHistoryEvidence(text)&&(addressHistoryEvidence(latest)||followup||/\b(?:ban dich|yeu cau bo sung|buoc tiep theo)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi lại địa chỉ và mốc thời gian cần xác minh. Còn cần hỏi nơi tiếp nhận họ muốn đối chiếu giấy tờ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
@@ -357,8 +366,8 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if(addressHistoryEvidence(text)&&documentEvidencePreparation(question))return true;
- const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)?text:latest;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text))&&documentEvidencePreparation(question))return true;
+ const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;
  const receivingOfficeTranslation=/\b(?:co quan nhan|noi nhan|co quan tiep nhan)\b/.test(latest)

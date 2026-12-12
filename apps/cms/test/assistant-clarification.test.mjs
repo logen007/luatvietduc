@@ -514,6 +514,8 @@ test('cross-border document preparation names the evidence to verify', () => {
  assert.equal(isPublicSourceLookup(steps),true);
  assert.match(documentEvidencePreparation(steps),/Ở nơi cấp.*Ở nơi nộp.*chưa tìm thấy nguồn đã duyệt/);
  assert.match(documentEvidencePreparation(signedFile),/tệp điện tử gốc có chữ ký số/);
+ assert.equal(isPublicSourceLookup(signedFile+'\nCơ quan nhận mới nói cần bản dịch.'),true);
+ assert.match(documentEvidencePreparation(signedFile+'\nCơ quan nhận mới nói cần bản dịch.'),/tệp gốc có chữ ký số.*hình thức bản dịch/);
  assert.equal(documentEvidencePreparation(parentage+'\nTôi muốn khiếu nại quyết định.'),null);
 });
 
@@ -526,4 +528,12 @@ test('address history evidence keeps the issuing office and receiving office dis
  assert.match(documentEvidencePreparation(translation),/Hỏi nơi nhận.*hình thức nào/);
  assert.match(documentEvidencePreparation(moved),/giấy bàn giao.*chưa tìm thấy nguồn đã duyệt/);
  assert.equal(documentEvidencePreparation(moved+'\nTôi muốn khiếu nại quyết định.'),null);
+});
+
+test('a one-sided copy summary keeps the original and the two sides in view', () => {
+ const history = 'Tôi cần xác minh bản sao chỉ có một mặt, ở Việt Nam. Giấy gốc in thông tin ở cả hai mặt.';
+ const followup = history+'\nChỉ còn bản chụp tài liệu gốc.\nTóm tắt giúp bước đầu tiên, dữ kiện vẫn còn thiếu và nguồn nào hỗ trợ trực tiếp.';
+ assert.equal(isPublicSourceLookup(followup),true);
+ assert.match(documentEvidencePreparation(followup),/cả hai mặt.*đối chiếu với bản gốc/);
+ assert.equal(documentEvidencePreparation(followup+'\nTôi muốn khiếu nại quyết định.'),null);
 });
