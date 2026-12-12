@@ -441,16 +441,20 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể lập bảng đối chiếu theo từng học phần: tên môn, số tín chỉ, điểm và thang điểm tối đa. Đánh dấu những mục chưa có đề cương hoặc chưa rõ cách quy đổi để hỏi trường nhận.';
   return 'Ghi lại tên môn, số tín chỉ, kết quả và thang điểm ở trường cũ. Hỏi trường nhận họ đối chiếu theo nội dung học phần hay theo quy định chuyển tín chỉ riêng. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của trường.';
  }
- if(oldCopyAfterRenumbering(text)&&(followup||oldCopyAfterRenumbering(latest)||/\b(?:ban chup|hai buoc|noi mieng|xu ly truc tuyen)\b/.test(latest))){
+ if(oldCopyAfterRenumbering(text)&&(followup||oldCopyAfterRenumbering(latest)||/\b(?:ban chup|hai buoc|noi mieng|xu ly truc tuyen|tu kiem tra)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu giấy tờ có số mới với bản sao đã nộp và thông báo đổi số nếu có. Còn cần hỏi nơi đang xử lý họ cần cập nhật giấy nào và bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản sao cũ còn dùng được cho hồ sơ này.';
   if(/\bban chup\b/.test(latest))return 'Kiểm tra bản chụp thể hiện số cũ hay số mới. Giữ thông báo đổi số nếu có và hỏi nơi xử lý họ cần bản chụp nào để đối chiếu. Bạn không cần gửi số giấy tờ trong cuộc trò chuyện này.';
   if(/\bhai buoc\b/.test(latest))return 'Trước hết, đối chiếu giấy có số mới với bản đã nộp để biết thông tin nào thay đổi. Sau đó hỏi nơi xử lý có cần thông báo đổi số, bản sao mới hoặc giấy khác để nối hai số hay không.';
   if(/\bxu ly truc tuyen\b/.test(latest))return 'Mở yêu cầu bổ sung trong hồ sơ trực tuyến, kiểm tra mục cần bổ sung, hạn phản hồi nếu có và đường dẫn nộp trong hồ sơ. Hỏi đơn vị xử lý trên kênh đó họ cần bản có số mới hay thêm giấy đối chiếu hai số. Bạn không cần gửi mã hồ sơ hoặc số giấy tờ trong cuộc trò chuyện này.';
   if(/\bnoi mieng\b/.test(latest))return 'Ghi lại nội dung đã được nói và kiểm tra hồ sơ có thông báo bổ sung ghi rõ giấy nào đang thiếu hay không. Nếu chưa thấy, hỏi nơi đang xử lý xác nhận mục cần bổ sung và họ muốn đối chiếu số cũ với số mới bằng giấy nào.';
+  if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể so ngày cấp, cơ quan cấp và mục nào đã đổi giữa bản sao cũ và giấy hiện tại. Kiểm tra thông báo đổi số có liên kết hai giấy hay không, không cần gửi số thật hoặc ảnh.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đối chiếu bản sao đã nộp với giấy mới và thông báo đổi số nếu có. Xem giấy nào thể hiện số cũ, giấy nào thể hiện số mới và giấy nào giúp nối hai thông tin.';
   return 'Ghi lại giấy đã nộp đang dùng số cũ hay số mới, ngày đổi số và loại xác nhận đổi số đang có. Hỏi đúng nơi đã nhận hồ sơ họ cần bổ sung bản nào để đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
  if(translationAndNotarizationComparison(text)&&(followup||translationAndNotarizationComparison(latest)||/\b(?:bao gia|ban dich|tu kiem tra|hai buoc)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là tách hai mục trong báo giá theo tài liệu được xử lý: hợp đồng và bản dịch. Còn cần hỏi bên lập báo giá họ sẽ thực hiện việc gì ở mỗi mục và nơi nhận có yêu cầu cả hai không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của hồ sơ này.';
+  if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể tự tách hai dòng trong báo giá theo tên dịch vụ, giấy được xử lý và mức phí. Đánh dấu dòng nào đề cập hợp đồng, dòng nào đề cập bản dịch hoặc chữ ký của người dịch. Không cần gửi ảnh báo giá.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đặt báo giá cạnh hợp đồng và bản dịch nếu bạn đang có cả hai. Đối chiếu tên giấy ghi trên từng dòng báo giá để biết đơn vị cung cấp định xử lý giấy nào.';
   if(/\b(?:tu kiem tra|hai buoc)\b/.test(latest))return 'Đối chiếu tên từng dịch vụ với tài liệu đi kèm, rồi hỏi nơi nhận họ cần xác minh hợp đồng hay chữ ký người dịch. Giữ riêng thông tin của từng mục để kiểm tra chi phí và giấy tờ cần nộp.';
   return 'Ghi riêng mục công chứng hợp đồng và mục xác nhận chữ ký người dịch trên báo giá. Hỏi đơn vị cung cấp họ xử lý giấy nào ở từng mục, rồi kiểm tra với nơi nhận họ cần mục nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
@@ -462,11 +466,13 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\buy quyen\b/.test(latest))return 'Trước khi chuẩn bị giấy ủy quyền, hỏi đơn vị cấp học bổng người thân có thể thay bạn làm việc nào khi đổi chương trình. Nêu rõ bạn cần họ chỉ nộp hồ sơ hay cũng cần ký và nhận phản hồi. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của đơn vị này.';
   return 'Xem quyết định học bổng ghi tên chương trình, thời gian hỗ trợ và điều kiện cập nhật hồ sơ ra sao. Đối chiếu với thông báo đổi chương trình rồi hỏi đơn vị cấp học bổng cần giấy tờ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
- if(birthExtractForEnrollment(text)&&(followup||birthExtractForEnrollment(latest)||/\b(?:ban dich|ban chup|ban goc|hai buoc)\b/.test(latest))){
+ if(birthExtractForEnrollment(text)&&(followup||birthExtractForEnrollment(latest)||/\b(?:ban dich|ban chup|ban goc|hai buoc|tu kiem tra)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là xác định bạn đang có bản trích lục do cơ quan cấp hay chỉ có bản chụp. Còn cần hỏi cơ sở nhập học họ chấp nhận bản nào và có yêu cầu bản dịch không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của cơ sở này.';
   if(/\bban dich\b/.test(latest))return 'Hỏi cơ sở nhập học họ cần dịch từ bản trích lục hay từ giấy gốc, chấp nhận hình thức bản dịch nào và có cần nộp kèm giấy đã dùng để dịch không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   if(/\bban chup\b/.test(latest))return 'Kiểm tra bản chụp có đọc được thông tin và cơ quan cấp hay không. Hỏi cơ sở nhập học họ có thể dùng bản chụp để đối chiếu trước hay cần bản trích lục do cơ quan cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản chụp có thể thay giấy gốc.';
   if(/\bhai buoc\b/.test(latest))return 'Trước hết, xác minh loại giấy đang có với nơi đã cấp. Sau đó hỏi cơ sở nhập học họ cần kiểm tra bản do cơ quan cấp, bản gốc hay bản dịch kèm theo. Mình chưa tìm thấy nguồn đã duyệt xác nhận loại giấy họ chấp nhận.';
+  if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể tự xem tên loại giấy, ngày cấp và cơ quan cấp trên bản đang có. Ghi cả cách cơ sở nhập học mô tả giấy cần nộp để tìm điểm chưa khớp. Bạn không cần gửi ảnh hoặc thông tin của trẻ.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đối chiếu bản trích lục hoặc giấy khai sinh bạn đang giữ với yêu cầu ghi trong thông báo nhập học. Nếu thông báo dùng chữ bản chính mà không ghi loại giấy, hỏi cơ sở tiếp nhận họ cần xem giấy nào.';
   return 'Ghi lại bạn đang có bản trích lục hay bản chụp và giấy nào còn thiếu. Hỏi cơ sở nhập học họ cần bản chính để đối chiếu hay chấp nhận loại giấy đang có. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cụ thể.';
  }
  if(marriageRecordCopyEvidence(text)&&(followup||marriageRecordCopyEvidence(latest)||/\b(?:ban dich|tu kiem tra)\b/.test(latest))){
