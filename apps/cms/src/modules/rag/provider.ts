@@ -53,12 +53,16 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const estateAuthority=/\b(?:uy quyen|vollmacht\w*)\b/;
  const death=/\b(?:qua doi|nguoi de lai di san mat|chet|tod|verstorben)\b/;
  const authorityAfterDeath=/\b(?:cham dut|hieu luc|het hieu luc|con gia tri|fortgelt\w*|erlisch\w*|uber den tod hinaus)\b/;
- const estateContext=normalizeQuestion(currentIntakeContext(question.replace(/\nCâu hỏi tiếp: /g,'\n')).text);
- const requiresAuthorityAfterDeath=estateAuthority.test(estateContext)&&/\b(?:di san|nachlass)\b/.test(estateContext)
-  &&/\b(?:ky truoc|lap truoc|vor dem tod)\b/.test(estateContext)&&death.test(estateContext);
+ const currentMatter=normalizeQuestion(currentIntakeContext(question.replace(/\nCâu hỏi tiếp: /g,'\n')).text);
+ const requiresAuthorityAfterDeath=estateAuthority.test(currentMatter)&&/\b(?:di san|nachlass)\b/.test(currentMatter)
+  &&/\b(?:ky truoc|lap truoc|vor dem tod)\b/.test(currentMatter)&&death.test(currentMatter);
  const estatePreservationCost=/\bchi phi (?:cho viec )?bao quan di san\b/;
  const deceasedObligation=/\b(?:nghia vu (?:tai san )?(?:cua|do) nguoi (?:mat|chet)(?: de lai)?|khoan no (?:cua )?nguoi (?:mat|chet))\b/;
- const comparesEstateCosts=estatePreservationCost.test(estateContext)&&deceasedObligation.test(estateContext);
+ const comparesEstateCosts=estatePreservationCost.test(currentMatter)&&deceasedObligation.test(currentMatter);
+ const contractNotarization=/\bcong chung (?:hop dong|giao dich)\b/;
+ const translatorSignature=/\b(?:xac nhan|chung thuc) chu ky nguoi dich\b/;
+ const comparesTranslationServices=/\b(?:phan biet|so sanh|khac nhau)\b/.test(currentMatter)
+  &&contractNotarization.test(currentMatter)&&translatorSignature.test(currentMatter);
  const witnesses=/\b(?:lam chung|nhan chung|zeug\w*)\b/;
  const wills=/\b(?:di chuc|testament\w*)\b/;
  const requiresWillWitness=witnesses.test(activeText)&&wills.test(activeText);
@@ -82,6 +86,7 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    &&(!requiresAddressRecord||addressRecord.test(text))
    &&(!requiresAuthorityAfterDeath||estateAuthority.test(text)&&death.test(text)&&authorityAfterDeath.test(text))
    &&(!comparesEstateCosts||estatePreservationCost.test(text)&&deceasedObligation.test(text))
+   &&(!comparesTranslationServices||contractNotarization.test(text)&&translatorSignature.test(text))
    &&(!requiresWillWitness||witnesses.test(text)&&wills.test(text))
    &&(!requiresEnrollmentRecord||enrollmentRecord.test(text))
    &&(!requiresEnrollmentExtract||birthExtract.test(text)&&enrollment.test(text))

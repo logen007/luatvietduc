@@ -508,3 +508,16 @@ test('comparison of estate preservation costs and obligations excludes unrelated
  paragraphIndex=1;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });
+
+test('comparisons of notarization and translator signatures need both services in the selected evidence',async t=>{
+ const opening='Tôi cần phân biệt công chứng hợp đồng với xác nhận chữ ký người dịch, ở Việt Nam.';
+ const question='Hội thoại trước:\n'+opening+'\nCâu hỏi tiếp: Tôi muốn tự kiểm tra các dữ kiện.';
+ const contract='Hãy xem thông tin về công chứng hợp đồng trong mục hồ sơ.';
+ const translation='Mục tiếp theo nói về chứng thực chữ ký người dịch.';
+ const source={...evidence[0],text:contract+'\n\n'+translation};
+ let indices=[0];
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:indices.map(paragraphIndex=>({key:source.key,paragraphIndex}))})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ indices=[0,1];
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});
