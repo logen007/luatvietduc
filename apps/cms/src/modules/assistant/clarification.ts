@@ -44,6 +44,8 @@ const hasContractVersionHistory=(text:string)=>/\blich su sua doi hop dong dien 
   &&!/\b(?:gia mao|tranh chap|khoi kien)\b/.test(text);
 const drivingLicenceMove=(text:string)=>/\bgiay phep lai xe\b[^.!?\n]*\bchuyen noi cu tru\b/.test(text);
 const residenceAddressCorrection=(text:string)=>/\b(?:dinh chinh|cai chinh|sua)\b[^.!?\n]*\b(?:so nha|dia chi)\b[^.!?\n]*\bgiay xac nhan cu tru\b/.test(text);
+const utilityAccountChange=(text:string)=>/\bdoi nguoi dung ten hop dong dien nuoc\b/.test(text);
+const postContractConfidentiality=(text:string)=>/\bdieu khoan bao mat sau khi het hop dong\b/.test(text)&&/\b(?:cong khai|da dang)\b/.test(text);
 function slotText(slot:Slot,question:string):Pair{
  const text=normalized(question);
  if(slot.key==='country'&&marriageRegistration.test(text))return registrationCountry;
@@ -430,6 +432,14 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
   'Trước hết, ghi lại nước cấp bằng, hạng bằng và ngày hết hạn. Bạn cần dùng bằng để lái xe, đổi sang bằng của nước nơi ở mới hay bổ sung hồ sơ đã nộp?',
   'Notieren Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Möchten Sie damit fahren, ihn am neuen Wohnort umtauschen oder bereits eingereichte Unterlagen ergänzen?',
  ]);
+ if(utilityAccountChange(text)&&!asked.includes('intake.utility-account-change'))return prompt('intake.utility-account-change',[
+  'Trước hết, kiểm tra tên đơn vị cung cấp và ghi lại ngày bàn giao cùng chỉ số công tơ. Hợp đồng hiện vẫn còn hiệu lực hay người đứng tên cũ đã yêu cầu chấm dứt?',
+  'Prüfen Sie zuerst den Anbieter und halten Sie Übergabedatum und Zählerstand fest. Läuft der Vertrag noch oder hat die bisherige Vertragspartei ihn bereits gekündigt?',
+ ]);
+ if(postContractConfidentiality(text)&&!asked.includes('intake.post-contract-confidentiality'))return prompt('intake.post-contract-confidentiality',[
+  'Hãy kiểm tra điều khoản có ghi thời hạn bảo mật sau khi hợp đồng kết thúc và có nhắc đến thông tin đã công khai hay không. Bạn có thể mô tả hai điểm đó mà không cần gửi nội dung mật.',
+  'Prüfen Sie, ob die Klausel eine Frist nach Vertragsende nennt und öffentlich bekannte Informationen behandelt. Beschreiben Sie diese Punkte, ohne vertrauliche Inhalte zu teilen.',
+ ]);
  if(hasContractVersionHistory(text)&&!asked.includes('intake.contract-version-history'))return prompt('intake.contract-version-history',[
   'Trước hết, giữ nguyên cả hai bản và đối chiếu thời điểm gửi, mã phiên bản và thông tin chữ ký nếu có. Bạn có thể lấy nhật ký sửa đổi hoặc lịch sử gửi ký từ nền tảng đã dùng không?',
   'Bewahren Sie zunächst beide Fassungen unverändert auf und vergleichen Sie Versandzeitpunkt, Versionskennung und gegebenenfalls Signaturdaten. Können Sie das Änderungs- oder Signaturprotokoll der verwendeten Plattform abrufen?',
@@ -541,6 +551,36 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Prüfen Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Klären Sie danach, welche Nachweise die zuständige Stelle für Nutzung oder Umtausch verlangt.',
   ];
   return summaryRequested?summary[locale]:history.includes(normalized(verify[locale]))?receiver[locale]:verify[locale];
+ }
+ if(initial.key!=='intake.utility-account-change'&&utilityAccountChange(text)){
+  const provider:Pair=[
+   'Hãy hỏi đơn vị cung cấp có thể đổi người đứng tên trực tiếp hay cần chốt hợp đồng cũ và mở hợp đồng mới. Giữ lại chỉ số công tơ và mốc bàn giao để đối chiếu hóa đơn.',
+   'Fragen Sie den Anbieter, ob ein direkter Vertragswechsel möglich ist oder ein Neuvertrag nötig wird. Bewahren Sie Zählerstand und Übergabedatum für die Abrechnung auf.',
+  ];
+  const summary:Pair=[
+   'Bước đầu là xác định đơn vị cung cấp, tình trạng hợp đồng cũ và chỉ số công tơ khi bàn giao. Dữ kiện cần xác minh là đơn vị đó yêu cầu thủ tục và giấy tờ gì để đổi người đứng tên.',
+   'Klären Sie zunächst Anbieter, Vertragsstatus und Zählerstand bei Übergabe. Prüfen Sie anschließend, welche Unterlagen der Anbieter für den Wechsel verlangt.',
+  ];
+  const handover:Pair=[
+   'Nếu người đứng tên cũ đã chuyển đi, hãy hỏi đơn vị cung cấp họ cần bằng chứng bàn giao hay cần người đó xác nhận. Đối chiếu kỳ hóa đơn cuối với ngày bàn giao.',
+   'Wenn die bisherige Vertragspartei ausgezogen ist, klären Sie, ob der Anbieter einen Übergabenachweis oder ihre Bestätigung benötigt. Vergleichen Sie die letzte Abrechnung mit dem Übergabedatum.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(provider[locale]))?handover[locale]:provider[locale];
+ }
+ if(initial.key!=='intake.post-contract-confidentiality'&&postContractConfidentiality(text)){
+  const evidence:Pair=[
+   'Ghi lại nơi và thời điểm thông tin được công khai, rồi đối chiếu với ngày hợp đồng kết thúc. Khi kiểm tra điều khoản, chỉ chia sẻ phần mô tả ngoại lệ và thời hạn nếu có.',
+   'Halten Sie Ort und Zeitpunkt der Veröffentlichung fest und vergleichen Sie diese mit dem Vertragsende. Geben Sie zur Prüfung nur die Beschreibung von Ausnahmen und Fristen weiter.',
+  ];
+  const summary:Pair=[
+   'Bước đầu là đối chiếu thời điểm công khai với ngày kết thúc hợp đồng. Còn cần kiểm tra câu chữ về thời hạn bảo mật và ngoại lệ cho thông tin đã công khai.',
+   'Vergleichen Sie zunächst Veröffentlichungszeitpunkt und Vertragsende. Zu prüfen bleiben die Geheimhaltungsfrist und die Ausnahme für öffentlich bekannte Informationen.',
+  ];
+  const scope:Pair=[
+   'Đối chiếu phạm vi thông tin mà điều khoản nêu với phần thực sự đã công khai. Nếu chỉ một phần được công khai, ghi riêng hai phần để kiểm tra ngoại lệ cho từng phần.',
+   'Vergleichen Sie den Anwendungsbereich der Klausel mit den tatsächlich veröffentlichten Informationen. Wenn nur ein Teil öffentlich ist, halten Sie beide Teile für die Prüfung der Ausnahme getrennt fest.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(evidence[locale]))?scope[locale]:evidence[locale];
  }
  if(initial.key!=='intake.contract-version-history'&&hasContractVersionHistory(normalized(state.text))){
   const language=german(question)?1:0;

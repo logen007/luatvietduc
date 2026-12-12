@@ -389,3 +389,12 @@ test('residence document and licence questions ask about the document the custom
  assert.equal(intakeClarification(licence)?.key, 'intake.driving-licence-move');
  assert.match(intakeClarification(licence)?.text, /để lái xe, đổi sang bằng/);
 });
+
+test('specific contract requests focus intake on remaining facts', () => {
+ const utility = 'Tôi cần đổi người đứng tên hợp đồng điện nước, người đứng tên cũ đã chuyển đi.';
+ const confidentiality = 'Tôi cần hỏi phạm vi điều khoản bảo mật sau khi hết hợp đồng. Thông tin đã được công khai.';
+ assert.equal(intakeClarification(utility)?.key, 'intake.utility-account-change');
+ assert.match(intakeClarification(utility)?.text, /chỉ số công tơ/);
+ assert.equal(intakeClarification(confidentiality)?.key, 'intake.post-contract-confidentiality');
+ assert.match(intakeClarification(confidentiality)?.text, /thời hạn bảo mật.*thông tin đã công khai/);
+});
