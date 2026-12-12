@@ -286,6 +286,9 @@ const incomeEvidenceAfterFiling=(text:string)=>/\b(?:bo sung|phat hien)\b/.test(
 const translationAppendixEvidence=(text:string)=>/\b(?:phu luc ban dich|phu luc cua ban dich)\b/.test(text)
  &&/\b(?:dinh lai|dinh kem|cap sau)\b/.test(text);
 
+const coOwnedAssetEvidence=(text:string)=>/\b(?:co quan tiep nhan|noi tiep nhan|noi nhan)\b/.test(text)
+ &&/\b(?:tai san dong so huu|tai san so huu chung)\b/.test(text);
+
 const enrollmentIdentityEvidence=(text:string)=>/\bho so (?:nhap hoc|nhap truong)\b/.test(text)
  &&/\b(?:doi thong tin ca nhan|sua (?:ho )?ten|ten moi)\b/.test(text);
 
@@ -387,6 +390,12 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\btom tat\b/.test(latest))return 'Bước đầu là tìm mã vận đơn và mốc thời gian ghi nhận bàn giao. Còn cần xác minh thông báo ghi ai đã nhận hàng và nơi tiếp nhận cần đối chiếu chứng từ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận giá trị của thông báo hiện có.';
   return 'Đối chiếu mã vận đơn, thời điểm và trạng thái trong thông báo của bên vận chuyển. Xem thông báo ghi hàng đã được bàn giao cho bên vận chuyển hay đã đến tay người bán hoặc người nhận cuối. Nếu có yêu cầu bổ sung, hỏi đúng nơi đã gửi yêu cầu họ cần chứng minh mốc nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận thông báo hiện có là đủ.';
  }
+ if(coOwnedAssetEvidence(text)&&/\bkhong phai nguoi thua ke\b/.test(text)&&(followup||/\btu kiem tra\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Trước hết, xem giấy hiện có ghi ai là đồng sở hữu. Còn cần biết loại tài sản và mục đích nộp hồ sơ để xác định nơi tiếp nhận. Mình chưa tìm thấy nguồn đã duyệt xác nhận cơ quan tiếp nhận cho trường hợp này.';
+  if(/\b(?:hai buoc|theo thu tu)\b/.test(latest))return '1. Xác định loại tài sản và việc bạn định yêu cầu xử lý, chẳng hạn bổ sung giấy tờ hay cập nhật thông tin. 2. Nếu đã nhận giấy hẹn hoặc yêu cầu bổ sung, kiểm tra tên đơn vị và kênh tiếp nhận ghi trên đó. Khi liên hệ, nói rõ có một đồng sở hữu không phải người thừa kế để họ hướng dẫn đúng phần hồ sơ cần đối chiếu.';
+  if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự ghi lại loại tài sản, giấy nào ghi đồng sở hữu, giấy nào đề cập đến thừa kế và việc bạn muốn nơi tiếp nhận xử lý. Khi hỏi tiếp, chỉ cần mô tả loại giấy và mục đích nộp, không cần gửi tên, số giấy tờ hay ảnh.';
+  return 'Nếu đã có giấy ghi nhận quyền sở hữu hoặc văn bản thỏa thuận đồng sở hữu, hãy đối chiếu người được ghi tên trên đó với giấy tờ liên quan đến thừa kế nếu có. Ghi riêng tài liệu thể hiện quyền của đồng sở hữu và tài liệu thể hiện tư cách người thừa kế. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh mục phải nộp.';
+ }
  if(enrollmentIdentityEvidence(text)&&(followup||enrollmentIdentityEvidence(latest)||/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là so thông tin trong hồ sơ nhập học đã nộp với giấy tờ đang ghi tên mới. Hỏi đơn vị tuyển sinh họ cần cập nhật mục nào và cần chứng từ nào để nối thông tin cũ với thông tin mới. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   if(/\b(?:hai buoc|theo thu tu)\b/.test(latest))return '1. Mở hồ sơ đã nộp theo mã hồ sơ và ghi lại mục còn dùng tên cũ. 2. Hỏi đơn vị tuyển sinh cách cập nhật mục đó và cách họ đối chiếu hai tên. Mình chưa tìm thấy nguồn đã duyệt xác nhận quy trình cụ thể của đơn vị.';
@@ -478,7 +487,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;
@@ -639,8 +648,7 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
    'Prüfen Sie in einer Terminbestätigung oder Nachforderung, welche Stelle sie gesendet hat und wo der Antrag eingereicht wird. Falls noch nichts eingereicht wurde, halten Sie Ausstellungsort, vorgesehenen Verwendungsort und Ort des Sachverhalts getrennt fest. So lässt sich das zuständige Land eingrenzen.',
   ]);
  }
- const receivingCoOwnedDocument=/\b(?:co quan tiep nhan|noi tiep nhan|noi nhan)\b/.test(text)
-  &&/\b(?:tai san dong so huu|tai san so huu chung)\b/.test(text)
+ const receivingCoOwnedDocument=coOwnedAssetEvidence(text)
   &&!/\b(?:tranh chap|khieu nai|tu choi|ket luan vu viec|giay chung nhan|van ban thoa thuan|ban an|quyet dinh)\b/.test(text);
  if(residenceAddressCorrection(text)&&!asked.includes('intake.residence-address-error'))return prompt('intake.residence-address-error',[
   'Bạn có thể đối chiếu số nhà trên giấy xác nhận cư trú với giấy tờ đang ghi địa chỉ đúng, rồi kiểm tra tên cơ quan đã cấp giấy. Chỗ sai chỉ nằm trên giấy xác nhận hay cả trong dữ liệu nơi cư trú?',
