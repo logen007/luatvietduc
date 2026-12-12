@@ -700,7 +700,11 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Nếu đã nộp hồ sơ, đối chiếu yêu cầu bổ sung với giấy đã gửi. Hỏi nơi giữ hồ sơ họ cần xem giấy kết hôn, bản dịch hay xác nhận bổ sung.',
    'Falls der Antrag bereits eingereicht wurde, vergleichen Sie die Nachforderung mit den eingereichten Dokumenten. Fragen Sie die zuständige Stelle, welche Urkunde, Übersetzung oder Bestätigung noch benötigt wird.',
   ];
-  return summaryRequested?summary[locale]:history.includes(normalized(next[locale]))?evidence[locale]:next[locale];
+  const pending:Pair=[
+   'Giữ ngày nộp và nội dung phản hồi của nơi đang xử lý. Nếu người thân thực hiện thay, hỏi nơi đó cách xác nhận người nộp thay và họ có cần người đó mang bản chính để đối chiếu không.',
+   'Halten Sie Einreichungsdatum und Rückmeldung fest. Handelt ein Angehöriger für Sie, klären Sie, wie die Vertretung nachgewiesen wird und ob das Original vorgelegt werden muss.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(evidence[locale]))?pending[locale]:history.includes(normalized(next[locale]))?evidence[locale]:next[locale];
  }
  if(initial.key!=='intake.utility-account-change'&&utilityAccountChange(text)){
   const provider:Pair=[
@@ -734,7 +738,11 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Đối chiếu phạm vi thông tin mà điều khoản nêu với phần thực sự đã công khai. Nếu chỉ một phần được công khai, ghi riêng hai phần để kiểm tra ngoại lệ cho từng phần.',
    'Vergleichen Sie den Anwendungsbereich der Klausel mit den tatsächlich veröffentlichten Informationen. Wenn nur ein Teil öffentlich ist, halten Sie beide Teile für die Prüfung der Ausnahme getrennt fest.',
   ];
-  return summaryRequested?summary[locale]:history.includes(normalized(evidence[locale]))?scope[locale]:evidence[locale];
+  const pending:Pair=[
+   'Nếu hai bên hiểu khác nhau về phần đã công khai, ghi lại phần đang cần xác minh và nguồn công khai tương ứng. Dùng mô tả chung để trao đổi, không gửi nội dung cần giữ kín.',
+   'Wenn die Parteien den veröffentlichten Teil unterschiedlich verstehen, notieren Sie die offene Frage und die entsprechende öffentliche Quelle, ohne vertrauliche Inhalte zu teilen.',
+  ];
+  return summaryRequested?summary[locale]:history.includes(normalized(scope[locale]))?pending[locale]:history.includes(normalized(evidence[locale]))?scope[locale]:evidence[locale];
  }
  if(initial.key!=='intake.contract-version-history'&&hasContractVersionHistory(normalized(state.text))){
   const language=german(question)?1:0;
@@ -751,7 +759,11 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Nếu hồ sơ đã được nộp, hãy hỏi nơi đang giữ hồ sơ xem họ cần đối chiếu hai bản hợp đồng hay cần thêm xác nhận của nền tảng. Giữ lại phản hồi cùng mốc nộp hồ sơ.',
    'Wenn die Unterlagen bereits eingereicht wurden, fragen Sie die zuständige Stelle, ob beide Vertragsfassungen ausreichen oder eine Bestätigung der Plattform nötig ist. Bewahren Sie die Antwort mit dem Einreichungsdatum auf.',
   ];
-  return isRepeatedClarification(nextStep[language],previous)?receiverStep[language]:nextStep[language];
+  const pending:Pair=[
+   'Nếu nơi giữ hồ sơ chưa xác nhận sẽ dùng bản nào, ghi lại ngày gửi từng bản và ngày họ nhận. Hỏi họ cần bản nào để đối chiếu với nhật ký gửi ký.',
+   'Hat die zuständige Stelle noch keine Fassung bestätigt, halten Sie Versand- und Eingangsdatum beider Fassungen fest. Fragen Sie, welche Fassung sie mit dem Signaturprotokoll abgleichen möchte.',
+  ];
+  return isRepeatedClarification(receiverStep[language],previous)?pending[language]:isRepeatedClarification(nextStep[language],previous)?receiverStep[language]:nextStep[language];
  }
 
  const suffix=initial.key.split('.').at(-1),slot=state.topic?.slots.find(slot=>slot.key.split('.').at(-1)===suffix);
