@@ -192,6 +192,19 @@ export function remoteCancellationPreparation(question:string):string|null{
  return 'Mình chưa tìm thấy nguồn đã duyệt cho quy trình hủy này. Trước tiên, bạn có thể kiểm tra mục hủy trong điều khoản đặt dịch vụ và lưu xác nhận đặt dịch vụ. Sau đó, đối chiếu phần dịch vụ đã dùng và xem email hoặc tin nhắn có ghi nhận yêu cầu hủy hay chưa. Bạn hiện có xác nhận bằng văn bản từ bên cung cấp không?';
 }
 
+function electronicCopyChecklist(text:string,latest:string){
+ return /\b(?:ban sao|ban chup)\b[^.!?\n]*\bhop dong\b/.test(text)
+  &&/\b(?:ky dien tu|ky so)\b/.test(text)
+  &&/\b(?:buoc (?:nao can lam truoc|tiep theo|can xac minh|dau tien)|giay to (?:nao|gi) can doi chieu)\b/.test(latest)
+  &&!/\b(?:co quyen|bat buoc|buoc ho cap|khieu nai|tranh chap|tu choi)\b/.test(latest);
+}
+export function electronicCopyPreparation(question:string):string|null{
+ const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
+ const latest=normalized(state.text.split('\n').at(-1)||'');
+ if(state.topic?.id!=='contract'||!countryState(state.countryText).known||!electronicCopyChecklist(normalized(state.text),latest))return null;
+ return 'Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp về bản sao hợp đồng này. Trước tiên, bạn có thể tìm email xác nhận hoặc tài khoản trên nền tảng ký để kiểm tra còn tải được tệp đã ký hay không. Nếu không tải được, hãy ghi lại mã giao dịch hoặc ngày ký để hỏi bên đã gửi yêu cầu ký. Bạn vẫn truy cập được email hoặc tài khoản dùng để ký không?';
+}
+
 // Public document requirements can be looked up once the place is known.
 // Personal disputes and requests for a case determination still use intake.
 export function isPublicSourceLookup(question:string){
@@ -234,12 +247,7 @@ export function isPublicSourceLookup(question:string){
   &&!/\b(?:tu choi|khieu nai|tranh chap|danh gia ho so)\b/.test(scheduleRequest);
  if(workScheduleComparison&&countryState(state.countryText).known)return true;
  if(remoteCancellationChecklist(text,latest)&&countryState(state.countryText).known)return true;
- const electronicCopyChecklist=state.topic?.id==='contract'
-  &&/\b(?:ban sao|ban chup)\b[^.!?\n]*\bhop dong\b/.test(text)
-  &&/\b(?:ky dien tu|ky so)\b/.test(text)
-  &&/\b(?:buoc (?:nao can lam truoc|tiep theo|can xac minh|dau tien)|giay to (?:nao|gi) can doi chieu)\b/.test(latest)
-  &&!/\b(?:co quyen|bat buoc|buoc ho cap|khieu nai|tranh chap|tu choi)\b/.test(latest);
- if(electronicCopyChecklist&&countryState(state.countryText).known)return true;
+ if(state.topic?.id==='contract'&&electronicCopyChecklist(text,latest)&&countryState(state.countryText).known)return true;
  const birthRecordCorrection=/\b(?:bo sung|dinh chinh|cai chinh)\b[^.!?]*\b(?:giay khai sinh|ho tich)\b/.test(latest)
   &&/\b(?:quoc tich|thieu thong tin|khong ghi|ghi sai)\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap)\b/.test(latest);

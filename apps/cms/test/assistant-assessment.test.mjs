@@ -578,3 +578,13 @@ test('missing sources for a remote service cancellation checklist still allow fa
  assert.deepEqual(Array.from(state.replies[0].metadata.sources),[]);
  assert.equal(state.conversation.ai_enabled,true);
 });
+
+test('an electronic contract copy follow-up offers factual retrieval steps when approved sources are missing',async t=>{
+ const state=fixture(t,{body:'Bản chụp khá rõ nhưng tôi chưa lấy lại được bản gốc. Dữ kiện đó đổi bước nào cần làm trước?',previous:[{
+  role:'user',body:'Tôi cần kiểm tra quyền nhận bản sao hợp đồng vừa ký, ở Việt Nam. Hợp đồng ký điện tử. Cần kiểm tra gì trước?',metadata:{aiConsent:{version:CONSENT_VERSION}},
+ }]});
+ await state.run();
+ assert.equal(state.replies[0].metadata.kind,'clarify');
+ assert.match(state.replies[0].body,/nền tảng ký/);
+ assert.deepEqual(Array.from(state.replies[0].metadata.sources),[]);
+});

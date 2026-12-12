@@ -1,7 +1,7 @@
 import {conversationDocuments,readDocuments} from './documents';
 import {conversationTitle} from '../chat/conversation-title';
 import {answerHistory,questionWithHistory,groundedPreviousAnswer} from './conversation-context';
-import {MAX_CLARIFICATIONS,clarificationLanguage,contextualIntakeReply,nextClarification,clarificationHistory,intakeClarification,currentIntakeContext,clarificationText,isVagueIntakeReply,isBriefIntakeFollowup,acknowledgementText,unrepeatedClarification,isRepeatedClarification,isOpeningClarification,intakeUnavailableText,isPublicSourceLookup,rentalRepairPreparation,remoteCancellationPreparation} from './clarification';
+import {MAX_CLARIFICATIONS,clarificationLanguage,contextualIntakeReply,nextClarification,clarificationHistory,intakeClarification,currentIntakeContext,clarificationText,isVagueIntakeReply,isBriefIntakeFollowup,acknowledgementText,unrepeatedClarification,isRepeatedClarification,isOpeningClarification,intakeUnavailableText,isPublicSourceLookup,rentalRepairPreparation,remoteCancellationPreparation,electronicCopyPreparation} from './clarification';
 import type {Qualification} from '../chat/qualification';
 import {randomUUID} from 'node:crypto';
 import {pool,transaction} from '../shared/db';
@@ -156,20 +156,21 @@ export async function replyToMessage(actor:Actor,id:string,messageId:string|numb
   // Bounded operational codes only; no question, transcript or credentials in logs.
   const reasons:Record<string,string>={'Disabled':'disabled','Specialist required':'personal-case','Provider not connected':'provider-disabled','Provider quota':'provider-quota','Provider unavailable':'provider-unavailable','Outside approved coverage':'no-source','Insufficient evidence':'insufficient-evidence'};
   const missingEvidence=!documentMode&&error instanceof Error&&['Outside approved coverage','Insufficient evidence'].includes(error.message);
-  const cancellationPreparation=missingEvidence?remoteCancellationPreparation(questionWithHistory(work.intakeQuestion,work.context)):null;
+  const currentQuestion=questionWithHistory(work.intakeQuestion,work.context);
+  const practicalPreparation=missingEvidence?(remoteCancellationPreparation(currentQuestion)||electronicCopyPreparation(currentQuestion)):null;
   if(error instanceof Error&&error.message==='Provider quota'&&!documentMode){
    qualification='needs_details';rag=false;clarification=true;localClarification=true;clarificationKey='intake.unavailable';
    answer=clarificationLanguage(localQuestion)==='de'
     ?'Die Anfragen sind vorübergehend begrenzt. Bitte versuchen Sie es später in diesem Gespräch erneut oder bitten Sie um Unterstützung durch eine Fachkraft.'
     :'AI đang tạm giới hạn lượt xử lý. Bạn có thể thử lại sau trong cuộc trò chuyện này hoặc yêu cầu chuyên viên hỗ trợ.';
    console.info('Assistant retryable','provider-quota');
-  }else if(missingEvidence&&(declinesHumanContact(localQuestion)||cancellationPreparation&&!isRepeatedClarification(cancellationPreparation,work.previousQuestions))){
+  }else if(missingEvidence&&(declinesHumanContact(localQuestion)||practicalPreparation&&!isRepeatedClarification(practicalPreparation,work.previousQuestions))){
    qualification='needs_details';rag=false;clarification=true;localClarification=true;clarificationKey='intake.no-source';
    answer=clarificationLanguage(localQuestion)==='de'
     ?'Ich habe keine geprüfte Quelle gefunden, die diese Frage direkt beantwortet. Sie können hier weiterfragen.'
     :'Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp câu hỏi này. Bạn có thể hỏi tiếp tại đây.';
-   const repairPreparation=rentalRepairPreparation(questionWithHistory(work.intakeQuestion,work.context));
-   if(cancellationPreparation&&!isRepeatedClarification(cancellationPreparation,work.previousQuestions))answer=cancellationPreparation;
+   const repairPreparation=rentalRepairPreparation(currentQuestion);
+   if(practicalPreparation&&!isRepeatedClarification(practicalPreparation,work.previousQuestions))answer=practicalPreparation;
    else if(repairPreparation&&!isRepeatedClarification(repairPreparation,work.previousQuestions))answer=repairPreparation;
    console.info('Assistant retained without source',error instanceof Error?reasons[error.message]:'processing-error');
   }else if(unqualifiedAssessment&&!documentMode){
