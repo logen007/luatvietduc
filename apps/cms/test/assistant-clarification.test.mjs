@@ -430,3 +430,15 @@ test('refund intake uses the existing filing and change of residence', () => {
  const summary = unrepeatedClarification(fallback,[next,initial.text],opening+'\nTóm tắt bước đầu.');
  assert.match(summary,/cơ quan nào đang giữ hồ sơ/);
 });
+
+test('a workplace change sent by email asks for the new address and start date', () => {
+ const opening = 'Tôi cần xác minh hợp đồng bị thay đổi địa điểm làm việc, tại Đức. Chỉ có thông báo qua email.';
+ const initial = intakeClarification(opening);
+ assert.equal(initial.key, 'intake.workplace-change-email');
+ assert.match(initial.text, /nơi làm việc mới và ngày bắt đầu/);
+ const fallback = {key:'work.relationship',text:'Bạn hỏi với vai trò người lao động hay người sử dụng lao động?'};
+ const next = unrepeatedClarification(fallback,[initial.text],opening+'\nChưa có văn bản nào khác.');
+ assert.match(next,/đối chiếu với mục địa điểm làm việc trong hợp đồng/);
+ const summary = unrepeatedClarification(fallback,[next,initial.text],opening+'\nTóm tắt bước đầu.');
+ assert.match(summary,/xin bên gửi xác nhận địa điểm và ngày có hiệu lực/);
+});

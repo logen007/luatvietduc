@@ -50,6 +50,7 @@ const marriedSurnameChange=(text:string)=>/\bdoi ho sau ket hon\b/.test(text);
 const foreignMarriageRecording=(text:string)=>/\bghi nhan (?:viec )?ket hon o nuoc ngoai\b/.test(text);
 const refundOfficeAfterMove=(text:string)=>/\b(?:co quan|noi) tiep nhan ho so hoan thue\b/.test(text)&&/\b(?:doi|chuyen) noi cu tru\b/.test(text);
 const multipleWageStatements=(text:string)=>/\bchung tu\b/.test(text)&&/\btien cong\b/.test(text)&&/\bhai (?:to chuc|noi|ben) chi tra\b/.test(text);
+const workplaceChangeByEmail=(text:string)=>/\b(?:doi|thay doi) dia diem lam viec\b/.test(text)&&/\b(?:email|thu dien tu)\b/.test(text);
 function slotText(slot:Slot,question:string):Pair{
  const text=normalized(question);
  if(slot.key==='country'&&marriageRegistration.test(text))return registrationCountry;
@@ -436,6 +437,10 @@ export function intakeClarification(question:string,asked:readonly string[]=[],a
   'Trước hết, ghi lại nước cấp bằng, hạng bằng và ngày hết hạn. Bạn cần dùng bằng để lái xe, đổi sang bằng của nước nơi ở mới hay bổ sung hồ sơ đã nộp?',
   'Notieren Sie zuerst Ausstellungsland, Führerscheinklasse und Ablaufdatum. Möchten Sie damit fahren, ihn am neuen Wohnort umtauschen oder bereits eingereichte Unterlagen ergänzen?',
  ]);
+ if(workplaceChangeByEmail(text)&&!asked.includes('intake.workplace-change-email'))return prompt('intake.workplace-change-email',[
+  'Đối chiếu địa điểm trong hợp đồng với địa điểm ghi trong email. Email có nêu rõ nơi làm việc mới và ngày bắt đầu áp dụng không?',
+  'Vergleichen Sie den Arbeitsort im Vertrag mit der E-Mail. Nennt die E-Mail den neuen Arbeitsort und den Beginn der Änderung?',
+ ]);
  if(multipleWageStatements(text)&&!asked.includes('intake.multiple-wage-statements'))return prompt('intake.multiple-wage-statements',[
   'Đối chiếu kỳ trả tiền công, số tiền và khoản đã khấu trừ trên chứng từ của từng nơi chi trả. Bạn đã có giấy xác nhận khoản chi của cả hai nơi hay mới có chứng từ từ một nơi?',
   'Vergleichen Sie Abrechnungszeitraum, Vergütung und einbehaltene Beträge der beiden Zahlstellen. Haben Sie Nachweise von beiden oder nur von einer Stelle?',
@@ -730,6 +735,17 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   ['Bạn có thể cho biết tên kỳ thi hoặc lĩnh vực được kiểm tra không?','Wie heißt die Prüfung oder welches Fach wird geprüft?'],
  ]:[texts[suffix as DetailKind]||texts.situation,texts.goal];
  const language=german(question)?1:0;
+ if(initial.key!=='intake.workplace-change-email'&&suffix!=='workplace'&&workplaceChangeByEmail(text)){
+  const confirm:Pair=[
+   'Nếu email thiếu địa chỉ hoặc ngày áp dụng, hãy hỏi bên gửi xác nhận bằng văn bản. Nếu đã có yêu cầu bổ sung hồ sơ, đối chiếu yêu cầu đó với email và phần hợp đồng về nơi làm việc.',
+   'Fehlt die Adresse oder das Datum, bitten Sie den Absender um schriftliche Bestätigung. Gibt es eine Nachforderung, gleichen Sie diese mit der E-Mail und der Vertragsklausel zum Arbeitsort ab.',
+  ];
+  const followup:Pair=[
+   'Ghi lại ngày nhận email và ngày bắt đầu ghi trong thông báo. Nếu hai mốc khác nhau hoặc chưa ghi ngày bắt đầu, hãy hỏi bên gửi ngày nào được dùng để chuyển địa điểm.',
+   'Halten Sie den Eingang der E-Mail und den angekündigten Beginn fest. Sind die Daten unterschiedlich oder fehlt der Beginn, fragen Sie nach dem maßgeblichen Umzugstermin.',
+  ];
+  return summaryRequested?workplaceSummary[language]:history.includes(normalized(confirm[language]))?followup[language]:history.includes(normalized(workplaceSteps[language]))?confirm[language]:workplaceSteps[language];
+ }
  const workplaceGuidance=workplaceEmail?[workplaceSteps[language],workplaceSummary[language]].find(value=>!isRepeatedClarification(value,previous)):undefined;
  const candidates=[...(workplaceGuidance?[workplaceGuidance]:[]),initial.text,...(slot&&!cancellation&&!contractDocument?[slot.text,...(slot.retry?[slot.retry]:[])].map(pair=>pair[german(question)?1:0]):[]),...variants.map(pair=>pair[german(question)?1:0])];
  const unused=candidates.find(value=>!history.includes(normalized(value)));
