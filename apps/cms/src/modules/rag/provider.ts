@@ -76,6 +76,10 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
  const multiplePayers=/\b(?:hai|nhieu|tu hai) (?:to chuc|noi|don vi|nguon) chi tra\b/;
  const withholdingRecords=/\bchung tu (?:thue|khau tru|thu nhap)\b/;
  const requiresMultiplePayerRecords=multiplePayers.test(currentMatter)&&/\b(?:chung tu|khau tru thue)\b/.test(currentMatter);
+ const documentNumberChange=/\b(?:doi so|thay so|so (?:cu|moi))\b/;
+ const requiresOldCopyCheck=/\bban sao cu\b/.test(currentMatter)&&documentNumberChange.test(currentMatter);
+ const capitalContribution=/\b(?:phan (?:von )?gop|phan von gop|co phan|gesellschaftsanteil\w*)\b/;
+ const requiresCapitalContribution=/\b(?:di san|nachlass)\b/.test(currentMatter)&&capitalContribution.test(currentMatter);
  const witnesses=/\b(?:lam chung|nhan chung|zeug\w*)\b/;
  const wills=/\b(?:di chuc|testament\w*)\b/;
  const requiresWillWitness=witnesses.test(activeText)&&wills.test(activeText);
@@ -104,6 +108,8 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    &&(!requiresAuthorizationSignature||signatureAuthentication.test(text)&&authorizationDocument.test(text))
    &&(!requiresMediationAuthority||mediation.test(text)&&estateAuthority.test(text))
    &&(!requiresMultiplePayerRecords||multiplePayers.test(text)&&withholdingRecords.test(text))
+   &&(!requiresOldCopyCheck||documentNumberChange.test(text)&&/\b(?:ban sao|giay to)\b/.test(text))
+   &&(!requiresCapitalContribution||capitalContribution.test(text))
    &&(!requiresWillWitness||witnesses.test(text)&&wills.test(text))
    &&(!requiresEnrollmentRecord||enrollmentRecord.test(text))
    &&(!requiresEnrollmentExtract||birthExtract.test(text)&&enrollment.test(text))

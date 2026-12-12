@@ -664,3 +664,15 @@ test('a marriage record summary adds a next step when the previous reply already
  assert.match(first,/đối chiếu chỗ sai/);
  assert.match(next,/năm đăng ký.*họ tên cần đối chiếu/);
 });
+
+test('preparing an old copy for a pending filing preserves the changed number', () => {
+ const opening='Tôi cần dùng bản sao cũ khi giấy tờ gốc đã được thay số, ở Việt Nam. Hồ sơ đang trong quá trình xử lý.';
+ assert.equal(isPublicSourceLookup(opening),true);
+ assert.match(documentEvidencePreparation(opening+'\nTóm tắt giúp bước đầu tiên.'),/số mới.*thông báo đổi số.*nơi đang xử lý/);
+});
+
+test('a credit transfer question distinguishes course comparability from different grading scales', () => {
+ const opening='Tôi cần xác định việc chuyển tiếp tín chỉ giữa hai trường, ở Việt Nam. Hai trường sử dụng thang điểm khác nhau.';
+ assert.equal(isPublicSourceLookup(opening),true);
+ assert.match(documentEvidencePreparation(opening+'\nTóm tắt giúp bước đầu tiên.'),/học phần.*thang điểm.*trường nhận/);
+});

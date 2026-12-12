@@ -584,3 +584,27 @@ test('multi-payer withholding evidence must mention the records and multiple pay
  paragraphIndex=1;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });
+
+test('an old copy with a changed document number needs evidence about the number change',async t=>{
+ const question='Tôi cần dùng bản sao cũ khi giấy tờ gốc đã được thay số, ở Việt Nam.';
+ const general='Nơi tiếp nhận có thể yêu cầu bản sao hoặc bản chính để đối chiếu.';
+ const relevant='Đối chiếu số cũ và số mới trên giấy tờ với bản sao đã nộp.';
+ const source={...evidence[0],text:general+'\n\n'+relevant};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});
+
+test('documents for inherited company interests require evidence about the capital contribution',async t=>{
+ const question='Tôi cần xác minh giấy sở hữu khi di sản là phần góp vốn.';
+ const general='Trước khi chia di sản theo di chúc, cần xác định người thừa kế.';
+ const relevant='Đối chiếu giấy tờ thể hiện phần vốn góp thuộc di sản.';
+ const source={...evidence[0],text:general+'\n\n'+relevant};
+ let paragraphIndex=0;
+ t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=1;
+ assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
+});

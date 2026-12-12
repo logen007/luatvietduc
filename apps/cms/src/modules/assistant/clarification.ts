@@ -308,6 +308,12 @@ const scholarshipProgramChange=(text:string)=>/\bhoc bong\b/.test(text)
 const translationAndNotarizationComparison=(text:string)=>/\b(?:phan biet|so sanh)\b/.test(text)
  &&/\bcong chung (?:hop dong|giao dich)\b/.test(text)&&/\b(?:xac nhan|chung thuc) chu ky nguoi dich\b/.test(text);
 
+const oldCopyAfterRenumbering=(text:string)=>/\bban sao cu\b/.test(text)
+ &&/\bgiay to goc\b/.test(text)&&/\b(?:thay so|doi so)\b/.test(text);
+
+const creditTransferEvidence=(text:string)=>/\b(?:chuyen tiep|chuyen doi|cong nhan) tin chi\b/.test(text)
+ &&/\b(?:hai truong|thang diem)\b/.test(text);
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
@@ -326,6 +332,18 @@ export function documentEvidencePreparation(question:string):string|null{
   return followup
    ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
    :'Bạn có thể xác định cơ quan cấp và tệp điện tử gốc có chữ ký số. Hỏi nơi nhận họ muốn kiểm tra tệp gốc bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách chứng nhận cụ thể.';
+ }
+ if(creditTransferEvidence(text)&&(followup||creditTransferEvidence(latest)||/\b(?:tu kiem tra|hai buoc)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là lập danh sách học phần đã học, số tín chỉ và thang điểm. Còn cần hỏi trường nhận cách đối chiếu nội dung và quy đổi điểm. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách trường sẽ xử lý.';
+  if(/\bhai buoc\b/.test(latest))return 'Trước hết, đối chiếu học phần dự định chuyển với đề cương và số tín chỉ đã học. Sau đó hỏi trường nhận họ cần bảng điểm, mô tả học phần hay xác nhận thang điểm theo hình thức nào.';
+  if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể lập bảng đối chiếu theo từng học phần: tên môn, số tín chỉ, điểm và thang điểm tối đa. Đánh dấu những mục chưa có đề cương hoặc chưa rõ cách quy đổi để hỏi trường nhận.';
+  return 'Ghi lại tên môn, số tín chỉ, kết quả và thang điểm ở trường cũ. Hỏi trường nhận họ đối chiếu theo nội dung học phần hay theo quy định chuyển tín chỉ riêng. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của trường.';
+ }
+ if(oldCopyAfterRenumbering(text)&&(followup||oldCopyAfterRenumbering(latest)||/\b(?:ban chup|hai buoc)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu giấy tờ có số mới với bản sao đã nộp và thông báo đổi số nếu có. Còn cần hỏi nơi đang xử lý họ cần cập nhật giấy nào và bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản sao cũ còn dùng được cho hồ sơ này.';
+  if(/\bban chup\b/.test(latest))return 'Kiểm tra bản chụp thể hiện số cũ hay số mới. Giữ thông báo đổi số nếu có và hỏi nơi xử lý họ cần bản chụp nào để đối chiếu. Bạn không cần gửi số giấy tờ trong cuộc trò chuyện này.';
+  if(/\bhai buoc\b/.test(latest))return 'Trước hết, đối chiếu giấy có số mới với bản đã nộp để biết thông tin nào thay đổi. Sau đó hỏi nơi xử lý có cần thông báo đổi số, bản sao mới hoặc giấy khác để nối hai số hay không.';
+  return 'Ghi lại giấy đã nộp đang dùng số cũ hay số mới, ngày đổi số và loại xác nhận đổi số đang có. Hỏi đúng nơi đã nhận hồ sơ họ cần bổ sung bản nào để đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
  if(translationAndNotarizationComparison(text)&&(followup||translationAndNotarizationComparison(latest)||/\b(?:bao gia|ban dich|tu kiem tra|hai buoc)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là tách hai mục trong báo giá theo tài liệu được xử lý: hợp đồng và bản dịch. Còn cần hỏi bên lập báo giá họ sẽ thực hiện việc gì ở mỗi mục và nơi nhận có yêu cầu cả hai không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của hồ sơ này.';
@@ -448,7 +466,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text))&&documentEvidencePreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;
