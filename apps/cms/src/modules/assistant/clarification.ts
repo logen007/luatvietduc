@@ -647,8 +647,27 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\b(?:noi xu ly|truong hop vua noi|thong tin nao con can)\b/.test(latest))return 'Sau khi đã xác định nơi xử lý, còn cần biết bên nhận yêu cầu xác nhận từ tháng, năm nào đến tháng, năm nào. Ghi riêng các giai đoạn đã ở nước ngoài và giấy tờ hiện có cho từng giai đoạn để hỏi phần nào cần bổ sung.';
   return 'Đối chiếu từng giai đoạn cư trú với khoảng thời gian mà hồ sơ cần xác nhận. Nếu yêu cầu bổ sung chưa rõ, hỏi đúng đơn vị đã gửi yêu cầu để xác nhận mốc thời gian và giấy tờ cần đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
- if(incompleteCopyEvidence(text)&&/\b(?:ban sao|ban chup|ban goc|tom tat)\b/.test(latest)){
+ if(incompleteCopyEvidence(text)&&(followup||asksForCrossBorderSteps(latest)||/\b(?:ban sao|ban chup|ban goc|ban dich|phieu hen|uy quyen|noi mieng|xu ly truc tuyen|ho so cu|chua chuyen ho so|chua co huong dan|tu kiem tra)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là kiểm tra bản chụp có đủ nội dung ở cả hai mặt hay chưa. Còn cần xác minh khi nào có thể đối chiếu với bản gốc và nơi nhận yêu cầu dạng bản sao nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản chụp hiện có có thể dùng thay bản gốc trong trường hợp này.';
+  if(/\bhai buoc\b/.test(latest))return '1. Ghi rõ bản đang có thể hiện mặt nào và phần thông tin nào còn thiếu. 2. Hỏi nơi nhận họ cần bản sao đủ hai mặt hay cần xem bản gốc, rồi hỏi nơi cấp hoặc người giữ giấy cách lấy mặt còn thiếu.';
+  if(asksForCrossBorderSteps(latest))return 'Ở nơi cấp, hỏi cách lấy bản sao thể hiện đầy đủ hai mặt. Ở nơi nhận, hỏi họ cần xem mặt còn thiếu để đối chiếu mục nào và chấp nhận loại bản nào.';
+  if(/\bchua co huong dan\b/.test(latest))return 'Hỏi nơi nhận trước xem họ cần đối chiếu cả hai mặt hay chỉ các mục cụ thể trên giấy. Mô tả mặt bạn đang có và hỏi khi nào cần bổ sung mặt còn thiếu.';
+  if(/\bban chup\b/.test(latest))return /\b(?:kha ro|chua lay lai)\b/.test(latest)
+   ?'Bản chụp rõ giúp bạn đọc phần đã có. Kiểm tra mặt còn thiếu có trong ảnh khác không, rồi hỏi nơi nhận có thể đối chiếu trước hay phải chờ bản gốc.'
+   :'Kiểm tra bộ ảnh có đủ ảnh mặt trước và mặt sau hay chỉ chụp một mặt. Ghi lại phần thông tin còn thiếu trước khi hỏi nơi tiếp nhận.';
+  if(/\bban dich\b/.test(latest))return /\bhinh thuc\b/.test(latest)
+   ?'Có, hỏi họ chấp nhận hình thức dịch nào và có cần bản gốc hoặc bản sao đủ hai mặt kèm theo không. Làm rõ yêu cầu này trước khi gửi tài liệu đi dịch.'
+   :'Hỏi nơi nhận họ cần dịch cả hai mặt hay chỉ phần thông tin họ muốn đối chiếu. Cho họ biết hiện bản sao chỉ có một mặt.';
+  if(/\bphieu hen\b/.test(latest))return /\bkhong ghi\b/.test(latest)
+   ?'Có, hỏi đơn vị ghi trên phiếu cuộc hẹn để nộp bản sao hay để xem bản gốc. Nêu rõ bản hiện có chỉ một mặt để họ xác nhận cần mang thêm gì.'
+   :'Xem phiếu hẹn có nêu mục đích và giấy cần mang không. Nếu chỉ có ngày hẹn, dùng kênh liên hệ trên phiếu để hỏi có phải bổ sung mặt còn thiếu trước hẹn không.';
+  if(/\buy quyen\b/.test(latest))return /\b(?:mau uy quyen|chua ky)\b/.test(latest)
+   ?'Hỏi nơi nhận mẫu cho phép người thân xin bản sao, nộp hồ sơ hay nhận giấy, và ai phải ký. Nêu rõ mục tiêu là lấy hoặc nộp bản có đủ hai mặt.'
+   :'Ghi rõ người thân cần xin bản sao đủ hai mặt hay chỉ nộp giấy. Sau đó hỏi nơi nhận họ cần xác nhận việc làm thay như thế nào.';
+  if(/\bchua chuyen ho so\b/.test(latest))return 'Hỏi trước nơi xác nhận vẫn giữ hồ sơ, dùng ngày nộp ban đầu để tra. Hỏi họ cần bổ sung mặt còn thiếu vào hồ sơ hiện tại bằng cách nào.';
+  if(/\bho so cu\b/.test(latest))return 'Giữ biên nhận và bản sao đã nộp để xác định mặt nào đang có trong hồ sơ. Hỏi đơn vị đang giữ hồ sơ họ muốn bổ sung riêng mặt còn thiếu hay gửi lại bản đủ hai mặt.';
+  if(/\bxu ly truc tuyen\b/.test(latest))return 'Kiểm tra mục bổ sung trên cổng trực tuyến. Hỏi đơn vị gửi họ cần ảnh hai mặt trong một tệp hay có cách nộp khác, rồi lưu phản hồi cùng hồ sơ.';
+  if(/\bnoi mieng\b/.test(latest))return 'Ghi lại họ yêu cầu mặt nào và thông tin cần kiểm tra. Nếu chưa có thông báo bằng văn bản, hỏi đơn vị xử lý xác nhận cách nộp bản đủ mặt trước khi gửi.';
   return 'Đối chiếu nội dung ở cả hai mặt để xác định bản sao đang thiếu gì. Nếu chỉ còn bản chụp, hỏi nơi nhận họ cần bản sao đủ hai mặt hay cần đối chiếu bản gốc. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản chụp hiện có đáp ứng yêu cầu của nơi nhận.';
  }
  if(addressHistoryEvidence(text)&&(addressHistoryEvidence(latest)||followup||/\b(?:ban dich|yeu cau bo sung|buoc tiep theo|tu kiem tra)\b/.test(latest))){
@@ -1353,6 +1372,24 @@ export function rentalRepairPreparation(question:string):string|null{
  if(/\b(?:thong tin|du kien) nao (?:con )?can lam ro\b/.test(latest))return 'Cần làm rõ thiết bị nào bị hỏng, dấu hiệu cụ thể và thiết bị có hoạt động sau lần bảo trì hay không. Nếu có hợp đồng thuê hoặc thông báo bảo trì, kiểm tra giấy nào ghi đầu mối báo sự cố.';
  if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự ghi thiết bị nào hỏng, lần cuối còn hoạt động, thời điểm bảo trì và dấu hiệu khi phát hiện. Đối chiếu các mốc với thông báo bảo trì và mục báo sự cố trong hợp đồng, không cần gửi ảnh giấy tờ.';
  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Nếu có, đặt hợp đồng thuê, biên bản bàn giao và thông báo bảo trì cạnh nhau. Tìm mục ghi tên thiết bị, ngày đã bảo trì và đầu mối nhận báo hỏng.';
+ if(/\bchua chuyen ho so\b/.test(latest))return 'Hỏi trước đơn vị xác nhận họ vẫn giữ hồ sơ. Nêu ngày nộp ban đầu và hỏi họ cần thêm thông báo bảo trì, mô tả thiết bị hỏng hay tài liệu khác trước khi chuyển.';
+ if(/\bho so cu\b/.test(latest))return 'Giữ biên nhận hồ sơ cũ và tin nhắn báo hỏng đã gửi. Ghi ngày nộp cùng thời điểm thiết bị hỏng để hỏi đơn vị đang xử lý họ còn cần đối chiếu gì.';
+ if(/\bban chup\b/.test(latest))return /\b(?:kha ro|chua lay lai)\b/.test(latest)
+  ?'Dùng bản chụp rõ để tìm phần ghi tên thiết bị, ngày bảo trì hoặc đầu mối báo hỏng. Hỏi nơi nhận họ có cần bản gốc để đối chiếu và có thể dùng bản chụp trong lúc chờ không.'
+  :'Xem bản chụp có đủ trang và đọc được mục báo hỏng hoặc thông tin bảo trì hay không. Ghi lại mục còn thiếu để hỏi người đang giữ bản gốc.';
+ if(/\bxu ly truc tuyen\b/.test(latest))return 'Mở thông báo bổ sung trong hồ sơ trực tuyến. Hỏi đơn vị gửi họ cần đối chiếu việc báo hỏng hay lần bảo trì và họ muốn nhận tài liệu nào qua kênh đó.';
+ if(/\bnoi mieng\b/.test(latest))return 'Ghi lại yêu cầu đã được báo. Qua kênh đang xử lý, hỏi họ xác nhận bằng văn bản cần giấy nào về thiết bị hỏng hoặc lần bảo trì.';
+ if(asksForCrossBorderSteps(latest))return 'Ở nơi lập giấy, hỏi ai lưu thông báo hoặc biên bản bảo trì và có thể xác nhận ngày làm việc không. Ở nơi nhận, hỏi họ cần đối chiếu thông tin nào trong giấy đó và muốn nhận bản nào.';
+ if(/\bchua co huong dan\b/.test(latest))return 'Hỏi nơi nhận họ cần xác minh thời điểm báo hỏng, lần bảo trì hay việc bàn giao thiết bị. Mô tả giấy đang có trước khi yêu cầu bên lập giấy bổ sung.';
+ if(/\bban dich\b/.test(latest))return /\b(?:hinh thuc|de doc noi dung)\b/.test(latest)
+  ?'Có, hãy hỏi nơi nhận họ chỉ cần bản dịch để đọc hay có yêu cầu về hình thức và người dịch. Xác nhận họ cần dịch mục nào và có muốn xem giấy gốc kèm theo không.'
+  :'Hỏi nơi nhận họ cần dịch hợp đồng, thông báo bảo trì hay biên bản báo hỏng. Ghi rõ phần cần dịch và giấy gốc nào phải nộp cùng, nếu họ có yêu cầu.';
+ if(/\bphieu hen\b/.test(latest))return /\bkhong ghi\b/.test(latest)
+  ?'Có, hãy hỏi đơn vị trên phiếu cuộc hẹn để tiếp nhận báo hỏng hay để đối chiếu tài liệu đã nộp. Hỏi họ muốn xem gì liên quan đến thiết bị và lần bảo trì.'
+  :'Kiểm tra phiếu hẹn ghi tên nơi xử lý, ngày hẹn và nội dung gì. Nếu chỉ có ngày, hỏi qua thông tin liên hệ trên phiếu cần chuẩn bị giấy nào về thiết bị bị hỏng.';
+ if(/\buy quyen\b/.test(latest))return /\b(?:mau uy quyen|chua ky)\b/.test(latest)
+  ?'Hỏi nơi nhận mẫu đó cho phép người thân chỉ gửi báo hỏng hay cả hẹn kiểm tra và nhận phản hồi. Xác minh ai cần ký, rồi dùng đúng kênh mà nơi nhận yêu cầu.'
+  :'Ghi rõ người thân cần giúp báo hỏng, gửi tài liệu hay sắp xếp lịch kiểm tra. Hỏi nơi nhận họ cần xác nhận việc người thân làm thay ở bước nào.';
  return 'Mình chưa tìm thấy nguồn đã duyệt về quy trình báo hỏng này. Để chuẩn bị, bạn có thể ghi lại tên thiết bị, dấu hiệu và thời điểm phát hiện hỏng, rồi đối chiếu với mục báo sự cố trong hợp đồng thuê và thông báo bảo trì nếu có. Thiết bị nào đang bị hỏng?';
 }
 
