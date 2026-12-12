@@ -237,9 +237,12 @@ export function workSchedulePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
  if(state.topic?.id!=='work'||!countryState(state.countryText).known
-  ||!isWorkScheduleComparison(text)||!isChecklistFollowup(latest))return null;
+  ||!isWorkScheduleComparison(text)||(!isWorkScheduleComparison(latest)&&!isChecklistFollowup(latest)&&!/\b(?:tu kiem tra|hai buoc)\b/.test(latest)))return null;
  if(/\btom tat (?:giup )?buoc dau tien\b/.test(latest))
   return 'Bước đầu là so lịch ca cũ và mới với thời giờ ghi trong hợp đồng. Dữ kiện còn thiếu là lịch mới đổi khung giờ hay cũng đổi tổng số giờ làm mỗi tuần. Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp cho việc phân biệt này.';
+ if(/\bhai buoc\b/.test(latest))return '1. So lịch cũ với lịch mới để ghi lại giờ bắt đầu, giờ kết thúc và tổng giờ mỗi tuần. 2. Đối chiếu sự thay đổi đó với mục thời giờ làm việc trong hợp đồng hoặc phụ lục và lưu tin nhắn thông báo.';
+ if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể tự ghi số giờ từng ca và tổng giờ làm của mỗi tuần trước và sau khi đổi lịch. Chỉ cần mô tả phần nào đổi, không cần gửi ảnh hợp đồng hay tin nhắn.';
+ if(isWorkScheduleComparison(latest)&&!/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Trước hết, kiểm tra tin nhắn báo ca mới ghi ngày bắt đầu áp dụng và khung giờ nào. Sau đó xem lịch mới có đổi tổng số giờ đã ghi trong hợp đồng hay chỉ đổi thời điểm làm. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách áp dụng cho trường hợp cụ thể.';
  return 'Mình chưa tìm thấy nguồn đã duyệt trả lời trực tiếp. Bạn có thể đối chiếu giờ bắt đầu, giờ kết thúc và tổng số giờ mỗi tuần trong lịch cũ và lịch mới với mục thời giờ làm việc trong hợp đồng hoặc phụ lục. Thông báo mới chỉ đổi khung giờ của ca hay còn đổi tổng số giờ làm việc?';
 }
 
@@ -252,8 +255,11 @@ export function residenceNameChangePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
  if(state.topic?.id!=='residence'||!countryState(state.countryText).known
-  ||(!isChecklistFollowup(latest)&&!/\bhai buoc can xac minh\b/.test(latest)&&!residenceReplacement(latest,text))||!residenceReplacement(text,text)||!/\b(?:doi ten|doi ho ten)\b/.test(text))return null;
- if(/\b(?:hai buoc|theo thu tu|tom tat)\b/.test(latest)){
+  ||(!isChecklistFollowup(latest)&&!/\b(?:hai buoc can xac minh|tu kiem tra)\b/.test(latest)&&!residenceReplacement(latest,text))||!residenceReplacement(text,text)||!/\b(?:doi ten|doi ho ten)\b/.test(text))return null;
+ if(/\btom tat\b/.test(latest))return 'Bước đầu là xem quyết định đổi tên ghi đầy đủ tên cũ và tên mới hay chưa. Còn cần xác minh giấy cư trú và hộ chiếu đang ghi tên nào, rồi hỏi nơi xử lý cần cập nhật giấy nào trước. Mình chưa tìm thấy nguồn đã duyệt xác nhận thứ tự cụ thể.';
+ if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự so cách ghi họ tên và ngày sinh trên quyết định đổi tên, hộ chiếu và giấy cư trú. Ghi riêng giấy nào còn tên cũ, không cần gửi ảnh hoặc số giấy tờ khi mô tả.';
+ if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Trước hết, đối chiếu họ tên trên quyết định đổi tên, hộ chiếu hiện tại và giấy tờ cư trú. Kiểm tra giấy nào ghi cả hai tên và giấy nào mới chỉ ghi tên cũ.';
+ if(/\b(?:hai buoc|theo thu tu)\b/.test(latest)){
   return 'Đối chiếu tên trên quyết định đổi tên với hộ chiếu và giấy cư trú hiện tại. Sau đó hỏi nơi tiếp nhận họ cần giấy nào được cập nhật trước hoặc có thể đối chiếu qua quyết định đổi tên. Mình chưa tìm thấy nguồn đã duyệt xác nhận thứ tự cho trường hợp này.';
  }
  return 'Mình chưa tìm thấy nguồn đã duyệt cho thứ tự cập nhật giấy tờ trong trường hợp này. Để chuẩn bị, bạn có thể đối chiếu họ tên trên quyết định đổi tên, hộ chiếu hiện tại và giấy tờ cư trú. Hãy ghi lại giấy tờ nào còn tên cũ để hỏi nơi tiếp nhận cần cập nhật giấy tờ nào trước.';
@@ -263,11 +269,13 @@ export function damagedResidenceDocumentPreparation(question:string):string|null
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
  if(state.topic?.id!=='residence'||!countryState(state.countryText).known||!residenceReplacement(text,text)
-  ||!/\bbi hong\b/.test(text)||(!isChecklistFollowup(latest)&&!/\bhai buoc can xac minh\b/.test(latest)&&!residenceReplacement(latest,text)))return null;
+  ||!/\bbi hong\b/.test(text)||(!isChecklistFollowup(latest)&&!/\b(?:hai buoc can xac minh|tu kiem tra)\b/.test(latest)&&!residenceReplacement(latest,text)))return null;
  if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi loại giấy cư trú, cơ quan cấp và những mục còn đọc được như ngày hết hạn. Còn cần xác minh nơi tiếp nhận có cần xem giấy hỏng hoặc đối chiếu giấy khác. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách hồ sơ cấp lại trong trường hợp này.';
  if(/\b(?:hai buoc|theo thu tu)\b/.test(latest)){
   return 'Trước hết, xác định loại giấy cư trú và các mục còn đọc được. Sau đó hỏi nơi tiếp nhận họ cần xem giấy hỏng hay cần giấy khác để đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cấp lại cho trường hợp này.';
  }
+ if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự ghi phần nào còn nhìn rõ, chẳng hạn ảnh, ngày hết hạn hoặc tên cơ quan cấp, và phần nào đã hỏng. Nếu hỏi tiếp, chỉ cần mô tả những mục đó, không cần gửi ảnh hoặc số giấy tờ.';
+ if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đối chiếu giấy cư trú bị hỏng với giấy tờ tùy thân đang dùng và bản sao của giấy cư trú nếu có. Ghi riêng mục nào còn đọc được để hỏi nơi nhận họ cần xem giấy nào khi xử lý.';
  return 'Bạn có thể ghi lại loại giấy, cơ quan cấp và các mục còn đọc được như ngày hết hạn. Giữ giấy hỏng để hỏi nơi tiếp nhận cách đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ cần nộp.';
 }
 
@@ -689,13 +697,15 @@ function proxyTaxChecklist(text:string){
 export function proxyTaxPreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
- if(!proxyTaxChecklist(text)||(!proxyTaxChecklist(latest)&&!isChecklistFollowup(latest)))return null;
+ if(!proxyTaxChecklist(text)||(!proxyTaxChecklist(latest)&&!isChecklistFollowup(latest)&&!/\btu kiem tra\b/.test(latest)))return null;
  if(/\btom tat\b/.test(latest)){
   return 'Bước đầu là xác định loại hồ sơ và việc bạn sẽ làm thay. Cần hỏi nơi tiếp nhận họ yêu cầu giấy ủy quyền hoặc giấy tờ đối chiếu nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ cho trường hợp này.';
  }
  if(/\b(?:hai buoc|theo thu tu|quay lai)\b/.test(latest)){
   return 'Bước một, ghi rõ bạn sẽ ký hay chỉ nộp hồ sơ thay, cùng loại hồ sơ và kỳ thuế. Bước hai, hỏi nơi tiếp nhận cách họ xác minh ủy quyền khi người nộp thuế ở nước ngoài. Mình chưa tìm thấy nguồn đã duyệt để khẳng định cần giấy tờ cụ thể nào.';
  }
+ if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể tự ghi loại hồ sơ, kỳ thuế, ai đã ký và người nộp thay sẽ thực hiện việc nào. Nếu có giấy ủy quyền, xem phạm vi công việc ghi trên đó nhưng không cần gửi ảnh hoặc mã số thuế.';
+ if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'So loại hồ sơ và kỳ thuế trên tờ khai với phần công việc ghi trong giấy ủy quyền nếu có. Kiểm tra giấy đó đề cập ký tờ khai hay chỉ nộp hồ sơ, rồi hỏi nơi nhận họ cần thêm thông tin nào để đối chiếu.';
  return 'Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ. Để tự kiểm tra, bạn có thể ghi lại loại hồ sơ, kỳ thuế và ai sẽ ký hoặc nộp thay. Hỏi nơi tiếp nhận họ cần xác minh việc ủy quyền bằng giấy tờ nào. Bạn không cần gửi ảnh giấy tờ cá nhân tại đây.';
 }
 
@@ -718,8 +728,7 @@ export function isPublicSourceLookup(question:string){
   &&/\b(?:thue goc|bien nhan nop tien)\b/.test(latest)
   &&!/\b(?:tu choi|khieu nai|tranh chap|tinh (?:giup|minh)|so thue (?:phai|can) nop)\b/.test(latest);
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
- const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
- if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
+ if(countryState(state.countryText).known&&proxyTaxPreparation(question))return true;
  if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||travelReimbursementEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||invoiceAdjustmentEvidence(text)||taxPenaltyReceiptEvidence(text)||parentChildRecordEvidence(text)||foreignDivorceRecordEvidence(text)||absentHeirEvidence(text)||inheritedEquityDocuments(text)||signedElectronicDocument(text)||birthRecordNationality(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||inheritanceNameChange(text)||willWitnessAndRepresentation(text)||travelInsuranceDates(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  if(countryState(state.countryText).known&&rentalRepairPreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
@@ -738,8 +747,7 @@ export function isPublicSourceLookup(question:string){
   &&!/\b(?:tu choi|khieu nai|tranh chap|ket luan vu viec)\b/.test(latest);
  if(absentHeirChecklist&&countryState(state.countryText).known)return true;
  const checklistFollowup=isChecklistFollowup(latest);
- const scheduleRequest=checklistFollowup&&state.topic?.id==='work'?text:latest;
- if(isWorkScheduleComparison(scheduleRequest)&&countryState(state.countryText).known)return true;
+ if(countryState(state.countryText).known&&(isWorkScheduleComparison(latest)||workSchedulePreparation(question)))return true;
  if(remoteCancellationChecklist(text,latest)&&countryState(state.countryText).known)return true;
  if(state.topic?.id==='contract'&&electronicCopyChecklist(text,latest)&&countryState(state.countryText).known)return true;
  const birthRecordFollowup=checklistFollowup||/\b(?:thong tin (?:nao|gi) con can lam ro|buoc can xac minh)\b/.test(latest);
