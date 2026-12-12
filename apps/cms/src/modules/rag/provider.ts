@@ -91,7 +91,9 @@ export async function selectPassages(question:string,evidence:Evidence[],connect
    &&(!requiresEnrollmentRecord||enrollmentRecord.test(text))
    &&(!requiresEnrollmentExtract||birthExtract.test(text)&&enrollment.test(text))
    &&(!requiresWorkingSchedule||workingSchedule.test(text))
-   &&(!proxyFiling.test(currentMatter)||filingAuthority.test(text.replace(/\bvan ban uy quyen[^\n]*\bto chuc chi\s+tra thu nhap\b/g,'')));
+   &&(!proxyFiling.test(currentMatter)||filingAuthority.test(text
+    .replace(/\bto chuc chi\s+tra thu nhap\s+(?:dang ky|nop)\b[^.!?]*/g,'')
+    .replace(/\bvan ban uy quyen[^\n]*\bto chuc chi\s+tra thu nhap\b/g,'')));
  };
  if(!coversRequest(evidence.map(source=>source.text).join('\n')))return {kind:'handoff'};
  if(certificate.test(inquiry))evidence=evidence.filter(source=>certificate.test(normalizeQuestion(source.text)));

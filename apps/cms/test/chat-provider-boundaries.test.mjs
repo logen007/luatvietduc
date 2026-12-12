@@ -525,11 +525,14 @@ test('comparisons of notarization and translator signatures need both services i
 test('proxy filing follow-ups reject payroll-only authorization rows',async t=>{
  const question='Hội thoại trước:\nTôi cần xác định giấy tờ khi nộp hồ sơ thuế thay người khác, ở Việt Nam.\nCâu hỏi tiếp: Tóm tắt giúp bước đầu tiên.';
  const payroll='3 Văn bản ủy quyền mẫu số 41/UQ-ĐKT (đăng ký qua tổ chức chi\n trả thu nhập).';
+ const employer='Tổ chức chi trả thu nhập đăng ký thuế thay cho bạn trên cơ sở văn bản ủy quyền theo mẫu.';
  const representative='Người đại diện cần đối chiếu giấy ủy quyền với thủ tục của cơ quan tiếp nhận.';
- const source={...evidence[0],text:payroll+'\n\n'+representative};
+ const source={...evidence[0],text:payroll+'\n\n'+employer+'\n\n'+representative};
  let paragraphIndex=0;
  t.mock.method(globalThis,'fetch',async()=>Response.json(generated({kind:'answer',passages:[{key:source.key,paragraphIndex}]})));
  assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
  paragraphIndex=1;
+ assert.deepEqual(await selectPassages(question,[source],connection,700),{kind:'handoff'});
+ paragraphIndex=2;
  assert.equal((await selectPassages(question,[source],connection,700)).kind,'answer');
 });

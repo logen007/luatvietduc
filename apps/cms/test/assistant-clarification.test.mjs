@@ -614,3 +614,11 @@ test('a hosted address follow-up uses the appointment rather than repeating prog
  assert.match(documentEvidencePreparation(followup),/phiếu hẹn.*xác nhận nào từ người cho ở nhờ/);
  assert.match(documentEvidencePreparation(followup+'\nTóm tắt giúp bước đầu tiên.'),/đơn vị tiếp nhận, ngày hẹn/);
 });
+
+test('marriage record copy preparation distinguishes finding the record from translating it', () => {
+ const opening='Tôi cần xin cấp lại bản sao giấy đăng ký kết hôn, do cơ quan Việt Nam cấp để dùng tại Đức. Còn nhớ năm đăng ký nhưng không nhớ số.';
+ assert.match(documentEvidencePreparation(opening),/năm và nơi đăng ký.*không nhớ số/);
+ const translation=opening+'\nCơ quan nhận mới nói cần bản dịch.';
+ assert.equal(isPublicSourceLookup(translation),true);
+ assert.match(documentEvidencePreparation(translation),/Hỏi nơi nhận.*hình thức bản dịch/);
+});
