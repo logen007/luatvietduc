@@ -285,6 +285,9 @@ const incomeEvidenceAfterFiling=(text:string)=>/\b(?:bo sung|phat hien)\b/.test(
 const translationAppendixEvidence=(text:string)=>/\b(?:phu luc ban dich|phu luc cua ban dich)\b/.test(text)
  &&/\b(?:dinh lai|dinh kem|cap sau)\b/.test(text);
 
+const enrollmentIdentityEvidence=(text:string)=>/\bho so (?:nhap hoc|nhap truong)\b/.test(text)
+ &&/\b(?:doi thong tin ca nhan|sua (?:ho )?ten|ten moi)\b/.test(text);
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
@@ -303,6 +306,10 @@ export function documentEvidencePreparation(question:string):string|null{
   return followup
    ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
    :'Bạn có thể xác định cơ quan cấp và tệp điện tử gốc có chữ ký số. Hỏi nơi nhận họ muốn kiểm tra tệp gốc bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách chứng nhận cụ thể.';
+ }
+ if(enrollmentIdentityEvidence(text)&&(followup||enrollmentIdentityEvidence(latest)||/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là so thông tin trong hồ sơ nhập học đã nộp với giấy tờ đang ghi tên mới. Hỏi đơn vị tuyển sinh họ cần cập nhật mục nào và cần chứng từ nào để nối thông tin cũ với thông tin mới. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+  return 'Đối chiếu cách ghi họ tên trong hồ sơ đã nộp với giấy tờ đang ghi tên mới. Nếu có mã hồ sơ hoặc thông báo tiếp nhận, dùng thông tin đó để hỏi đơn vị tuyển sinh cần sửa mục nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cần nộp.';
  }
  if(translationAppendixEvidence(text)&&(followup||translationAppendixEvidence(latest)||/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu mã tài liệu, ngày cấp và số trang để xác định phụ lục đi cùng bản dịch nào. Còn cần xác minh nơi tiếp nhận yêu cầu nộp riêng hay nộp lại nguyên bộ. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách đính phụ lục trong hồ sơ này.';
@@ -388,7 +395,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text))&&documentEvidencePreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;

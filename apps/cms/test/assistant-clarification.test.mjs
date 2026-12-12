@@ -572,3 +572,10 @@ test('country uncertainty gets help identifying the receiving jurisdiction', () 
  assert.notEqual(intakeClarification(followup,[help.key])?.key,help.key);
  assert.notEqual(intakeClarification(followup+'\nNơi xử lý là Việt Nam.')?.key,help.key);
 });
+
+test('an enrollment identity correction stays scoped to the submitted application', () => {
+ const opening = 'Tôi cần đổi thông tin cá nhân trên hồ sơ nhập học, ở Việt Nam. Tên mới đã có trên hộ chiếu.';
+ assert.equal(isPublicSourceLookup(opening),true);
+ assert.match(documentEvidencePreparation(opening+'\nTóm tắt giúp bước đầu tiên.'),/đã nộp.*giấy tờ đang ghi tên mới.*đơn vị tuyển sinh/);
+ assert.equal(documentEvidencePreparation(opening+'\nTôi muốn khiếu nại.'),null);
+});
