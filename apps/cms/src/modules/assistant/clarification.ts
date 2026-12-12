@@ -435,9 +435,12 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bhai buoc\b/.test(latest))return 'Trước hết, xác minh loại giấy đang có với nơi đã cấp. Sau đó hỏi cơ sở nhập học họ cần kiểm tra bản do cơ quan cấp, bản gốc hay bản dịch kèm theo. Mình chưa tìm thấy nguồn đã duyệt xác nhận loại giấy họ chấp nhận.';
   return 'Ghi lại bạn đang có bản trích lục hay bản chụp và giấy nào còn thiếu. Hỏi cơ sở nhập học họ cần bản chính để đối chiếu hay chấp nhận loại giấy đang có. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cụ thể.';
  }
- if(marriageRecordCopyEvidence(text)&&(followup||marriageRecordCopyEvidence(latest)||/\bban dich\b/.test(latest))){
+ if(marriageRecordCopyEvidence(text)&&(followup||marriageRecordCopyEvidence(latest)||/\b(?:ban dich|tu kiem tra)\b/.test(latest))){
   if(/\bban dich\b/.test(latest))return 'Hỏi nơi nhận cần dịch bản sao nào, chấp nhận hình thức bản dịch nào và có cần nộp kèm giấy dùng để dịch không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể của nơi nhận.';
   if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi lại năm và nơi đăng ký kết hôn. Còn cần xác minh nơi giữ thông tin đăng ký có thể tra theo dữ kiện nào và nơi nhận hồ sơ yêu cầu loại bản sao nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận thủ tục cụ thể.';
+  if(/\bhai buoc\b/.test(latest))return '1. Tìm năm và nơi đăng ký trên giấy tờ đang có. 2. Hỏi đơn vị lưu đăng ký họ có thể tra theo những dữ kiện đó hay cần thêm thông tin khi bạn không nhớ số giấy.';
+  if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự kiểm tra năm đăng ký, tên cơ quan ghi trên giấy tờ cũ và xem có ghi số đăng ký ở phần đầu hoặc cuối tài liệu không. Nếu hỏi tiếp ở đây, chỉ cần mô tả mục nào bạn đã tìm được, không cần gửi ảnh.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Nếu có, đối chiếu bản chụp giấy đăng ký cũ, giấy hẹn hoặc hồ sơ từng nộp có ghi năm và nơi đăng ký. Ghi riêng những mục còn thiếu để hỏi đơn vị lưu đăng ký họ có thể tra theo thông tin nào.';
   return 'Ghi lại năm và nơi đăng ký kết hôn. Hỏi đơn vị lưu thông tin đăng ký họ có thể đối chiếu bằng các dữ kiện nào khi bạn không nhớ số giấy. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
  }
  if(willWitnessAndRepresentation(text)&&(followup||/\buy quyen\b/.test(latest))){
@@ -558,9 +561,13 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đối chiếu đơn nghỉ với bảng theo dõi ngày phép và mục về chuyển phép trong nội quy hoặc hướng dẫn của đơn vị nếu có. Kiểm tra các giấy này có ghi cùng năm tính phép và cùng số ngày còn lại hay không.';
   return 'Trước hết, kiểm tra năm tính phép, số dư và trạng thái duyệt trên đơn nghỉ. Xem hướng dẫn của đơn vị có đề cập chuyển ngày phép sang năm sau hay không. Mình chưa tìm thấy nguồn đã duyệt xác nhận điều kiện cụ thể.';
  }
- if(incomeEvidenceAfterFiling(text)&&(followup||/\b(?:chung tu thu nhap|noi xu ly|truong hop vua noi|thong tin nao con can|phieu hen)\b/.test(latest))){
+ if(incomeEvidenceAfterFiling(text)&&(followup||/\b(?:chung tu thu nhap|noi xu ly|truong hop vua noi|thong tin nao con can|phieu hen|tu kiem tra)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu năm ghi trên chứng từ với năm của hồ sơ đã quyết toán. Còn cần làm rõ loại thu nhập, nơi phát sinh và cơ quan đang xử lý hồ sơ. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách xử lý cụ thể.';
-  if(/\bhai buoc\b/.test(latest))return '1. Đối chiếu năm trên chứng từ thu nhập với năm ghi trên hồ sơ đã quyết toán. 2. Dùng thông tin liên hệ trên phiếu hẹn để hỏi đơn vị tiếp nhận cuộc hẹn liên quan đến hồ sơ năm nào và họ cần xem chứng từ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận thủ tục cụ thể.';
+  if(/\bhai buoc\b/.test(latest))return /\bphieu hen\b/.test(text)
+   ?'1. Đối chiếu năm trên chứng từ thu nhập với năm ghi trên hồ sơ đã quyết toán. 2. Dùng thông tin liên hệ trên phiếu hẹn để hỏi đơn vị tiếp nhận cuộc hẹn liên quan đến hồ sơ năm nào và họ cần xem chứng từ nào.'
+   :'1. Đối chiếu năm trên chứng từ mới với năm ghi trên hồ sơ đã quyết toán. 2. Hỏi đơn vị đang xử lý cần đối chiếu chứng từ với hồ sơ năm nào và qua kênh nào.';
+  if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự ghi năm trên chứng từ, kỳ quyết toán, loại thu nhập và ngày nhận chứng từ. Đánh dấu khoản có năm khác để hỏi tiếp, không cần gửi ảnh hay mã số thuế.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đặt chứng từ thu nhập mới cạnh hồ sơ quyết toán đã nộp và xác nhận nộp hồ sơ nếu có. So năm, đơn vị trả thu nhập và loại khoản chi trên hai bộ giấy.';
   if(/\bphieu hen\b/.test(latest)){
    if(/\bkhong ghi\b/.test(latest))return 'Có, bạn nên hỏi đơn vị tiếp nhận xác nhận mục đích cuộc hẹn, năm của hồ sơ họ đang xử lý và chứng từ cần mang theo. Bạn có thể mô tả việc chứng từ ghi một năm khác mà không gửi mã hồ sơ hay giấy tờ cá nhân tại đây.';
    return 'Trên phiếu hẹn điện tử, kiểm tra tên đơn vị tiếp nhận, ngày hẹn và nội dung cuộc hẹn nếu có. Đối chiếu xem phiếu ghi năm của hồ sơ đã quyết toán hay chỉ ghi ngày hẹn. Nếu chưa rõ, dùng kênh liên hệ trên phiếu để hỏi họ muốn kiểm tra hồ sơ của năm nào.';
