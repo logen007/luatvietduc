@@ -280,6 +280,9 @@ const maritalStatusPeriod=(text:string)=>/\b(?:xac nhan|chung nhan) tinh trang h
   &&/\b(?:giai doan|thoi gian|tung o nuoc ngoai)\b/.test(text)
   &&!/\b(?:khieu nai|tranh chap|tu choi cap|ket luan vu viec)\b/.test(text);
 
+const projectCompensationEvidence=(text:string)=>/\bke khai\b/.test(text)
+ &&/\bthu lao (?:theo )?(?:tung )?du an\b/.test(text);
+
 const assetDocumentHandover=(text:string)=>/\bbien nhan giao giay to tai san\b/.test(text)
  &&/\b(?:ban chinh|ban goc)\b/.test(text);
 
@@ -417,6 +420,13 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu mã tài liệu, ngày cấp và số trang để xác định phụ lục đi cùng bản dịch nào. Còn cần xác minh nơi tiếp nhận yêu cầu nộp riêng hay nộp lại nguyên bộ. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách đính phụ lục trong hồ sơ này.';
   return 'So ngày cấp, mã tài liệu và số trang trên bản dịch với phụ lục. Kiểm tra xem phụ lục có ghi rõ nó bổ sung cho bản nào, rồi hỏi nơi nhận cần nộp riêng hay nộp lại nguyên bộ. Bạn có thể tự đối chiếu các mục này mà không cần gửi ảnh. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách nộp cụ thể.';
  }
+ if(projectCompensationEvidence(text)&&(followup||projectCompensationEvidence(latest)||/\btu kiem tra\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu công việc ghi trong hợp đồng với chứng từ thanh toán. Còn cần làm rõ người trả, thời điểm trả và khoản thuế đã khấu trừ nếu có. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách kê khai cho trường hợp cụ thể này.';
+  if(/\bhai buoc\b/.test(latest))return '1. So từng đợt trả tiền với công việc và mốc nghiệm thu nếu có trong hợp đồng. 2. Kiểm tra bên trả đã cấp chứng từ gì và có ghi khấu trừ thuế không. Giữ các dữ kiện này để tra cứu cách kê khai phù hợp.';
+  if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự ghi loại công việc, bên trả là cá nhân hay tổ chức, ngày thanh toán và có chứng từ khấu trừ hay không. Nếu hỏi tiếp, chỉ cần mô tả các mục đó, không cần gửi hợp đồng hay thông tin nhận dạng.';
+  if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Bắt đầu với hợp đồng dự án và chứng từ thanh toán. Nếu có, đối chiếu thêm biên bản nghiệm thu và chứng từ khấu trừ thuế. Những giấy này giúp xác định khoản nào đã nhận, vào thời điểm nào và bên trả ghi gì về thuế.';
+  return 'Đối chiếu hợp đồng dự án, biên bản nghiệm thu nếu có, chứng từ thanh toán và chứng từ khấu trừ thuế nếu đã được cấp. Xem mỗi đợt trả ứng với công việc nào và bên trả ghi nhận khoản tiền ra sao. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh mục giấy tờ phải nộp cho trường hợp này.';
+ }
  if(assetDocumentHandover(text)&&(followup||assetDocumentHandover(latest)||/\b(?:noi mieng|xu ly truc tuyen)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Trước hết, lập danh sách giấy định giao, ghi ngày cấp và điểm khác nhau của từng bản. Còn cần xác minh với đơn vị xử lý họ yêu cầu bản nào và giao qua kênh nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản nào phù hợp cho hồ sơ này.';
   if(/\bhai buoc\b/.test(latest))return '1. Đối chiếu tên giấy, cơ quan cấp, ngày cấp và tình trạng của từng bản trước khi ghi danh sách giao nhận. 2. Hỏi đơn vị đang xử lý cần giao bản nào, rồi ghi riêng bản thực tế bàn giao và người nhận trên biên nhận.';
@@ -519,7 +529,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  if(countryState(state.countryText).known&&rentalRepairPreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
