@@ -299,6 +299,9 @@ const hostedAddressEvidence=(text:string)=>/\b(?:chung minh|xac minh) quyen su d
 const marriageRecordCopyEvidence=(text:string)=>/\b(?:cap lai|xin) ban sao\b/.test(text)
  &&/\bgiay (?:dang ky |chung nhan )?ket hon\b/.test(text);
 
+const birthExtractForEnrollment=(text:string)=>/\btrich luc (?:giay )?khai sinh\b/.test(text)
+ &&/\b(?:nhap hoc|nhap truong)\b/.test(text);
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
@@ -317,6 +320,13 @@ export function documentEvidencePreparation(question:string):string|null{
   return followup
    ?'Giữ tệp điện tử gốc và hỏi nơi nhận họ có tiếp nhận tệp có chữ ký số hay cần xác nhận khác từ nơi cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của nơi nhận trong trường hợp này.'
    :'Bạn có thể xác định cơ quan cấp và tệp điện tử gốc có chữ ký số. Hỏi nơi nhận họ muốn kiểm tra tệp gốc bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách chứng nhận cụ thể.';
+ }
+ if(birthExtractForEnrollment(text)&&(followup||birthExtractForEnrollment(latest)||/\b(?:ban dich|ban chup|ban goc|hai buoc)\b/.test(latest))){
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là xác định bạn đang có bản trích lục do cơ quan cấp hay chỉ có bản chụp. Còn cần hỏi cơ sở nhập học họ chấp nhận bản nào và có yêu cầu bản dịch không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của cơ sở này.';
+  if(/\bban dich\b/.test(latest))return 'Hỏi cơ sở nhập học họ cần dịch từ bản trích lục hay từ giấy gốc, chấp nhận hình thức bản dịch nào và có cần nộp kèm giấy đã dùng để dịch không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+  if(/\bban chup\b/.test(latest))return 'Kiểm tra bản chụp có đọc được thông tin và cơ quan cấp hay không. Hỏi cơ sở nhập học họ có thể dùng bản chụp để đối chiếu trước hay cần bản trích lục do cơ quan cấp. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản chụp có thể thay giấy gốc.';
+  if(/\bhai buoc\b/.test(latest))return 'Trước hết, xác minh loại giấy đang có với nơi đã cấp. Sau đó hỏi cơ sở nhập học họ cần kiểm tra bản do cơ quan cấp, bản gốc hay bản dịch kèm theo. Mình chưa tìm thấy nguồn đã duyệt xác nhận loại giấy họ chấp nhận.';
+  return 'Ghi lại bạn đang có bản trích lục hay bản chụp và giấy nào còn thiếu. Hỏi cơ sở nhập học họ cần bản chính để đối chiếu hay chấp nhận loại giấy đang có. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cụ thể.';
  }
  if(marriageRecordCopyEvidence(text)&&(followup||marriageRecordCopyEvidence(latest)||/\bban dich\b/.test(latest))){
   if(/\bban dich\b/.test(latest))return 'Hỏi nơi nhận cần dịch bản sao nào, chấp nhận hình thức bản dịch nào và có cần nộp kèm giấy dùng để dịch không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể của nơi nhận.';
@@ -421,7 +431,7 @@ export function isPublicSourceLookup(question:string){
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  const proxyTaxRequest=isChecklistFollowup(latest)?text:latest;
  if(proxyTaxChecklist(proxyTaxRequest)&&countryState(state.countryText).known)return true;
- if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text))&&documentEvidencePreparation(question))return true;
+ if((addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text))&&documentEvidencePreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
   &&documentEvidencePreparation(question))return true;

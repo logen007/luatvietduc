@@ -634,3 +634,10 @@ test('a refund-office summary follows an earlier summary with a concrete verific
  assert.match(next,/biên nhận.*thông báo chuyển hồ sơ/);
  assert.notEqual(next,first);
 });
+
+test('an enrollment birth extract keeps photo, original and translation requests distinct', () => {
+ const opening='Tôi cần dùng trích lục khai sinh thay bản chính khi nhập học, do cơ quan Việt Nam cấp để dùng tại Đức.';
+ assert.equal(isPublicSourceLookup(opening),true);
+ assert.match(documentEvidencePreparation(opening+'\nChỉ còn bản chụp tài liệu gốc.'),/bản chụp.*bản trích lục do cơ quan cấp/);
+ assert.match(documentEvidencePreparation(opening+'\nNơi nhận nói cần bản dịch.'),/dịch từ bản trích lục hay từ giấy gốc/);
+});
