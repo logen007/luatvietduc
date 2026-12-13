@@ -52,6 +52,8 @@ const refundOfficeAfterMove=(text:string)=>/\b(?:co quan|noi) tiep nhan ho so ho
 const multipleWageStatements=(text:string)=>/\bchung tu\b/.test(text)&&/\btien cong\b/.test(text)&&/\bhai (?:to chuc|noi|ben) chi tra\b/.test(text);
 const workplaceChangeByEmail=(text:string)=>/\b(?:doi|thay doi) dia diem lam viec\b/.test(text)&&/\b(?:email|thu dien tu)\b/.test(text);
 const insuranceContributionGap=(text:string)=>/\b(?:gian doan|thieu) (?:thoi gian )?dong bao hiem\b/.test(text)&&/\b(?:chung tu|xac nhan|doi chieu)\b/.test(text);
+const childTravelWithGrandparents=(text:string)=>/\bgiay dong y cua cha me\b/.test(text)
+ &&/\btre di (?:nuoc ngoai|cung ong ba)\b/.test(text)&&/\bong ba\b/.test(text);
 const rentTransferReceipt=(text:string)=>/\b(?:yeu cau|xin) bien nhan tien thue\b/.test(text)&&/\bchuyen khoan\b/.test(text);
 const rentAndManagementFees=(text:string)=>/\b(?:phan biet|so sanh|doi chieu)\b[^.!?\n]*\bphi quan ly\b[^.!?\n]*\btien thue\b/.test(text);
 const marriageRecordCorrection=(text:string)=>/\b(?:sua|dinh chinh|cai chinh)\b[^.!?\n]*\bgiay (?:chung nhan )?ket hon\b/.test(text)
@@ -396,6 +398,16 @@ const creditTransferEvidence=(text:string)=>/\b(?:chuyen tiep|chuyen doi|cong nh
 const originalLostAfterTranslation=(text:string)=>/\b(?:tai lieu|giay to)\b/.test(text)
  &&/\b(?:that lac|bi mat) sau khi dich\b/.test(text);
 
+function childTravelPreparation(text:string,latest:string):string|null{
+ if(!childTravelWithGrandparents(text))return null;
+ if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Trẻ đi cùng ông bà thì giấy đồng ý cần ai ký, và họ cần xem bản gốc hay chấp nhận hình thức khác cho hành trình này?';
+ if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dữ kiện đã rõ là trẻ đi cùng ông bà. Ghi lại điểm đến, điểm quá cảnh nếu có và ai sẽ ký giấy đồng ý để kiểm tra yêu cầu của từng nơi.';
+ if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi hành trình và người đi cùng trẻ. Còn cần xác minh nơi kiểm tra giấy yêu cầu chữ ký của ai và cần hình thức nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cho hành trình này.';
+ if(/\bhai buoc\b/.test(latest))return '1. Xác định điểm đi, điểm đến, điểm quá cảnh và người đi cùng trẻ. 2. Hỏi nơi kiểm tra giấy đồng ý họ cần ai ký và cần đối chiếu giấy tờ nào của trẻ và ông bà.';
+ if(/\bthong tin nao con can\b/.test(latest))return 'Nơi xử lý đã rõ. Còn cần biết trẻ sẽ đến nước nào, có quá cảnh không và giấy đồng ý sẽ được kiểm tra ở đâu. Các dữ kiện đó giúp hỏi đúng yêu cầu cho trường hợp trẻ đi cùng ông bà.';
+ return null;
+}
+
 function foreignPaternityRecordPreparation(text:string,latest:string):string|null{
  if(!/\bghi nhan viec cha nhan con\b/.test(text)||!/\bvan ban xac nhan\b/.test(text))return null;
  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể dùng văn bản xác nhận việc cha nhận con của cơ quan nước ngoài để kiểm tra sơ bộ không, và cần bổ sung gì sau khi xác định được nơi cấp?';
@@ -430,6 +442,8 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bhai buoc\b/.test(latest))return '1. Đặt chứng từ chuyển khoản cạnh thông báo đổi tài khoản và đối chiếu ngày, số tiền và kỳ thuê. 2. Hỏi chủ nhà xác nhận giao dịch nào họ đã nhận, rồi hỏi nơi đang giữ hồ sơ cách bổ sung biên nhận.';
   return 'Kiểm tra chứng từ chuyển khoản theo kỳ tiền thuê, ngày và tài khoản nhận. Giữ thông báo đổi tài khoản nếu có để đối chiếu thời điểm thay đổi, rồi hỏi chủ nhà xác nhận khoản đã nhận. Mình chưa tìm thấy nguồn đã duyệt xác nhận chứng từ hiện có đủ cho hồ sơ.';
  }
+ const travelPreparation=childTravelPreparation(text,latest);
+ if(travelPreparation)return travelPreparation;
  const paternityPreparation=foreignPaternityRecordPreparation(text,latest);
  if(paternityPreparation)return paternityPreparation;
  if(parentChildRecordEvidence(text)&&(followup||asksForCrossBorderSteps(latest)||/\b(?:quan he (?:me con|cha con)|tu kiem tra)\b/.test(latest))){
@@ -829,7 +843,7 @@ export function isPublicSourceLookup(question:string){
   &&!/\b(?:tu choi|khieu nai|tranh chap|tinh (?:giup|minh)|so thue (?:phai|can) nop)\b/.test(latest);
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  if(countryState(state.countryText).known&&proxyTaxPreparation(question))return true;
- if((rentTransferReceipt(text)||addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||travelReimbursementEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||invoiceAdjustmentEvidence(text)||taxPenaltyReceiptEvidence(text)||parentChildRecordEvidence(text)||foreignDivorceRecordEvidence(text)||absentHeirEvidence(text)||inheritedEquityDocuments(text)||signedElectronicDocument(text)||birthRecordNationality(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||inheritanceNameChange(text)||willWitnessAndRepresentation(text)||multipleWillWitnesses(text)||travelInsuranceDates(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
+ if((childTravelWithGrandparents(text)||rentTransferReceipt(text)||addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||travelReimbursementEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||invoiceAdjustmentEvidence(text)||taxPenaltyReceiptEvidence(text)||parentChildRecordEvidence(text)||foreignDivorceRecordEvidence(text)||absentHeirEvidence(text)||inheritedEquityDocuments(text)||signedElectronicDocument(text)||birthRecordNationality(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||inheritanceNameChange(text)||willWitnessAndRepresentation(text)||multipleWillWitnesses(text)||travelInsuranceDates(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  if(countryState(state.countryText).known&&rentalRepairPreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
  if(/\b(?:quan he (?:me con|cha con)|ban dien tu)\b/.test(crossBorderDocument)
@@ -1105,6 +1119,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  const latest=normalized(state.text.split('\n').at(-1)||'');
  const summaryRequested=/\b(?:tom tat|zusammenfassung)\b/.test(latest);
  const locale=german(question)?1:0;
+ const travelPreparation=/\bnoi xu ly la (?:viet nam|duc)\b/.test(text)?childTravelPreparation(text,latest):null;
+ if(travelPreparation)return travelPreparation;
  const paternityPreparation=/\bnoi xu ly la (?:viet nam|duc)\b/.test(text)?foreignPaternityRecordPreparation(text,latest):null;
  if(paternityPreparation)return paternityPreparation;
  if(/\b(?:du kien co the dung ngay|chua lay duoc them giay to)\b/.test(latest)){
