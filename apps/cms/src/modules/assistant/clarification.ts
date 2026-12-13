@@ -747,6 +747,8 @@ export function documentEvidencePreparation(question:string):string|null{
     ?'Nếu ảnh đọc được ngày bàn giao, đối chiếu ngày đó với ngày chuyển đi trước. Sau đó hỏi nơi nhận có thể xem ảnh để kiểm tra sơ bộ hay cần bản gốc từ chủ nhà cũ.'
     :'Kiểm tra bản chụp có đọc được ngày bàn giao và đủ trang không. Giữ liên hệ với chủ nhà cũ để biết có thể đối chiếu bản gốc khi nơi nhận yêu cầu.';
   }
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng giấy đang có để ghi từng địa chỉ đã đăng ký và khoảng thời gian giấy đó thể hiện. Còn cần xác minh mốc bắt đầu, kết thúc hoặc khoảng trống giữa hai địa chỉ nếu giấy chưa ghi rõ.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể dùng giấy hiện có để đối chiếu trước không, và nếu giấy chưa bao quát cả hai địa chỉ thì cần xác nhận thêm giai đoạn nào?';
   if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi lại địa chỉ và mốc thời gian cần xác minh. Còn cần hỏi nơi tiếp nhận họ muốn đối chiếu giấy tờ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   if(/\bban dich\b/.test(latest))return 'Hỏi nơi nhận họ cần dịch giấy nào, sang ngôn ngữ nào và chấp nhận bản dịch theo hình thức nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể của nơi nhận.';
   if(/\b(?:hai buoc|theo thu tu)\b/.test(latest)&&/\bchuyen khoi dia chi cu\b/.test(text))return '1. Ghi mốc chuyển đi và xác định ai đang giữ biên bản bàn giao. 2. Hỏi nơi tiếp nhận họ muốn xác minh ngày chuyển đi hay việc bàn giao nhà, rồi hỏi người giữ biên bản có thể cung cấp thông tin nào.';
@@ -1490,6 +1492,8 @@ export function rentalRepairPreparation(question:string):string|null{
   ||!/\b(?:chuan bi|kiem tra|doi chieu|xac minh|buoc dau tien)\b/.test(text)
   ||/\b(?:tranh chap|khieu nai|boi thuong|ai phai tra|tu choi sua)\b/.test(text))return null;
  const latest=normalized(state.text.split('\n').at(-1)||'');
+ if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng ngày bảo trì, thời điểm phát hiện hỏng và dấu hiệu bạn đã thấy để mô tả sự cố. Còn cần xác minh thiết bị có hoạt động sau bảo trì hay không và ai nhận báo hỏng theo hợp đồng.';
+ if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi đầu mối báo hỏng: Tôi có thể báo sự cố bằng mô tả thiết bị và thời điểm phát hiện trước không, và họ cần thông tin nào về lần bảo trì để sắp lịch kiểm tra?';
  if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi tên thiết bị, dấu hiệu hỏng và thời điểm phát hiện so với lần bảo trì. Còn cần kiểm tra hợp đồng hoặc thông báo bảo trì để biết đầu mối nhận báo hỏng. Mình chưa tìm thấy nguồn đã duyệt xác nhận quy trình cụ thể.';
  if(/\b(?:hai buoc|theo thu tu)\b/.test(latest))return '1. Đối chiếu thời điểm phát hiện hỏng với ngày bảo trì và ghi lại thiết bị có hoạt động sau bảo trì hay không. 2. Xem hợp đồng hoặc thông báo bảo trì ghi ai nhận báo hỏng và qua kênh nào. Khi báo, mô tả dấu hiệu và thời điểm phát hiện.';
  if(/\b(?:thong tin|du kien) nao (?:con )?can lam ro\b/.test(latest))return 'Cần làm rõ thiết bị nào bị hỏng, dấu hiệu cụ thể và thiết bị có hoạt động sau lần bảo trì hay không. Nếu có hợp đồng thuê hoặc thông báo bảo trì, kiểm tra giấy nào ghi đầu mối báo sự cố.';
