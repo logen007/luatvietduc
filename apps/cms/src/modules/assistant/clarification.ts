@@ -613,7 +613,12 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bgiay to nao can doi chieu\b/.test(latest))return 'Đặt bản sao phiếu đăng ký hoặc thư xác nhận nhập học cạnh hộ chiếu ghi tên mới để xem tên đang khác ở đâu. Nếu đã có giấy tờ ghi nhận việc đổi tên, có thể đối chiếu thêm để nối hai cách ghi. Mình chưa tìm thấy nguồn đã duyệt xác nhận trường yêu cầu nộp loại giấy tờ nào.';
   return 'Đối chiếu cách ghi họ tên trong hồ sơ đã nộp với giấy tờ đang ghi tên mới. Nếu có mã hồ sơ hoặc thông báo tiếp nhận, dùng thông tin đó để hỏi đơn vị tuyển sinh cần sửa mục nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cần nộp.';
  }
- if(translationAppendixEvidence(text)&&(followup||translationAppendixEvidence(latest)||/\b(?:tu kiem tra|du kien co the doi chieu|ban chup|ban goc)\b/.test(latest))){
+ if(translationAppendixEvidence(text)&&(followup||translationAppendixEvidence(latest)||/\b(?:tu kiem tra|du kien co the doi chieu|ban chup|ban goc|ban dich|du kien co the dung ngay|chua lay duoc them giay to)\b/.test(latest))){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Đối chiếu tên tài liệu, số hiệu, ngày cấp và số trang trên bản dịch với phụ lục được cấp sau. Còn cần xác minh phụ lục bổ sung cho bản nào và nơi nhận muốn nhận riêng hay nhận lại cả bộ.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể dùng bản dịch và phụ lục đang có để đối chiếu trước không, và họ cần nộp riêng phụ lục hay nộp lại nguyên bộ để kiểm tra?';
+  if(/\bban dich\b/.test(latest)&&!translationAppendixEvidence(latest))return /\bhinh thuc\b/.test(latest)
+   ?'Có. Hỏi nơi nhận họ chấp nhận bản dịch phụ lục riêng hay cần dịch lại cả bộ, và có yêu cầu cụ thể về người dịch hoặc cách nộp kèm giấy gốc không.'
+   :'Hỏi nơi nhận họ cần bản dịch của trang cấp sau hay của cả tài liệu. Dùng số hiệu và ngày cấp để nói rõ phụ lục đi cùng bản chính nào.';
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu mã tài liệu, ngày cấp và số trang để xác định phụ lục đi cùng bản dịch nào. Còn cần xác minh nơi tiếp nhận yêu cầu nộp riêng hay nộp lại nguyên bộ. Mình chưa tìm thấy nguồn đã duyệt xác nhận cách đính phụ lục trong hồ sơ này.';
   if(/\bhai buoc\b/.test(latest))return '1. Đối chiếu mã bản dịch, số trang và thông tin nhận dạng trên phụ lục với tài liệu đang có. 2. Hỏi nơi nhận họ cần nộp lại nguyên bộ hay chỉ phụ lục và có cần bản gốc để kiểm tra không.';
   if(/\bban chup\b/.test(latest)){
