@@ -1340,6 +1340,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   return summaryRequested?summary[locale]:history.includes(normalized(evidence[locale]))?pending[locale]:history.includes(normalized(next[locale]))?evidence[locale]:next[locale];
  }
  if(initial.key!=='intake.utility-account-change'&&utilityAccountChange(text)){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng ngày bàn giao, chỉ số công tơ và kỳ hóa đơn để đối chiếu phần sử dụng trước và sau khi người đứng tên chuyển đi. Còn cần xác minh nhà cung cấp đang ghi tài khoản của ai và có thể đổi tên trực tiếp không.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nhà cung cấp: Tôi có thể dùng hóa đơn và chỉ số tại ngày bàn giao để đối chiếu trước không, và nếu người đứng tên cũ đã chuyển đi thì ai cần xác nhận việc đổi người đứng tên?';
   const provider:Pair=[
    'Hãy hỏi đơn vị cung cấp có thể đổi người đứng tên trực tiếp hay cần chốt hợp đồng cũ và mở hợp đồng mới. Giữ lại chỉ số công tơ và mốc bàn giao để đối chiếu hóa đơn.',
    'Fragen Sie den Anbieter, ob ein direkter Vertragswechsel möglich ist oder ein Neuvertrag nötig wird. Bewahren Sie Zählerstand und Übergabedatum für die Abrechnung auf.',
