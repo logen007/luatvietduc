@@ -417,7 +417,9 @@ export function documentEvidencePreparation(question:string):string|null{
    ?'Đối chiếu giấy nào ghi quan hệ cha hoặc mẹ với con, giấy nào ghi tên khác dấu và cơ quan nào cấp từng giấy. Hỏi nơi nhận họ cần đối chiếu tên hay cần thêm giấy thể hiện quan hệ. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.'
    :'Trước hết, xác định giấy hộ tịch nào ghi thông tin của cả cha hoặc mẹ và con. Tách phần chứng minh quan hệ khỏi phần đối chiếu tên trên hai giấy. Mình chưa tìm thấy nguồn đã duyệt để xác nhận nơi nhận sẽ chấp nhận giấy nào.';
  }
- if(birthRecordNationality(text)&&(followup||birthRecordNationality(latest)||/\b(?:noi xu ly|thong tin nao con can)\b/.test(latest))){
+ if(birthRecordNationality(text)&&(followup||birthRecordNationality(latest)||/\b(?:du kien co the dung ngay|chua lay duoc them giay to|noi xu ly|thong tin nao con can)\b/.test(latest))){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng giấy khai sinh đã cấp để ghi lại cơ quan cấp, ngày cấp và mục quốc tịch còn trống. Còn cần xác minh nơi nhận muốn đối chiếu giấy nào có ghi quốc tịch của trẻ.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể dùng giấy khai sinh đã cấp để kiểm tra trước việc thiếu mục quốc tịch không, và cần bổ sung giấy nào để đối chiếu quốc tịch của trẻ?';
   if(/\btom tat\b/.test(latest))return 'Bước đầu là kiểm tra giấy khai sinh và ghi lại cơ quan đã cấp, ngày cấp và mục quốc tịch đang để trống. Còn cần xác minh nơi tiếp nhận cần giấy nào để đối chiếu mục đó. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
   if(/\bhai buoc\b/.test(latest))return '1. Xem mục quốc tịch trên giấy khai sinh và ghi lại thông tin cơ quan cấp. 2. Hỏi nơi tiếp nhận họ cần đối chiếu giấy tờ nào để làm rõ mục còn thiếu và có cần xem bản chính không.';
   return 'Cần làm rõ mục quốc tịch đang để trống hay có ghi chú khác, giấy do cơ quan nào cấp và hiện có giấy tờ nào ghi quốc tịch của trẻ. Bạn chỉ cần mô tả loại giấy đang có, không cần gửi tên hoặc ảnh giấy tờ của trẻ.';
@@ -1184,6 +1186,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   return summaryRequested||history.includes(normalized(verify[locale]))?summary[locale]:history.includes(normalized(compare[locale]))?verify[locale]:compare[locale];
  }
  if(initial.key!=='intake.multiple-wage-statements'&&multipleWageStatements(text)){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Đối chiếu kỳ trả tiền và khoản tiền công trên chứng từ của từng tổ chức. Ghi riêng khoản thuế đã khấu trừ nếu chứng từ có thể hiện. Còn cần xác minh nơi nhận muốn đối chiếu chứng từ nào của mỗi bên và cần hình thức bản nào.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi xử lý: Với tiền công cùng kỳ từ hai tổ chức, tôi có thể dùng chứng từ hiện có để đối chiếu trước không, và bên chưa có chứng từ cần xác nhận những mục nào?';
   const comparison:Pair=[
    'Ghi riêng khoản mỗi nơi trả và số thuế mỗi nơi đã khấu trừ. Nếu một nơi chưa cấp chứng từ, hãy xác minh giấy xác nhận họ có thể cung cấp cho cùng kỳ.',
    'Erfassen Sie die Zahlungen und Steuerabzüge beider Stellen getrennt. Fehlt ein Beleg, klären Sie, welche Bescheinigung die Zahlstelle für denselben Zeitraum ausstellen kann.',
