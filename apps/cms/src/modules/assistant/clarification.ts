@@ -1450,6 +1450,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  ]:[texts[suffix as DetailKind]||texts.situation,texts.goal];
  const language=german(question)?1:0;
  if(initial.key!=='intake.workplace-change-email'&&suffix!=='workplace'&&workplaceChangeByEmail(text)){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng địa điểm và ngày áp dụng ghi trong email để đối chiếu mục nơi làm việc trong hợp đồng nếu còn đọc được. Còn cần xác minh thời hạn áp dụng và có văn bản cập nhật kèm theo hay không.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi bên gửi email: Địa điểm mới áp dụng từ ngày nào, trong bao lâu, và tôi có thể xin bản điều khoản hoặc thông báo chính thức về thay đổi này ở đâu?';
   const confirm:Pair=[
    'Nếu email thiếu địa chỉ hoặc ngày áp dụng, hãy hỏi bên gửi xác nhận bằng văn bản. Nếu đã có yêu cầu bổ sung hồ sơ, đối chiếu yêu cầu đó với email và phần hợp đồng về nơi làm việc.',
    'Fehlt die Adresse oder das Datum, bitten Sie den Absender um schriftliche Bestätigung. Gibt es eine Nachforderung, gleichen Sie diese mit der E-Mail und der Vertragsklausel zum Arbeitsort ab.',
