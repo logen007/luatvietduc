@@ -748,7 +748,10 @@ export function documentEvidencePreparation(question:string):string|null{
   return 'Ghi lại từng địa chỉ đã đăng ký và khoảng thời gian cần chứng minh. Xác minh với cơ quan quản lý hồ sơ tại nơi cấp họ có thể cung cấp thông tin nào, rồi hỏi nơi nhận cần đối chiếu gì. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cụ thể.';
  }
  if(inheritedEquityDocuments(text)&&(followup||inheritedEquityDocuments(latest)||asksForCrossBorderSteps(latest)
-    ||/\b(?:du kien co the dung ngay|chua lay duoc them giay to|thong tin nao con can|chua co huong dan|ho so cu|chua chuyen ho so|phieu hen|noi mieng|xu ly truc tuyen)\b/.test(latest)||/\btu kiem tra\b/.test(latest))){
+    ||/\b(?:du kien co the dung ngay|chua lay duoc them giay to|ban dich|thong tin nao con can|chua co huong dan|ho so cu|chua chuyen ho so|phieu hen|noi mieng|xu ly truc tuyen)\b/.test(latest)||/\btu kiem tra\b/.test(latest))){
+  if(/\bban dich\b/.test(latest))return /\bhinh thuc\b/.test(latest)
+   ?'Có. Hỏi nơi nhận họ cần dịch giấy ghi phần vốn góp, giấy cập nhật địa chỉ hay cả hai. Xác nhận ngôn ngữ, hình thức bản dịch họ chấp nhận và có cần kèm giấy gốc để đối chiếu không.'
+   :'Trước khi dịch, hỏi nơi nhận họ cần đọc phần ghi chủ sở hữu vốn hay phần thể hiện việc đổi địa chỉ. Xác định đúng giấy cần dịch bằng cách đối chiếu tên và mã doanh nghiệp trên giấy cũ và giấy mới.';
   if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi đang giữ hồ sơ thừa kế: Với giấy ghi phần vốn góp mang địa chỉ cũ, tôi có thể dùng tên và mã doanh nghiệp để đối chiếu trước không, và cần bổ sung giấy nào để xác nhận địa chỉ mới?';
   if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng tên, mã doanh nghiệp và thông tin về phần vốn góp ghi trên giấy đang có để đối chiếu. Còn cần xác minh giấy nào nối địa chỉ cũ với địa chỉ mới, và nơi giữ hồ sơ thừa kế chấp nhận giấy nào để chứng minh phần vốn.';
   if(/\bthong tin nao con can\b/.test(latest))return 'Ghi lại loại giấy đang có và xem giấy đó thể hiện người đứng tên phần vốn góp hay chỉ ghi địa chỉ doanh nghiệp. Nơi giữ hồ sơ thừa kế có thể xác nhận họ cần đối chiếu phần vốn, việc đổi địa chỉ hay cả hai.';
