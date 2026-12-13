@@ -608,8 +608,16 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể tự ghi ngày dự kiến bắt đầu ở, người đang quản lý chỗ ở và loại giấy có thể xác nhận địa chỉ. Khi hỏi tiếp, chỉ cần mô tả người thân sẽ ở cùng gia đình hay theo cách khác, không cần gửi địa chỉ đầy đủ.';
   return 'Trước hết, xác định người thân sẽ ở địa chỉ nào và từ ngày nào. Nếu dự định ở cùng gia đình, ghi lại ai có thể xác nhận việc ở tại địa chỉ đó để hỏi nơi tiếp nhận cần giấy tờ gì. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
- if(hostedAddressEvidence(text)&&(followup||hostedAddressEvidence(latest)||/\b(?:phieu hen|noi tiep nhan|tu kiem tra)\b/.test(latest))){
-  if(/\btom tat\b/.test(latest))return 'Bước đầu là xem phiếu hẹn ghi đơn vị tiếp nhận, ngày hẹn và mục đích gì. Còn cần hỏi đơn vị đó họ muốn đối chiếu giấy tờ nào khi bạn ở nhờ và không có hợp đồng thuê. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
+ if(hostedAddressEvidence(text)&&(followup||hostedAddressEvidence(latest)||/\b(?:pham vi nao con thieu nguon|nguon phu hop|du kien co the dung ngay|chua lay duoc them giay to|phieu hen|noi tiep nhan|tu kiem tra)\b/.test(latest))){
+  if(/\b(?:pham vi nao con thieu nguon|nguon phu hop)\b/.test(latest)){
+   if(/\b(?:tai ao|la ao|o ao)\b/.test(text))return /\bxac nhan lai la ao\b/.test(latest)
+    ?'Với hồ sơ tại Áo, phần chưa có nguồn đã duyệt là ai có thể xác nhận việc cho ở nhờ, nơi nhận chấp nhận hình thức xác nhận nào và có cần giấy bổ sung khi không có hợp đồng thuê.'
+    :'Mình chưa tìm thấy nguồn đã duyệt xác nhận loại giấy mà nơi tiếp nhận tại Áo chấp nhận để chứng minh địa chỉ khi ở nhờ và không có hợp đồng thuê.';
+   return 'Phần còn thiếu nguồn đã duyệt là loại giấy nơi tiếp nhận chấp nhận để xác nhận địa chỉ khi ở nhờ và ai có thể xác nhận.';
+  }
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Ghi ngày bắt đầu ở nhờ và ai có thể xác nhận việc bạn ở đó. Còn cần hỏi nơi tiếp nhận họ muốn đối chiếu địa chỉ, thời gian ở hay quyền sử dụng địa chỉ, và cần giấy nào cho từng mục.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi ở nhờ và không có hợp đồng thuê, vậy có thể dùng thông tin hoặc xác nhận hiện có để đối chiếu trước không, và người cho ở nhờ cần xác nhận nội dung nào?';
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là xác định đơn vị tiếp nhận. Nếu có phiếu hẹn, kiểm tra ngày hẹn và mục đích ghi trên phiếu. Còn cần hỏi nơi nhận họ muốn đối chiếu giấy nào khi bạn ở nhờ và không có hợp đồng thuê. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   if(/\bphieu hen\b/.test(latest))return 'Nếu phiếu hẹn chỉ ghi ngày, dùng thông tin đơn vị trên phiếu để hỏi tên thủ tục và giấy họ cần đối chiếu. Nêu rõ bạn ở nhờ và không có hợp đồng thuê, rồi hỏi họ chấp nhận xác nhận nào của người cho ở nhờ. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể tự ghi ngày bắt đầu ở nhờ, loại giấy nào có ghi địa chỉ và ai có thể xác nhận việc bạn ở đó. Chỉ cần mô tả loại giấy và dữ kiện còn thiếu, không cần gửi địa chỉ đầy đủ hoặc ảnh.';
   if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Xem giấy hoặc xác nhận đang có ghi địa chỉ nào, có tên người ở và thời điểm bắt đầu ở hay không. Hỏi nơi tiếp nhận họ cần người cho ở nhờ xác nhận thêm mục nào.';
