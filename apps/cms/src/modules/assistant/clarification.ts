@@ -109,7 +109,7 @@ const topics:Topic[]=[
  {id:'residence',match:/\b(visa|cu tru|dinh cu|quoc tich|aufenthalt\w*|einburger\w*)\b/,bare:/^(?:visa|cu tru|dinh cu|quoc tich|aufenthalt\w*|einburger\w*)$/,slots:[country,
   {key:'residence.purpose',text:['Mục đích dự định là học tập, làm việc, đoàn tụ hay việc khác?','Geht es um Studium, Arbeit, Familiennachzug oder einen anderen Aufenthaltszweck?'],known:orderedFact(/\b(hoc|lam viec|doan tu|du lich|studium|arbeit|familiennachzug|reise)\b/,'muc dich(?: cu tru)?|ly do|aufenthaltszweck|zweck')},timeline,
   {key:'residence.goal',text:['Bạn muốn làm rõ điều kiện, thủ tục hay vướng mắc nào về cư trú hoặc quốc tịch?','Welche Voraussetzungen, Verfahren oder Fragen zu Aufenthalt oder Staatsangehörigkeit möchten Sie klären?'],known:goalKnown}]},
- {id:'inheritance',match:/\b(thua ke|di chuc|erbrecht|erbschaft|testament)\b/,bare:/^(?:thua ke|di chuc|erbrecht|erbschaft|testament)$/,slots:[country,
+ {id:'inheritance',match:/\b(thua ke|di chuc|di san|erbrecht|erbschaft|testament)\b/,bare:/^(?:thua ke|di chuc|erbrecht|erbschaft|testament)$/,slots:[country,
   {key:'inheritance.situation',text:['Bạn đang tìm hiểu việc lập di chúc hay việc phân chia di sản đã phát sinh?','Geht es um die Erstellung eines Testaments oder um einen bereits eingetretenen Erbfall?'],known:/\b(lap di chuc|phan chia|di san|nguoi thua ke|da mat|erstellung|erbfall|verstorben)\b/},
   {key:'parties',text:texts.parties,known:value=>partyFacts(value)},timeline]},
  {id:'family',match:/\b(ket hon|ly hon|hon nhan|heirat|scheidung|ehe)\b/,bare:/^(?:ket hon|ly hon|hon nhan|heirat|scheidung|ehe)$/,slots:[country,
@@ -684,7 +684,10 @@ export function documentEvidencePreparation(question:string):string|null{
   return 'Ghi lại từng địa chỉ đã đăng ký và khoảng thời gian cần chứng minh. Xác minh với cơ quan quản lý hồ sơ tại nơi cấp họ có thể cung cấp thông tin nào, rồi hỏi nơi nhận cần đối chiếu gì. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cụ thể.';
  }
  if(inheritedEquityDocuments(text)&&(followup||inheritedEquityDocuments(latest)||asksForCrossBorderSteps(latest)
-    ||/\b(?:chua co huong dan|ho so cu|chua chuyen ho so|phieu hen|noi mieng|xu ly truc tuyen)\b/.test(latest)||/\btu kiem tra\b/.test(latest))){
+    ||/\b(?:du kien co the dung ngay|chua lay duoc them giay to|thong tin nao con can|chua co huong dan|ho so cu|chua chuyen ho so|phieu hen|noi mieng|xu ly truc tuyen)\b/.test(latest)||/\btu kiem tra\b/.test(latest))){
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi đang giữ hồ sơ thừa kế: Với giấy ghi phần vốn góp mang địa chỉ cũ, tôi có thể dùng tên và mã doanh nghiệp để đối chiếu trước không, và cần bổ sung giấy nào để xác nhận địa chỉ mới?';
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng tên, mã doanh nghiệp và thông tin về phần vốn góp ghi trên giấy đang có để đối chiếu. Còn cần xác minh giấy nào nối địa chỉ cũ với địa chỉ mới, và nơi giữ hồ sơ thừa kế chấp nhận giấy nào để chứng minh phần vốn.';
+  if(/\bthong tin nao con can\b/.test(latest))return 'Ghi lại loại giấy đang có và xem giấy đó thể hiện người đứng tên phần vốn góp hay chỉ ghi địa chỉ doanh nghiệp. Nơi giữ hồ sơ thừa kế có thể xác nhận họ cần đối chiếu phần vốn, việc đổi địa chỉ hay cả hai.';
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu tên, mã doanh nghiệp và thông tin phần vốn góp giữa giấy đang có và hồ sơ doanh nghiệp. Còn cần xác minh giấy nào thể hiện phần vốn và nơi nhận cần đối chiếu gì khi địa chỉ doanh nghiệp đã đổi. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
   if(/\bhai buoc\b/.test(latest))return '1. Xác định giấy ghi phần vốn góp, đối chiếu tên và mã doanh nghiệp giữa giấy có địa chỉ cũ với thông tin hiện tại. 2. Hỏi đơn vị giữ hồ sơ thừa kế họ cần chứng minh phần vốn, việc đổi địa chỉ hay cả hai.';
   if(asksForCrossBorderSteps(latest))return 'Ở nơi cấp giấy, hỏi cơ quan hoặc đơn vị lập tài liệu cách kiểm tra thông tin doanh nghiệp và phần vốn được ghi. Ở nơi tiếp nhận hồ sơ thừa kế, hỏi họ cần đối chiếu bằng giấy nào và cần hình thức bản nào.';
