@@ -1230,6 +1230,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   return summaryRequested||history.includes(normalized(verify[locale]))?summary[locale]:history.includes(normalized(compare[locale]))?verify[locale]:compare[locale];
  }
  if(initial.key!=='intake.rent-management-fees'&&rentAndManagementFees(text)){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng tên khoản, kỳ thu, số tiền và đơn vị lập từng bảng để so với hợp đồng thuê. Còn cần xác minh mục nào đã gộp trong tiền thuê và mục nào được yêu cầu thanh toán riêng.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi đang đối chiếu: Hai bảng đang tính khoản nào cho cùng kỳ, khoản đó đã nằm trong tiền thuê ghi trên hợp đồng chưa, và cần giấy nào để xác nhận nếu cả hai đơn vị cùng ghi một khoản?';
   const compare:Pair=[
    'Ghi riêng từng khoản, kỳ thu và đơn vị lập bảng. Nếu hai bảng ghi cùng một khoản cho cùng kỳ, hỏi từng bên khoản đó dựa trên mục nào trong hợp đồng hoặc thông báo thu.',
    'Notieren Sie jede Position, den Zeitraum und den Aussteller getrennt. Erscheint dieselbe Position für denselben Zeitraum zweimal, fragen Sie nach der jeweiligen Vertrags- oder Abrechnungsgrundlage.',
