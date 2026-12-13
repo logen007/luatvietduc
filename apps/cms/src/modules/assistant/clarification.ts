@@ -1205,6 +1205,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   return summaryRequested?summary[locale]:history.includes(normalized(receiver[locale]))?pending[locale]:history.includes(normalized(verify[locale]))?receiver[locale]:verify[locale];
  }
  if(initial.key!=='intake.driving-licence-move'&&drivingLicenceMove(text)){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng nước cấp, hạng bằng và ngày hết hạn ghi trên giấy để đối chiếu. Còn cần xác minh nơi ở mới yêu cầu gì cho mục đích dùng bằng hoặc đổi bằng.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể dùng bằng đang còn hạn để đối chiếu trước không, và nếu cần giấy xác nhận từ nơi cấp thì họ muốn xác nhận hạng bằng, ngày hết hạn hay thông tin khác?';
   const verify:Pair=[
    'Ở nước cấp bằng, kiểm tra hạng bằng và ngày hết hạn. Ở nước nơi ở mới, xác minh riêng yêu cầu sử dụng hoặc đổi bằng với cơ quan tiếp nhận hồ sơ.',
    'Prüfen Sie im Ausstellungsland Führerscheinklasse und Ablaufdatum. Klären Sie am neuen Wohnort gesondert bei der zuständigen Stelle, welche Regeln für Nutzung oder Umtausch gelten.',
@@ -1352,6 +1354,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   return summaryRequested||history.includes(normalized(newFiling[locale]))?summary[locale]:history.includes(normalized(receipt[locale]))?newFiling[locale]:receipt[locale];
  }
  if(initial.key!=='intake.married-surname-change'&&marriedSurnameChange(text)){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng họ ghi trên hộ chiếu và giấy kết hôn để đối chiếu cách ghi tên. Còn cần xác minh giấy nào nối được họ cũ với họ mới và nơi tiếp nhận cần dùng họ mới cho thủ tục nào.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể dùng hộ chiếu hiện tại cùng giấy kết hôn để đối chiếu trước không, và nếu chưa đủ để nối họ cũ với họ mới thì cần bổ sung giấy nào?';
   const next:Pair=[
    'Nếu hộ chiếu vẫn ghi họ cũ, hãy hỏi nơi nhận họ cần giấy tờ nào nối họ cũ với họ mới. Chỉ mô tả loại giấy và nơi cấp, không cần gửi họ tên đầy đủ.',
    'Steht im Reisepass noch der frühere Name, fragen Sie nach dem Nachweis, der beide Namen verbindet. Nennen Sie nur Dokumentart und Ausstellungsstelle, nicht den vollständigen Namen.',
