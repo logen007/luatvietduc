@@ -370,7 +370,7 @@ const transferPendingTranscript=(text:string)=>/\bchuyen truong giua nam\b/.test
 const enrollmentIdentityEvidence=(text:string)=>/\bho so (?:nhap hoc|nhap truong)\b/.test(text)
  &&/\b(?:doi thong tin ca nhan|sua (?:ho )?ten|ten moi)\b/.test(text);
 
-const warrantyRepairComparison=(text:string)=>/\bbao hanh san pham\b/.test(text)&&/\bsua chua co phi\b/.test(text)&&/\bnguoi than\b/.test(text);
+const warrantyRepairComparison=(text:string)=>/\bbao hanh san pham\b/.test(text)&&/\bsua chua co phi\b/.test(text);
 const deliveryTimestampEvidence=(text:string)=>/\bxac nhan giao hang\b/.test(text)&&/\bmui gio\b/.test(text);
 const carrierHandoverEvidence=(text:string)=>/\b(?:ben van chuyen|don vi van chuyen)\b/.test(text)
  &&/\b(?:chuyen giao hang|tra lai cho|ban giao hang)\b/.test(text)
@@ -617,13 +617,18 @@ export function documentEvidencePreparation(question:string):string|null{
   return 'Ghi lại địa chỉ đang ở, ngày bắt đầu ở và thông tin trên phiếu hẹn nếu có. Hỏi nơi tiếp nhận họ yêu cầu chứng minh điều gì về địa chỉ và chấp nhận xác nhận nào từ người cho ở nhờ. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy tờ cụ thể.';
  }
  if(warrantyRepairComparison(text)){
+  if(/\bban chup\b/.test(latest))return /\b(?:kha ro|chua lay lai)\b/.test(latest)
+   ?'Dùng phần còn đọc được trên bản chụp để đối chiếu ngày mua, mã sản phẩm và nội dung bảo hành. Hỏi nơi nhận họ có thể tra trước từ bản chụp hay cần chứng từ gốc trước khi kiểm tra thiết bị.'
+   :'Kiểm tra bản chụp có đọc được ngày mua, thông tin sản phẩm và phần ghi bảo hành không. Ghi lại mục thiếu để hỏi nơi nhận họ còn cần chứng từ nào.';
   if(/\buy quyen\b/.test(latest))return /\b(?:mau uy quyen|chua ky)\b/.test(latest)
    ?'Hỏi nơi tiếp nhận họ yêu cầu ai ký mẫu, người thân có thể giao thiết bị, nhận báo giá hay cả việc đồng ý sửa có phí. Chỉ ký sau khi đã xác định phạm vi bạn muốn giao.'
    :'Hỏi nơi tiếp nhận người thân cần giấy gì để giao thiết bị và yêu cầu kiểm tra bảo hành. Làm rõ người đó có được đồng ý sửa có phí hay chỉ nhận báo giá.';
-  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng hóa đơn và thông tin sản phẩm nếu có để tra ngày mua và điều kiện bảo hành. Còn cần xác minh sản phẩm còn trong thời hạn nào, công việc nào tính phí và người thân được làm thay bước gì.';
-  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể nhờ người thân giao thiết bị để kiểm tra bảo hành trước không, và họ sẽ báo lại bằng cách nào nếu phát sinh sửa chữa có phí?';
-  if(/\btom tat\b/.test(latest))return 'Bước đầu là kiểm tra thời hạn bảo hành và tách việc tiếp nhận kiểm tra khỏi việc đồng ý sửa có phí. Còn cần xác minh điều kiện của nơi nhận và phạm vi người thân được làm thay.';
-  if(/\bhai buoc\b/.test(latest))return '1. Đối chiếu ngày mua, điều kiện bảo hành và nội dung sửa dự kiến. 2. Hỏi nơi nhận mục nào có thể được bảo hành, mục nào có phí và giấy gì cần có nếu người thân giao thiết bị thay.';
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng hóa đơn và thông tin sản phẩm nếu có để tra ngày mua và điều kiện bảo hành. Còn cần xác minh sản phẩm còn trong thời hạn nào, công việc nào tính phí trước khi đồng ý sửa.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return /\bnguoi than\b/.test(text)
+   ?'Hỏi nơi tiếp nhận: Tôi có thể nhờ người thân giao thiết bị để kiểm tra bảo hành trước không, và họ sẽ báo lại bằng cách nào nếu phát sinh sửa chữa có phí?'
+   :'Hỏi nơi tiếp nhận: Tôi có thể dùng chứng từ đang có để tra bảo hành trước không, và nếu việc sửa có phí thì họ sẽ gửi báo giá trước khi thực hiện bằng cách nào?';
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là kiểm tra thời hạn bảo hành và tách việc tiếp nhận kiểm tra khỏi việc đồng ý sửa có phí. Còn cần xác minh điều kiện của nơi nhận và giấy tờ họ cần đối chiếu.';
+  if(/\bhai buoc\b/.test(latest))return '1. Đối chiếu ngày mua, điều kiện bảo hành và nội dung sửa dự kiến. 2. Hỏi nơi nhận mục nào có thể được bảo hành, mục nào có phí và chứng từ nào cần mang để kiểm tra thiết bị.';
   return 'Kiểm tra hóa đơn hoặc thông tin bảo hành để xác định thời hạn và phần việc được ghi nhận. Hỏi nơi tiếp nhận họ sẽ tách khoản nào trên báo giá nếu cần sửa có phí.';
  }
  if(deliveryTimestampEvidence(text)){
