@@ -269,7 +269,9 @@ export function damagedResidenceDocumentPreparation(question:string):string|null
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
  if(state.topic?.id!=='residence'||!countryState(state.countryText).known||!residenceReplacement(text,text)
-  ||!/\bbi hong\b/.test(text)||(!isChecklistFollowup(latest)&&!/\b(?:hai buoc can xac minh|tu kiem tra)\b/.test(latest)&&!residenceReplacement(latest,text)))return null;
+  ||!/\bbi hong\b/.test(text)||(!isChecklistFollowup(latest)&&!/\b(?:hai buoc can xac minh|tu kiem tra|du kien co the dung ngay|chua lay duoc them giay to)\b/.test(latest)&&!residenceReplacement(latest,text)))return null;
+ if(/\bdu kien co the dung ngay\b/.test(latest))return 'Ghi lại những mục còn đọc được trên giấy cư trú, như ngày hết hạn và cơ quan cấp nếu thấy rõ. Còn cần hỏi nơi nhận họ có thể đối chiếu trực tiếp giấy bị hỏng hay cần thêm giấy tờ nhận dạng.';
+ if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể mang giấy cư trú bị hỏng đến kiểm tra trước không, và nếu có mục không đọc được thì cần giấy nào để đối chiếu?';
  if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi loại giấy cư trú, cơ quan cấp và những mục còn đọc được như ngày hết hạn. Còn cần xác minh nơi tiếp nhận có cần xem giấy hỏng hoặc đối chiếu giấy khác. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách hồ sơ cấp lại trong trường hợp này.';
  if(/\b(?:hai buoc|theo thu tu)\b/.test(latest)){
   return 'Trước hết, xác định loại giấy cư trú và các mục còn đọc được. Sau đó hỏi nơi tiếp nhận họ cần xem giấy hỏng hay cần giấy khác để đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cấp lại cho trường hợp này.';
@@ -489,7 +491,9 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Nếu có, đối chiếu bản chụp giấy đăng ký cũ, giấy hẹn hoặc hồ sơ từng nộp có ghi năm và nơi đăng ký. Ghi riêng những mục còn thiếu để hỏi đơn vị lưu đăng ký họ có thể tra theo thông tin nào.';
   return 'Ghi lại năm và nơi đăng ký kết hôn. Hỏi đơn vị lưu thông tin đăng ký họ có thể đối chiếu bằng các dữ kiện nào khi bạn không nhớ số giấy. Mình chưa tìm thấy nguồn đã duyệt xác nhận hồ sơ cụ thể.';
  }
- if(multipleWillWitnesses(text)&&!willWitnessAndRepresentation(text)&&(followup||multipleWillWitnesses(latest)||/\btu kiem tra\b/.test(latest))){
+ if(multipleWillWitnesses(text)&&!willWitnessAndRepresentation(text)&&(followup||multipleWillWitnesses(latest)||/\btu kiem tra|du kien co the dung ngay|chua lay duoc them giay to\b/.test(latest))){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng ngày lập để xếp riêng từng bản di chúc, rồi ghi bản nào có chữ ký và mục làm chứng. Còn cần đối chiếu bản gốc, xác minh ai ký ở mỗi bản và phần nào đã bị sửa nếu có.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi đang xem hồ sơ: Trong các bản di chúc có ngày lập khác nhau, nên đối chiếu bản gốc nào trước và cần kiểm tra chữ ký hay phần ghi người làm chứng ở bản đó?';
   if(/\btom tat\b/.test(latest))return 'Bước đầu là xếp các bản theo ngày lập và ghi ai được ghi là người làm chứng ở từng bản. Còn cần xác minh bản gốc, chữ ký và các chỗ sửa nếu có. Mình chưa tìm thấy nguồn đã duyệt xác nhận hiệu lực hay vai trò của từng người trong trường hợp này.';
   if(/\bhai buoc\b/.test(latest))return '1. Lập bảng từng bản di chúc theo ngày lập, chữ ký và phần ghi người làm chứng. 2. Đánh dấu phần khác nhau giữa các bản và hỏi nơi đang xem xét hồ sơ họ cần đối chiếu bản gốc nào.';
   if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể tự ghi số trang, ngày lập và mục nào ghi người làm chứng ở từng bản. Khi hỏi tiếp, chỉ cần mô tả mục khác nhau, không cần gửi ảnh hoặc tên.';
@@ -1069,6 +1073,10 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  const latest=normalized(state.text.split('\n').at(-1)||'');
  const summaryRequested=/\b(?:tom tat|zusammenfassung)\b/.test(latest);
  const locale=german(question)?1:0;
+ if(/\b(?:du kien co the dung ngay|chua lay duoc them giay to)\b/.test(latest)){
+  const damagedDocumentFollowup=damagedResidenceDocumentPreparation(state.text);
+  if(damagedDocumentFollowup)return damagedDocumentFollowup;
+ }
  if(initial.key!=='intake.residence-address-error'&&residenceAddressCorrection(text)){
   const verify:Pair=[
    'Đối chiếu số nhà và ngày ghi nhận địa chỉ trên giấy xác nhận với giấy tờ thể hiện địa chỉ đúng. Bạn có thể tự so sánh, không cần gửi ảnh hay địa chỉ đầy đủ.',
