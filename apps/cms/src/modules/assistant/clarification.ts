@@ -1145,6 +1145,12 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   return summaryRequested?summary[locale]:history.includes(normalized(verify[locale]))?receiver[locale]:verify[locale];
  }
  if(initial.key!=='asset-division.country'&&/\bdanh muc tai san truoc khi chia\b/.test(text)&&countryState(state.countryText).known){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Ghi vào danh mục từng tài sản đã xác định được, ai đang quản lý và giấy nào bạn đã xem. Đánh dấu tài sản do người khác quản lý để xác minh giấy tờ của tài sản đó và căn cứ chia.';
+  if(/\bchua lay duoc them giay to\b/.test(latest)){
+   return /\bnguoi than\b/.test(text)
+    ?'Hỏi nơi tiếp nhận: Người thân có thể nộp trước danh mục có ghi tài sản do người khác quản lý không, và cần giấy gì để làm thay tôi hoặc bổ sung giấy tờ của tài sản đó?'
+    :'Hỏi nơi tiếp nhận: Tôi có thể nộp danh mục hiện có trước và đánh dấu tài sản do người khác quản lý không, và họ cần đối chiếu thông tin nào về tài sản đó?';
+  }
   const list:Pair=[
    'Bạn có thể lập danh mục theo từng tài sản, ghi giấy tờ sở hữu nếu có, ai đang giữ hoặc quản lý và điều gì chưa đối chiếu được.',
    'Erstellen Sie eine Liste mit Eigentumsnachweis, aktueller Verwaltung und offenen Angaben für jeden Vermögenswert.',
