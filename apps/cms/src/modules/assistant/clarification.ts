@@ -671,7 +671,14 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bnoi mieng\b/.test(latest))return 'Ghi lại họ yêu cầu mặt nào và thông tin cần kiểm tra. Nếu chưa có thông báo bằng văn bản, hỏi đơn vị xử lý xác nhận cách nộp bản đủ mặt trước khi gửi.';
   return 'Đối chiếu nội dung ở cả hai mặt để xác định bản sao đang thiếu gì. Nếu chỉ còn bản chụp, hỏi nơi nhận họ cần bản sao đủ hai mặt hay cần đối chiếu bản gốc. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản chụp hiện có đáp ứng yêu cầu của nơi nhận.';
  }
- if(addressHistoryEvidence(text)&&(addressHistoryEvidence(latest)||followup||/\b(?:ban dich|yeu cau bo sung|buoc tiep theo|tu kiem tra)\b/.test(latest))){
+ if(addressHistoryEvidence(text)&&(addressHistoryEvidence(latest)||followup||/\b(?:ban chup|du kien co the dung ngay|chua lay duoc them giay to|ban dich|yeu cau bo sung|buoc tiep theo|tu kiem tra)\b/.test(latest))){
+  if(/\bchuyen khoi dia chi cu\b/.test(text)){
+   if(/\bchua lay duoc them giay to\b/.test(latest) && /\bban chup\b/.test(text))return 'Hỏi nơi tiếp nhận: Tôi có thể dùng bản chụp để đối chiếu trước ngày chuyển đi không, và nếu cần bản gốc thì chủ nhà cũ có thể xuất trình trực tiếp hay phải giao lại cho tôi?';
+   if(/\bdu kien co the dung ngay\b/.test(latest) && /\bban chup\b/.test(text))return 'Dùng ngày chuyển đi và các chi tiết đọc được trên bản chụp để lập mốc đối chiếu. Nếu ngày bàn giao khác ngày chuyển đi, ghi hai mốc riêng. Cần hỏi nơi nhận họ có cần xem bản gốc chủ nhà cũ đang giữ hay chấp nhận hình thức xác minh khác.';
+   if(/\bban chup\b/.test(latest))return /\b(?:kha ro|chua lay lai)\b/.test(latest)
+    ?'Nếu ảnh đọc được ngày bàn giao, đối chiếu ngày đó với ngày chuyển đi trước. Sau đó hỏi nơi nhận có thể xem ảnh để kiểm tra sơ bộ hay cần bản gốc từ chủ nhà cũ.'
+    :'Kiểm tra bản chụp có đọc được ngày bàn giao và đủ trang không. Giữ liên hệ với chủ nhà cũ để biết có thể đối chiếu bản gốc khi nơi nhận yêu cầu.';
+  }
   if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi lại địa chỉ và mốc thời gian cần xác minh. Còn cần hỏi nơi tiếp nhận họ muốn đối chiếu giấy tờ nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   if(/\bban dich\b/.test(latest))return 'Hỏi nơi nhận họ cần dịch giấy nào, sang ngôn ngữ nào và chấp nhận bản dịch theo hình thức nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể của nơi nhận.';
   if(/\b(?:hai buoc|theo thu tu)\b/.test(latest)&&/\bchuyen khoi dia chi cu\b/.test(text))return '1. Ghi mốc chuyển đi và xác định ai đang giữ biên bản bàn giao. 2. Hỏi nơi tiếp nhận họ muốn xác minh ngày chuyển đi hay việc bàn giao nhà, rồi hỏi người giữ biên bản có thể cung cấp thông tin nào.';
