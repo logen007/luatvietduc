@@ -1282,6 +1282,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   return summaryRequested||history.includes(normalized(discrepancy[locale]))?summary[locale]:history.includes(normalized(comparison[locale]))?discrepancy[locale]:comparison[locale];
  }
  if(initial.key!=='intake.refund-office-after-move'&&refundOfficeAfterMove(text)){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng kỳ thuế, mốc đổi địa chỉ và ngày nộp trên biên nhận nếu đã nộp. Còn cần xác minh hồ sơ có được chuyển hay chưa, hoặc đơn vị nào nhận hồ sơ mới nếu bạn chưa nộp.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Nếu đã nộp, hỏi đơn vị ghi trên biên nhận họ còn giữ hồ sơ hoàn thuế sau khi bạn đổi địa chỉ không và có thể bổ sung qua kênh nào. Nếu chưa nộp, hỏi nơi dự kiến tiếp nhận họ cần mốc cư trú nào để xác định nơi nộp.';
   const receipt:Pair=[
    'Nếu đã nộp hồ sơ, dùng thông tin trên biên nhận để hỏi cơ quan đã tiếp nhận xem hồ sơ còn ở đó hay đã được chuyển. Bạn không cần gửi mã hồ sơ trong cuộc trò chuyện này.',
    'Wenn der Antrag bereits eingereicht wurde, klären Sie anhand der Eingangsbestätigung, ob die bisherige Stelle ihn noch bearbeitet oder weitergeleitet hat. Geben Sie hier kein Aktenzeichen an.',
