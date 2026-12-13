@@ -1203,6 +1203,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   if(initial.key!=='asset-division.basis'||history.includes(normalized(initial.text)))return history.includes(normalized(list[locale]))?verify[locale]:list[locale];
  }
  if(initial.key!=='intake.marriage-record-error'&&marriageRecordCorrection(text)){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng giấy kết hôn để chỉ ra phần tên bị đánh máy sai, rồi đối chiếu với giấy tờ đang ghi tên đúng. Còn cần hỏi nơi giữ sổ lỗi chỉ nằm trên giấy đã cấp hay cũng có trong thông tin đăng ký.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi giữ hồ sơ: Tôi có thể dùng giấy kết hôn và giấy tờ ghi tên đúng đang có để đối chiếu trước không, và nếu tên trong sổ cũng sai thì cần bổ sung giấy nào?';
   const germanCertificateForVietnam=/\bco quan duc cap\b/.test(text)&&/\b(?:dung|nop) tai viet nam\b/.test(text);
   if(germanCertificateForVietnam&&locale===0){
    if(summaryRequested)return 'Trước hết, ghi lại phần tên bị sai trên giấy kết hôn và phần tên đúng trên hộ chiếu, giấy khai sinh. Còn cần xác minh ở Đức liệu lỗi nằm trên giấy hay cả trong sổ gốc, và ở Việt Nam nơi nhận cần đối chiếu tài liệu nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận các yêu cầu cụ thể này.';
