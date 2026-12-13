@@ -437,7 +437,9 @@ export function documentEvidencePreparation(question:string):string|null{
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
  if(!countryState(state.countryText).known||/\b(?:tu choi|khieu nai|tranh chap|tinh giup|ket luan vu viec)\b/.test(text))return null;
  const followup=isChecklistFollowup(latest)||/\b(?:hai buoc can xac minh|theo thu tu)\b/.test(latest);
- if(foreignDivorceRecordEvidence(text)&&(followup||foreignDivorceRecordEvidence(latest)||asksForCrossBorderSteps(latest)||/\b(?:tu kiem tra|ban chup|chua co huong dan)\b/.test(latest))){
+ if(foreignDivorceRecordEvidence(text)&&(followup||foreignDivorceRecordEvidence(latest)||asksForCrossBorderSteps(latest)||/\b(?:tu kiem tra|du kien co the dung ngay|chua lay duoc them giay to|ban chup|chua co huong dan)\b/.test(latest))){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng tên cơ quan ban hành, ngày quyết định và thông tin còn đọc được để đối chiếu với giấy tờ gia đình cần cập nhật. Còn cần hỏi nơi nhận tài liệu nào phải được xuất trình và họ muốn xác minh nội dung gì từ nơi cấp.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể dùng tài liệu đang có để đối chiếu trước nội dung quyết định ly hôn không, và nếu chưa lấy được bản gốc thì họ cần xác nhận nào từ cơ quan ban hành?';
   if(/\btom tat\b/.test(latest))return 'Bước đầu là xác định giấy tờ gia đình cần cập nhật và đối chiếu với quyết định ly hôn đang có. Còn cần xác minh nơi nhận cần loại bản nào và có yêu cầu giấy xác nhận từ nơi cấp hay không. Mình chưa tìm thấy nguồn đã duyệt xác nhận thủ tục cụ thể.';
   if(/\bhai buoc\b/.test(latest))return '1. Ghi cơ quan ban hành, ngày quyết định, thông tin có thể đọc được và loại bản đang có. 2. Hỏi nơi nhận giấy tờ gia đình họ cần đối chiếu nội dung nào và cần bản chính, bản sao hay tài liệu bổ sung.';
   if(asksForCrossBorderSteps(latest))return 'Ở nước cấp, hỏi cơ quan ban hành cách lấy bản quyết định hoặc giấy xác nhận còn thiếu. Ở nơi cập nhật giấy tờ gia đình, hỏi họ cần đối chiếu nội dung nào và tiếp nhận tài liệu do nước ngoài cấp theo hình thức nào.';
