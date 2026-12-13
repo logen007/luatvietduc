@@ -112,7 +112,7 @@ const topics:Topic[]=[
  {id:'inheritance',match:/\b(thua ke|di chuc|di san|erbrecht|erbschaft|testament)\b/,bare:/^(?:thua ke|di chuc|erbrecht|erbschaft|testament)$/,slots:[country,
   {key:'inheritance.situation',text:['Bạn đang tìm hiểu việc lập di chúc hay việc phân chia di sản đã phát sinh?','Geht es um die Erstellung eines Testaments oder um einen bereits eingetretenen Erbfall?'],known:/\b(lap di chuc|phan chia|di san|nguoi thua ke|da mat|erstellung|erbfall|verstorben)\b/},
   {key:'parties',text:texts.parties,known:value=>partyFacts(value)},timeline]},
- {id:'family',match:/\b(ket hon|ly hon|hon nhan|heirat|scheidung|ehe)\b/,bare:/^(?:ket hon|ly hon|hon nhan|heirat|scheidung|ehe)$/,slots:[country,
+ {id:'family',match:/\b(ket hon|ly hon|hon nhan|cha nhan con|heirat|scheidung|ehe)\b/,bare:/^(?:ket hon|ly hon|hon nhan|heirat|scheidung|ehe)$/,slots:[country,
   {key:'family.situation',text:['Bạn đang tìm hiểu việc đăng ký, chấm dứt hôn nhân hay vấn đề liên quan đến con hoặc tài sản?','Geht es um Eheschließung, Scheidung oder Fragen zu Kindern oder Vermögen?'],known:value=>/\b(dang ky|cham dut|con|tai san|eheschlie|kind\w*|vermogen\w*)\b/.test(normalized(value.normalize('NFC').replace(/(?<!\p{L})còn(?!\p{L})/giu,'remaining')))},{...timeline,known:value=>timelineKnown(value)||/\b(da ly hon|da co (?:quyet dinh|ban an)|bereits geschieden|rechtskraftig geschieden)\b/.test(normalized(value))},{key:'parties',text:texts.parties,known:value=>partyFacts(value)}]},
  {id:'work',match:/\b(lao dong|viec lam|hop dong lao dong|hop dong(?=[^.!?\n]{0,60}\bdia diem lam viec\b)|ca lam(?: viec)?|thoi gio lam viec|sa thai|arbeits\w*|kundigung)\b/,bare:/^(?:lao dong|viec lam|hop dong lao dong|sa thai|arbeits\w*|kundigung)$/,slots:[country,
   {key:'work.workplace',text:['Địa điểm làm việc mới theo thông báo ở quốc gia nào?','In welchem Land liegt der neue Arbeitsort laut Mitteilung?'],known:value=>{
@@ -395,6 +395,16 @@ const creditTransferEvidence=(text:string)=>/\b(?:chuyen tiep|chuyen doi|cong nh
 const originalLostAfterTranslation=(text:string)=>/\b(?:tai lieu|giay to)\b/.test(text)
  &&/\b(?:that lac|bi mat) sau khi dich\b/.test(text);
 
+function foreignPaternityRecordPreparation(text:string,latest:string):string|null{
+ if(!/\bghi nhan viec cha nhan con\b/.test(text)||!/\bvan ban xac nhan\b/.test(text))return null;
+ if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể dùng văn bản xác nhận việc cha nhận con của cơ quan nước ngoài để kiểm tra sơ bộ không, và cần bổ sung gì sau khi xác định được nơi cấp?';
+ if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng văn bản hiện có để ghi lại tên cơ quan, ngày ban hành và phần xác nhận quan hệ cha con. Còn cần xác minh quốc gia cấp nếu chưa rõ và hỏi nơi tiếp nhận muốn đối chiếu bản nào.';
+ if(/\btom tat\b/.test(latest))return 'Bước đầu là xác định văn bản do cơ quan nào cấp và ghi nhận việc gì. Còn cần đối chiếu hình thức văn bản với yêu cầu của nơi xử lý. Mình chưa tìm thấy nguồn đã duyệt xác nhận văn bản hiện có đủ cho hồ sơ.';
+ if(/\bhai buoc\b/.test(latest))return '1. Kiểm tra cơ quan cấp, ngày cấp và nội dung xác nhận việc cha nhận con. 2. Hỏi nơi xử lý họ cần xem bản gốc, bản dịch hay giấy bổ sung để đối chiếu.';
+ if(/\bthong tin nao con can\b/.test(latest))return 'Nơi xử lý đã rõ. Đọc trên văn bản để xác định cơ quan và quốc gia đã cấp, ngày cấp và nội dung ghi nhận quan hệ cha con. Sau đó hỏi nơi tiếp nhận cần đối chiếu văn bản theo hình thức nào.';
+ return null;
+}
+
 export function documentEvidencePreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
@@ -410,6 +420,8 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bchua co huong dan\b/.test(latest))return 'Hỏi nơi nhận họ cần xác minh việc ly hôn hay chỉ cần cập nhật một mục cụ thể trong giấy tờ. Nêu loại quyết định và nơi ban hành để họ chỉ rõ giấy tờ cần đối chiếu.';
   return 'Đối chiếu quyết định ly hôn với giấy tờ gia đình bạn muốn cập nhật. Ghi lại cơ quan ban hành, ngày quyết định và thông tin nào cần sửa. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh mục giấy tờ cụ thể.';
  }
+ const paternityPreparation=foreignPaternityRecordPreparation(text,latest);
+ if(paternityPreparation)return paternityPreparation;
  if(parentChildRecordEvidence(text)&&(followup||asksForCrossBorderSteps(latest)||/\b(?:quan he (?:me con|cha con)|tu kiem tra)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là xác định giấy nào ghi quan hệ cha hoặc mẹ với con. Còn cần đối chiếu phần họ tên khác nhau và hỏi nơi nhận có yêu cầu thêm xác nhận không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
   if(/\bhai buoc\b/.test(latest))return '1. Xem giấy hộ tịch nào ghi quan hệ và đánh dấu sự khác nhau trong cách viết tên trên các giấy. 2. Hỏi nơi nhận họ cần giấy chứng minh quan hệ, giấy giải thích phần tên khác nhau, hay cả hai.';
@@ -1078,6 +1090,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
  const latest=normalized(state.text.split('\n').at(-1)||'');
  const summaryRequested=/\b(?:tom tat|zusammenfassung)\b/.test(latest);
  const locale=german(question)?1:0;
+ const paternityPreparation=/\bnoi xu ly la (?:viet nam|duc)\b/.test(text)?foreignPaternityRecordPreparation(text,latest):null;
+ if(paternityPreparation)return paternityPreparation;
  if(/\b(?:du kien co the dung ngay|chua lay duoc them giay to)\b/.test(latest)){
   const damagedDocumentFollowup=damagedResidenceDocumentPreparation(state.text);
   if(damagedDocumentFollowup)return damagedDocumentFollowup;
