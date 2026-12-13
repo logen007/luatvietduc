@@ -674,7 +674,12 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể tự lập hai dòng ghi tên giấy, ngày cấp, cơ quan cấp và điểm khác nhau. Đánh dấu bản dự kiến giao để khi lập biên nhận có thể ghi đúng bản thực tế giao. Không cần gửi số giấy hay ảnh.';
   return 'Đặt hai bản cạnh nhau và ghi riêng tên giấy, cơ quan cấp, ngày cấp và khác biệt nhìn thấy. Nếu lập biên nhận, ghi rõ bản thực tế được giao và người nhận. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản nào cần nộp.';
  }
- if(leaveCarryoverEvidence(text)&&(followup||leaveCarryoverEvidence(latest)||/\btu kiem tra\b/.test(latest))){
+ if(leaveCarryoverEvidence(text)&&(followup||leaveCarryoverEvidence(latest)||/\btu kiem tra|ban chup|du kien co the dung ngay|chua lay duoc them giay to\b/.test(latest))){
+  if(/\bban chup\b/.test(latest))return /\b(?:kha ro|chua lay lai)\b/.test(latest)
+   ?'Dùng bản chụp rõ để đối chiếu ngày xin nghỉ và năm tính phép trước. Nếu đơn vẫn đang chờ duyệt, hỏi bộ phận quản lý phép họ đã ghi nhận đơn chưa và có cần xem bản gốc để kiểm tra không.'
+   :'Kiểm tra bản chụp còn đọc được ngày nộp đơn, thời gian xin nghỉ và năm tính phép không. Sau đó hỏi bộ phận quản lý phép họ có thể dùng bản chụp để đối chiếu trước không.';
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng ngày nộp và thời gian xin nghỉ ghi trên đơn để tra tình trạng duyệt. Còn cần đối chiếu số dư phép thực tế và hướng dẫn chuyển phép của đơn vị.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi bộ phận quản lý phép: Đơn đã được ghi nhận ở trạng thái nào, và tôi có thể dùng giấy đang có để đối chiếu số ngày còn lại trước khi hỏi về chuyển phép không?';
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu đơn nghỉ với số ngày phép còn lại của năm hiện tại. Còn cần làm rõ đơn đã được duyệt chưa, đơn vị đang ghi nhận số dư thế nào và có hướng dẫn chuyển sang năm sau không. Mình chưa tìm thấy nguồn đã duyệt xác nhận điều kiện áp dụng cho hồ sơ này.';
   if(/\bhai buoc\b/.test(latest))return '1. Ghi lại năm phát sinh ngày phép, số dư và trạng thái của đơn nghỉ. 2. Hỏi bộ phận quản lý phép số ngày đang chờ duyệt được ghi nhận thế nào và nếu muốn chuyển sang năm sau thì cần xác nhận ở đâu.';
   if(/\b(?:tu kiem tra|du kien co the doi chieu)\b/.test(latest))return 'Bạn có thể tự so năm tính phép, số ngày còn lại, ngày dự kiến nghỉ và trạng thái duyệt. Ghi riêng điều còn thiếu, chẳng hạn bảng phép chưa cập nhật hoặc đơn chưa có phản hồi. Bạn không cần gửi ảnh đơn hay thông tin cá nhân.';
