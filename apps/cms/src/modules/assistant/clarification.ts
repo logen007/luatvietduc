@@ -1330,6 +1330,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   return summaryRequested?summary[locale]:history.includes(normalized(handover[locale]))?pending[locale]:history.includes(normalized(provider[locale]))?handover[locale]:provider[locale];
  }
  if(initial.key!=='intake.post-contract-confidentiality'&&postContractConfidentiality(text)){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng đường dẫn công khai và ngày đăng để đối chiếu với ngày hợp đồng kết thúc. Còn cần đọc điều khoản về thời hạn bảo mật và xác minh ngoại lệ có đề cập đúng phần thông tin đã đăng hay không.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi đang xem xét: Có thể dùng đường dẫn và ngày công khai để đối chiếu trước không, và họ cần xem mục nào về thời hạn hoặc ngoại lệ trong điều khoản bảo mật? Chỉ gửi phần cần đối chiếu qua kênh được phép.';
   const evidence:Pair=[
    'Ghi lại nơi và thời điểm thông tin được công khai, rồi đối chiếu với ngày hợp đồng kết thúc. Khi kiểm tra điều khoản, chỉ chia sẻ phần mô tả ngoại lệ và thời hạn nếu có.',
    'Halten Sie Ort und Zeitpunkt der Veröffentlichung fest und vergleichen Sie diese mit dem Vertragsende. Geben Sie zur Prüfung nur die Beschreibung von Ausnahmen und Fristen weiter.',
