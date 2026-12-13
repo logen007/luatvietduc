@@ -1292,6 +1292,9 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   return summaryRequested?summary[locale]:history.includes(normalized(evidence[locale]))?pending[locale]:history.includes(normalized(next[locale]))?evidence[locale]:next[locale];
  }
  if(initial.key!=='intake.foreign-marriage-recording'&&foreignMarriageRecording(text)){
+  if(/\bchua chuyen ho so\b/.test(latest))return 'Hỏi trước đơn vị đã xác nhận vẫn đang giữ hồ sơ. Dùng ngày nộp ban đầu để họ tra và hỏi bản dịch giấy kết hôn đã có trong hồ sơ chưa hoặc cần bổ sung theo cách nào.';
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng giấy kết hôn, bản dịch hiện có và ngày nộp ban đầu để đối chiếu với hồ sơ. Còn cần xác minh nơi giữ hồ sơ muốn xem bản gốc, bản sao hay cần bản dịch theo hình thức khác.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi đang giữ hồ sơ: Tôi có thể dùng giấy kết hôn và bản dịch hiện có để đối chiếu trước không, và nếu cần bổ sung thì thiếu mục nào trong hồ sơ đã nộp?';
   const next:Pair=[
    'Bản dịch đã có thì kiểm tra thông tin khớp với giấy kết hôn. Hãy xác minh với nơi ghi nhận họ cần bản chính hay bản sao và yêu cầu gì đối với bản dịch.',
    'Vergleichen Sie die fertige Übersetzung mit der Heiratsurkunde. Fragen Sie die zuständige Stelle, ob sie Original oder Kopie benötigt und welche Anforderungen an die Übersetzung gelten.',
