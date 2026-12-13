@@ -480,7 +480,12 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đối chiếu bản sao đã nộp với giấy mới và thông báo đổi số nếu có. Xem giấy nào thể hiện số cũ, giấy nào thể hiện số mới và giấy nào giúp nối hai thông tin.';
   return 'Ghi lại giấy đã nộp đang dùng số cũ hay số mới, ngày đổi số và loại xác nhận đổi số đang có. Hỏi đúng nơi đã nhận hồ sơ họ cần bổ sung bản nào để đối chiếu. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu cụ thể.';
  }
- if(translationAndNotarizationComparison(text)&&(followup||translationAndNotarizationComparison(latest)||/\b(?:bao gia|ban dich|tu kiem tra|hai buoc)\b/.test(latest))){
+ if(translationAndNotarizationComparison(text)&&(followup||translationAndNotarizationComparison(latest)||/\b(?:phieu hen|du kien co the dung ngay|chua lay duoc them giay to|bao gia|ban dich|tu kiem tra|hai buoc)\b/.test(latest))){
+  if(/\bphieu hen\b/.test(latest))return /\bkhong ghi\b/.test(latest)
+   ?'Có. Hỏi đơn vị ghi trên phiếu hẹn cuộc hẹn dành cho công chứng hợp đồng, xác nhận chữ ký người dịch hay cả hai, và cần mang tài liệu nào.'
+   :'Xem phiếu điện tử ghi đơn vị tiếp nhận và nội dung hẹn gì. Đối chiếu với hai dòng trên báo giá để biết mục nào cần hỏi lại trước ngày hẹn.';
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng hai mục trên báo giá để xác định tài liệu gắn với từng dịch vụ. Nếu phiếu hẹn chỉ ghi ngày, còn cần xác minh cuộc hẹn xử lý mục nào và sẽ có giấy gì sau đó.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi đơn vị tiếp nhận: Với báo giá có cả công chứng hợp đồng và xác nhận chữ ký người dịch, cuộc hẹn của tôi xử lý mục nào và tôi cần mang tài liệu gì để đối chiếu?';
   if(/\btom tat\b/.test(latest))return 'Bước đầu là tách hai mục trong báo giá theo tài liệu được xử lý: hợp đồng và bản dịch. Còn cần hỏi bên lập báo giá họ sẽ thực hiện việc gì ở mỗi mục và nơi nhận có yêu cầu cả hai không. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của hồ sơ này.';
   if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể tự tách hai dòng trong báo giá theo tên dịch vụ, giấy được xử lý và mức phí. Đánh dấu dòng nào đề cập hợp đồng, dòng nào đề cập bản dịch hoặc chữ ký của người dịch. Không cần gửi ảnh báo giá.';
   if(/\bgiay to (?:nao|gi) can doi chieu\b/.test(latest))return 'Đặt báo giá cạnh hợp đồng và bản dịch nếu bạn đang có cả hai. Đối chiếu tên giấy ghi trên từng dòng báo giá để biết đơn vị cung cấp định xử lý giấy nào.';
