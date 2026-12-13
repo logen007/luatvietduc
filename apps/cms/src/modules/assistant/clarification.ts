@@ -1198,6 +1198,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   return summaryRequested||history.includes(normalized(verify[locale]))?summary[locale]:history.includes(normalized(compare[locale]))?verify[locale]:compare[locale];
  }
  if(initial.key!=='intake.insurance-contribution-gap'&&insuranceContributionGap(text)){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng mốc kết thúc ở đơn vị cũ và mốc bắt đầu ở đơn vị mới để khoanh khoảng cần kiểm tra. Còn cần đối chiếu bản ghi quá trình đóng để biết tháng nào thực sự thiếu và đơn vị nào có chứng từ cho tháng đó.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể đối chiếu trước thời gian chuyển giữa hai đơn vị bằng bản ghi đang có không, và nếu còn thiếu tháng nào thì cần xác nhận từ đơn vị nào?';
   const compare:Pair=[
    'Bạn có thể ghi lại tháng bắt đầu, tháng kết thúc và đơn vị liên quan cho từng giai đoạn. Đối chiếu các mốc đó với bản ghi quá trình đóng để xác định tháng còn thiếu.',
    'Notieren Sie Beginn, Ende und zuständige Stelle für jeden Zeitraum. Vergleichen Sie diese Daten mit dem Beitragsverlauf, um die fehlenden Monate zu bestimmen.',
