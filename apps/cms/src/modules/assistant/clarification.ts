@@ -1363,6 +1363,8 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
    'Nếu hồ sơ đã được nộp, hãy hỏi nơi đang giữ hồ sơ xem họ cần đối chiếu hai bản hợp đồng hay cần thêm xác nhận của nền tảng. Giữ lại phản hồi cùng mốc nộp hồ sơ.',
    'Wenn die Unterlagen bereits eingereicht wurden, fragen Sie die zuständige Stelle, ob beide Vertragsfassungen ausreichen oder eine Bestätigung der Plattform nötig ist. Bewahren Sie die Antwort mit dem Einreichungsdatum auf.',
   ];
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Giữ nguyên hai bản và đối chiếu tên tệp, ngày gửi và điều khoản khác nhau. Còn cần xác minh bản nào được gửi ký và bản nào đã được nơi tiếp nhận ghi nhận.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể dùng hai bản đang có cùng email gửi ký để đối chiếu trước không, và cần bổ sung mục nào từ nhật ký nền tảng?';
   const pending:Pair=[
    'Nếu nơi giữ hồ sơ chưa xác nhận sẽ dùng bản nào, ghi lại ngày gửi từng bản và ngày họ nhận. Hỏi họ cần bản nào để đối chiếu với nhật ký gửi ký.',
    'Hat die zuständige Stelle noch keine Fassung bestätigt, halten Sie Versand- und Eingangsdatum beider Fassungen fest. Fragen Sie, welche Fassung sie mit dem Signaturprotokoll abgleichen möchte.',
