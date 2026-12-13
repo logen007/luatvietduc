@@ -1097,6 +1097,12 @@ export function unrepeatedClarification(initial:Clarification,previous:readonly 
   if(damagedDocumentFollowup)return damagedDocumentFollowup;
  }
  if(initial.key!=='intake.residence-address-error'&&residenceAddressCorrection(text)){
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng số nhà trên giấy xác nhận và giấy tờ ghi địa chỉ đúng để chỉ ra chỗ lệch. Còn cần xác minh với cơ quan cấp số nhà có sai trong dữ liệu cư trú hay chỉ sai trên giấy đã cấp.';
+  if(/\bchua lay duoc them giay to\b/.test(latest)){
+   return /\bnguoi than\b/.test(text)
+    ?'Hỏi nơi tiếp nhận: Người thân có thể mang giấy xác nhận cư trú đang ghi sai số nhà để đối chiếu trước không, và cần giấy gì để làm thay tôi?'
+    :'Hỏi nơi đang xử lý: Tôi có thể dùng giấy xác nhận hiện có để đối chiếu số nhà trước không, và trong yêu cầu bổ sung cần giấy nào thể hiện địa chỉ đúng?';
+  }
   const verify:Pair=[
    'Đối chiếu số nhà và ngày ghi nhận địa chỉ trên giấy xác nhận với giấy tờ thể hiện địa chỉ đúng. Bạn có thể tự so sánh, không cần gửi ảnh hay địa chỉ đầy đủ.',
    'Vergleichen Sie Hausnummer und Erfassungsdatum auf der Bescheinigung mit einem Beleg zur richtigen Adresse. Sie brauchen weder Bilder noch die vollständige Adresse zu senden.',
