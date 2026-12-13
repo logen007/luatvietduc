@@ -400,6 +400,8 @@ const scholarshipProgramChange=(text:string)=>/\bhoc bong\b/.test(text)
 const translationAndNotarizationComparison=(text:string)=>/\b(?:phan biet|so sanh)\b/.test(text)
  &&/\bcong chung (?:hop dong|giao dich)\b/.test(text)&&/\b(?:xac nhan|chung thuc) chu ky nguoi dich\b/.test(text);
 
+const renamedPlaceRecord=(text:string)=>/\bdia danh hanh chinh da doi ten\b/.test(text)
+ &&/\bdung o thoi diem cap\b/.test(text);
 const oldCopyAfterRenumbering=(text:string)=>/\bban sao cu\b/.test(text)
  &&/\bgiay to goc\b/.test(text)&&/\b(?:thay so|doi so)\b/.test(text);
 
@@ -503,6 +505,16 @@ export function documentEvidencePreparation(question:string):string|null{
   if(/\bhai buoc\b/.test(latest))return 'Trước hết, đối chiếu học phần dự định chuyển với đề cương và số tín chỉ đã học. Sau đó hỏi trường nhận họ cần bảng điểm, mô tả học phần hay xác nhận thang điểm theo hình thức nào.';
   if(/\btu kiem tra\b/.test(latest))return 'Bạn có thể lập bảng đối chiếu theo từng học phần: tên môn, số tín chỉ, điểm và thang điểm tối đa. Đánh dấu những mục chưa có đề cương hoặc chưa rõ cách quy đổi để hỏi trường nhận.';
   return 'Ghi lại tên môn, số tín chỉ, kết quả và thang điểm ở trường cũ. Hỏi trường nhận họ đối chiếu theo nội dung học phần hay theo quy định chuyển tín chỉ riêng. Mình chưa tìm thấy nguồn đã duyệt xác nhận yêu cầu của trường.';
+ }
+ if(renamedPlaceRecord(text)){
+  if(/\bban chup\b/.test(latest))return /\b(?:kha ro|chua lay lai)\b/.test(latest)
+   ?'Dùng bản chụp để đọc chính xác địa danh và ngày cấp trước. Sau đó đối chiếu tên cũ với tên hiện nay và hỏi nơi nhận có thể dùng bản chụp để tra trước hay cần bản gốc.'
+   :'Kiểm tra bản chụp còn đọc được địa danh, ngày cấp và tên cơ quan cấp không. Ghi lại mục còn thiếu để hỏi nơi tiếp nhận cách đối chiếu.';
+  if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng tên địa danh và ngày cấp còn đọc được để xác định giấy đang ghi tên nào. Còn cần đối chiếu văn bản đổi tên và hỏi nơi nhận họ cần xác nhận tên cũ, tên mới hay yêu cầu cập nhật giấy.';
+  if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi nhận: Tôi có thể dùng giấy đang có để tra địa danh theo ngày cấp trước không, và cần tài liệu nào để xác nhận tên cũ và tên hiện nay chỉ cùng một địa bàn?';
+  if(/\btom tat\b/.test(latest))return 'Bước đầu là ghi tên địa danh và ngày cấp trên giấy. Còn cần xác minh mốc đổi tên và yêu cầu của nơi nhận. Mình chưa tìm thấy nguồn đã duyệt xác nhận giấy này có phải cập nhật hay không.';
+  if(/\bhai buoc\b/.test(latest))return '1. Đối chiếu ngày cấp giấy với ngày địa danh đổi tên. 2. Hỏi nơi tiếp nhận họ cần giấy xác nhận liên hệ giữa hai tên hay muốn cơ quan cấp cập nhật giấy.';
+  return 'Trước hết, ghi tên địa danh trên giấy và ngày cấp, rồi tìm mốc đổi sang tên hiện tại. Hỏi nơi nhận họ cần xác nhận hai tên cùng chỉ một địa bàn hay có yêu cầu khác với hồ sơ này.';
  }
  if(oldCopyAfterRenumbering(text)&&(followup||oldCopyAfterRenumbering(latest)||/\b(?:ban chup|hai buoc|noi mieng|xu ly truc tuyen|tu kiem tra)\b/.test(latest))){
   if(/\btom tat\b/.test(latest))return 'Bước đầu là đối chiếu giấy tờ có số mới với bản sao đã nộp và thông báo đổi số nếu có. Còn cần hỏi nơi đang xử lý họ cần cập nhật giấy nào và bằng cách nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận bản sao cũ còn dùng được cho hồ sơ này.';
@@ -906,7 +918,7 @@ export function isPublicSourceLookup(question:string){
   &&!/\b(?:tu choi|khieu nai|tranh chap|tinh (?:giup|minh)|so thue (?:phai|can) nop)\b/.test(latest);
  if(taxDocumentComparison&&countryState(state.countryText).known)return true;
  if(countryState(state.countryText).known&&proxyTaxPreparation(question))return true;
- if((transferPendingTranscript(text)||multipageCopySealEvidence(text)||deliveryTimestampEvidence(text)||disputedSignatureDocument(text)||childTravelWithGrandparents(text)||rentTransferReceipt(text)||addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||travelReimbursementEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||invoiceAdjustmentEvidence(text)||taxPenaltyReceiptEvidence(text)||parentChildRecordEvidence(text)||foreignDivorceRecordEvidence(text)||absentHeirEvidence(text)||inheritedEquityDocuments(text)||signedElectronicDocument(text)||birthRecordNationality(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||inheritanceNameChange(text)||willWitnessAndRepresentation(text)||multipleWillWitnesses(text)||travelInsuranceDates(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
+ if((renamedPlaceRecord(text)||transferPendingTranscript(text)||multipageCopySealEvidence(text)||deliveryTimestampEvidence(text)||disputedSignatureDocument(text)||childTravelWithGrandparents(text)||rentTransferReceipt(text)||addressHistoryEvidence(text)||incompleteCopyEvidence(text)||maritalStatusPeriod(text)||incomeEvidenceAfterFiling(text)||leaveCarryoverEvidence(text)||assetDocumentHandover(text)||projectCompensationEvidence(text)||travelReimbursementEvidence(text)||overpaymentReceiptEvidence(text)||custodyDecisionCopy(text)||cashReceiptReconciliation(text)||overtimeAndBonusEvidence(text)||invoiceAdjustmentEvidence(text)||taxPenaltyReceiptEvidence(text)||parentChildRecordEvidence(text)||foreignDivorceRecordEvidence(text)||absentHeirEvidence(text)||inheritedEquityDocuments(text)||signedElectronicDocument(text)||birthRecordNationality(text)||translationAppendixEvidence(text)||enrollmentIdentityEvidence(text)||coOwnedAssetEvidence(text)||carrierHandoverEvidence(text)||hostedAddressEvidence(text)||familyAddressRegistration(text)||inheritanceNameChange(text)||willWitnessAndRepresentation(text)||multipleWillWitnesses(text)||travelInsuranceDates(text)||marriageRecordCopyEvidence(text)||birthExtractForEnrollment(text)||scholarshipProgramChange(text)||translationAndNotarizationComparison(text)||oldCopyAfterRenumbering(text)||creditTransferEvidence(text)||originalLostAfterTranslation(text))&&documentEvidencePreparation(question))return true;
  if(residenceNameChangePreparation(question))return true;
  if(countryState(state.countryText).known&&rentalRepairPreparation(question))return true;
  const crossBorderDocument=isChecklistFollowup(latest)||asksForCrossBorderSteps(latest)||/\bban dich\b/.test(latest)?text:latest;
