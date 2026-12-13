@@ -926,7 +926,12 @@ function proxyTaxChecklist(text:string){
 export function proxyTaxPreparation(question:string):string|null{
  const state=intakeState(question.replace(/\nCâu hỏi tiếp: /g,'\n'));
  const text=normalized(state.text),latest=normalized(state.text.split('\n').at(-1)||'');
- if(!proxyTaxChecklist(text)||(!proxyTaxChecklist(latest)&&!isChecklistFollowup(latest)&&!/\btu kiem tra\b/.test(latest)))return null;
+ if(!proxyTaxChecklist(text)||(!proxyTaxChecklist(latest)&&!isChecklistFollowup(latest)&&!/\b(?:tu kiem tra|phieu hen|du kien co the dung ngay|chua lay duoc them giay to)\b/.test(latest)))return null;
+ if(/\bphieu hen\b/.test(latest))return /\bkhong ghi\b/.test(latest)
+  ?'Có. Hỏi đơn vị trên phiếu cuộc hẹn dùng để nộp hồ sơ thuế thay, xác minh ủy quyền hay nhận kết quả. Nêu rõ người nộp thuế đang ở nước ngoài nếu đó là trường hợp của bạn.'
+  :'Xem phiếu hẹn ghi nơi tiếp nhận, ngày hẹn và mục đích gì. Hỏi đơn vị đó người đi thay cần mang giấy nào để xác minh việc nộp thay.';
+ if(/\bdu kien co the dung ngay\b/.test(latest))return 'Dùng loại hồ sơ, kỳ thuế và thông tin trên phiếu hẹn nếu có để hỏi đúng nơi tiếp nhận. Còn cần xác minh bạn chỉ nộp thay hay được ký hoặc nhận kết quả, và nơi nhận cần giấy nào cho việc đó.';
+ if(/\bchua lay duoc them giay to\b/.test(latest))return 'Hỏi nơi tiếp nhận: Tôi có thể mang hồ sơ hiện có tới để đối chiếu trước không, và nếu chỉ nộp thay thì họ cần xác nhận ủy quyền theo hình thức nào?';
  if(/\btom tat\b/.test(latest)){
   return 'Bước đầu là xác định loại hồ sơ và việc bạn sẽ làm thay. Cần hỏi nơi tiếp nhận họ yêu cầu giấy ủy quyền hoặc giấy tờ đối chiếu nào. Mình chưa tìm thấy nguồn đã duyệt xác nhận danh sách giấy tờ cho trường hợp này.';
  }
