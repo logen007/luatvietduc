@@ -8,6 +8,10 @@
       [
         "Hiện chưa có chức năng tải lên hoặc tiếp nhận giấy tờ cá nhân.",
         "Hỏi đáp nhận tệp PDF, DOCX, TXT, PNG, JPEG và WebP, tối đa 4 tệp mỗi tin nhắn và 10 MB mỗi tệp. Tệp gửi cùng tin nhắn được lưu với hội thoại và chỉ được truy cập theo quyền của hội thoại. Khi tính năng đọc tài liệu bằng AI được bật và hội thoại đủ điều kiện, ảnh hoặc PDF gửi trong lượt đó có thể được Google Gemini xử lý, tối đa 12 MB tổng cộng. Hãy che thông tin nhạy cảm trước khi tải lên."
+      ],
+      [
+        "Không công bố thời hạn lưu hoặc xóa hội thoại cố định khi chưa xác nhận quy trình thực hiện.",
+        "Hội thoại khách chỉ trao đổi với AI, chưa lưu vào tài khoản và chưa chuyển cho chuyên viên, đủ điều kiện tự xóa sau 2 giờ không hoạt động. Bạn có thể xóa cuộc trò chuyện của mình trong lịch sử Hỏi đáp. Hội thoại đã lưu hoặc đã chuyển cho chuyên viên không áp dụng mốc tự xóa này."
       ]
     ],
     "de": [
@@ -18,6 +22,10 @@
       [
         "Beim Aufruf der Website können Hostinganbieter technische Daten wie IP-Adresse, Browserangaben, Zeitstempel und angeforderte Ressourcen in Serverprotokollen verarbeiten. Noch nicht gesendete Eingaben bleiben vorübergehend im Browser. Gesendete Gesprächsnachrichten werden auf dem Server gespeichert und können von berechtigten Fachpersonen bearbeitet werden. Mitarbeiterkonten werden authentifiziert; die Google-Anmeldung für Besucher wartet auf die Einrichtung. Eine Upload-Funktion für Ausweisdokumente wird nicht angeboten.",
         "Beim Aufruf der Website können Hostinganbieter technische Daten wie IP-Adresse, Browserangaben, Zeitstempel und angeforderte Ressourcen in Serverprotokollen verarbeiten. Noch nicht gesendete Eingaben bleiben vorübergehend im Browser. Gesendete Gesprächsnachrichten werden auf dem Server gespeichert und können von berechtigten Fachpersonen bearbeitet werden. Mitarbeiterkonten werden authentifiziert; die Google-Anmeldung für Besucher ist bei aktivierter Verbindung verfügbar. Im Chat können Sie PDF-, DOCX-, TXT-, PNG-, JPEG- und WebP-Dateien anhängen, bis zu vier Dateien pro Nachricht und 10 MB je Datei. Mitgesendete Dateien werden mit dem Gespräch gespeichert. Der Zugriff richtet sich nach den Gesprächsberechtigungen. Wenn die KI-Dokumentverarbeitung aktiviert und für das Gespräch verfügbar ist, kann Google Gemini Bilder oder PDFs aus der aktuellen Nachricht bis insgesamt 12 MB verarbeiten. Schwärzen Sie sensible Angaben vor dem Hochladen."
+      ],
+      [
+        "Eine feste Aufbewahrungs- oder Löschfrist für Gespräche wird ohne bestätigtes Verfahren nicht zugesagt.",
+        "Gastgespräche, die ausschließlich mit der KI geführt, nicht im Konto gespeichert und noch nicht an das Fachteam übergeben wurden, können nach zwei Stunden Inaktivität automatisch gelöscht werden. Im Chatverlauf können Sie Ihre eigenen Gespräche löschen. Für gespeicherte oder bereits an das Fachteam übergebene Gespräche gilt diese automatische Löschfrist nicht."
       ]
     ]
   },

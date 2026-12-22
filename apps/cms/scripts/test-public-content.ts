@@ -36,9 +36,12 @@ export async function testPublicContent(payload:Payload,owner:User){
   assert.deepEqual((await publicArticleList({kind:'news',query:suffix})).docs.map(doc=>doc.id),[news.id]);
   assert.equal((await publicArticleList({query:suffix,country:'DE'})).totalDocs,0);
   await payload.update({collection:'articles',id:visible.id,overrideAccess:false,user:owner,data:{jurisdiction:'BOTH'}});
-  const germanBoth=await publicArticleList({query:suffix,country:'DE'});
-  assert.deepEqual(germanBoth.docs.map(doc=>doc.id),[visible.id]);
-  assert.equal(germanBoth.docs[0].category?.href,'/phap-luat/duc?'+new URLSearchParams({'linh-vuc':category.slug}),'A BOTH article keeps the selected German library context');
+  assert.equal((await publicArticleList({query:suffix,country:'DE'})).totalDocs,0,'Unconfirmed shared scope is not sufficient for the German library');
+  assert.deepEqual((await publicArticleList({query:suffix,country:'VN'})).docs.map(doc=>doc.id),[visible.id]);
+  await payload.update({collection:'articles',id:visible.id,overrideAccess:false,user:owner,data:{jurisdiction:'DE'}});
+  const german=await publicArticleList({query:suffix,country:'DE'});
+  assert.deepEqual(german.docs.map(doc=>doc.id),[visible.id]);
+  assert.equal(german.docs[0].category?.href,'/phap-luat/duc?'+new URLSearchParams({'linh-vuc':category.slug}));
   await payload.update({collection:'articles',id:visible.id,overrideAccess:false,user:owner,data:{jurisdiction:'VN'}});
   const zebra=await create('zebra-sort',true),alpha=await create('alpha-sort',true);
   const sorted=await publicArticleList({query:suffix,group:category.slug,order:'a-z',limit:1,page:1});
@@ -49,7 +52,7 @@ export async function testPublicContent(payload:Payload,owner:User){
   const richBody='<div data-lvd-richtext="1"><p>'+suffix+' quốc <strong>tịch</strong> Đức.</p><p>'+suffix+' gia đình</p><p>tài sản.</p><p>'+suffix+' A &amp; B &lt; 18.</p><p>'+suffix+' literal %_!</p><p>'+suffix+' Không&nbsp;gian.</p></div>';
   const rich=await create('rich-search',true,'article',richBody),privateRich=await create('private-rich-search',false,'article',richBody),withdrawnRich=await create('withdrawn-rich-search',true,'article',richBody);
   await payload.update({collection:'articles',id:withdrawnRich.id,overrideAccess:false,user:owner,data:{reviewState:'withdrawn'}});
-  for(const phrase of ['quốc tịch Đức','gia đình tài sản','A & B < 18','literal %_!','Không gian']){
+  for(const phrase of ['quốc tịch Đức','quoc tich duc','gia đình tài sản','gia dinh tai san','A & B < 18','literal %_!','Không gian']){
    const found=await publicArticleList({query:suffix+' '+phrase,group:category.slug});
    assert.deepEqual(found.docs.map(doc=>doc.id),[rich.id],'Visible phrases match across rich formatting, entities and paragraph boundaries');
    assert.equal(found.totalDocs,1);assert.equal(found.totalPages,1);assert.equal(found.page,1);
