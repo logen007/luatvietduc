@@ -2,10 +2,11 @@
 import {useLocale} from "../../shared/locale";
 import {useEffect,useId,useRef} from 'react';
 import type {WorkspaceState} from '../useWorkspace';
+import {AppLink} from '../../shared/AppLink';
 import {ChatIcon} from './Icons';
 import {AttachmentDetails} from './AttachmentDetails';
 export function ChatComposer({state}:{state:WorkspaceState}){
- const {t}=useLocale();
+ const {t,language}=useLocale();
  const input=useRef<HTMLTextAreaElement>(null),fileInput=useRef<HTMLInputElement>(null),id=useId();
  const disabled=!state.loaded||state.busy||state.uploading||state.conversation?.state==='closed';
  useEffect(()=>{const element=input.current;if(!element)return;element.style.height='auto';element.style.height=Math.min(176,Math.max(52,element.scrollHeight))+'px';},[state.text]);
@@ -45,6 +46,13 @@ export function ChatComposer({state}:{state:WorkspaceState}){
     <button className="chat-submit" type="submit" aria-label={t("Gửi câu hỏi")} disabled={disabled||(!state.text.trim()&&!state.attachments.length)}>{state.busy?<span className="live-spinner"/>:<ChatIcon name="send"/>}</button>
    </div>
   </form>
+  <p className="chat-composer-guidance">
+   {!state.selected&&(language==='de'
+    ?'Wenn verfügbar, antwortet zuerst die KI. Bei Bedarf wird Ihre Frage an das Fachteam weitergeleitet. Es gibt keine feste Antwortzeit. Melden Sie sich an, um das Gespräch zu speichern. '
+    :'Khi khả dụng, AI trả lời trước. Câu hỏi có thể được chuyển cho chuyên viên khi cần. Hiện chưa có thời gian phản hồi cố định. Đăng nhập để lưu hội thoại. ')}
+   {language==='de'?'Schwärzen Sie sensible Angaben vor dem Hochladen. Bei aktivierter KI kann Google Gemini Bilder und PDFs aus der aktuellen Nachricht verarbeiten. ':'Hãy che thông tin nhạy cảm trước khi đính kèm. Khi AI đọc tài liệu được bật, Gemini có thể xử lý ảnh và PDF của lượt gửi này. '}
+   <AppLink href="/quyen-rieng-tu" target="_blank">{t('Quyền riêng tư')}</AppLink>
+  </p>
 
  </div>;
 }

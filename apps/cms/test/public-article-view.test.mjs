@@ -22,7 +22,7 @@ const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.
 async function render(article, {preview, user} = {}){
  const exports={};
  vm.runInNewContext(compiled,{exports,process:{cwd:()=>'/synthetic'},require:name=>({
-  '../../../../modules/public-site/ArticlePhoto':{ArticlePhoto},'../../../../modules/public-site/article-image':{featuredArticleImage},'react/jsx-runtime':jsxRuntime,'../../../../modules/shared/AppLink':{AppLink},'../../../../modules/public-site/search':{photoForArticle:()=> 'berlin'},
+  '../../../../modules/public-site/ArticleLanguageNotice':{ArticleLanguageNotice:()=>null},'../../../../modules/public-site/ArticlePhoto':{ArticlePhoto},'../../../../modules/public-site/article-image':{featuredArticleImage},'react/jsx-runtime':jsxRuntime,'../../../../modules/shared/AppLink':{AppLink},'../../../../modules/public-site/search':{photoForArticle:()=> 'berlin'},
   '../../../../modules/content/article-body':{articleOutline:body=>({html:body,headings:articleOutline('<div data-lvd-richtext="1">'+body+'</div>').headings})},
   '../../../../modules/shared/locale':{LocaleText:({text})=>text,LocaleDate:({value})=>value},
   'next/headers':{headers:async()=>new Headers()},react:{cache:fn=>fn},
@@ -70,7 +70,8 @@ test('the article renders a collapsible table of contents only when headings exi
  const article={slug:'synthetic',title:'Article',kind:'article',language:'vi'};
  assert.doesNotMatch(await render({...article,body:'<p>Only prose</p>'}),/live-article-toc/);
  const html=await render({...article,body:'<h2>Mở đầu</h2><h4>Chi tiết</h4>'});
- assert.match(html,/<details class="live-article-toc" open=""/);
+ assert.match(html,/<nav class="live-article-toc"/);
+ assert.match(html,/<details><summary>Hiện đầy đủ các mục<\/summary>/);
  assert.match(html,/<a href="#muc-mo-dau">Mở đầu<\/a>/);
  assert.match(html,/data-depth="2"><a href="#muc-chi-tiet"/);
  const disabled={...article,showTableOfContents:false,body:'<h2>Mở đầu</h2>'};

@@ -1,0 +1,33 @@
+{
+  "privacy": {
+    "vi": [
+      [
+        "Chính sách này giải thích cách website Luật Việt Đức vận hành, các dữ liệu có thể phát sinh khi truy cập và những điểm cần lưu ý khi sử dụng các chức năng hỏi đáp, tra cứu và liên hệ. Phạm vi tại đây gồm website công khai và chức năng trao đổi với chuyên viên có lưu hội thoại trên máy chủ. Đăng nhập Google đang chờ cấu hình; AI trả lời theo nguồn đã xuất bản khi kết nối được bật, sau thông báo xử lý Gemini tại ô gửi.",
+        "Chính sách này giải thích cách website Luật Việt Đức vận hành, các dữ liệu có thể phát sinh khi truy cập và những điểm cần lưu ý khi sử dụng các chức năng hỏi đáp, tra cứu và liên hệ. Phạm vi tại đây gồm website công khai và chức năng trao đổi với chuyên viên có lưu hội thoại trên máy chủ. Đăng nhập Google khả dụng khi kết nối được bật; AI trả lời theo nguồn đã xuất bản khi kết nối được bật, sau thông báo xử lý Gemini tại ô gửi."
+      ],
+      [
+        "Hiện chưa có chức năng tải lên hoặc tiếp nhận giấy tờ cá nhân.",
+        "Hỏi đáp nhận tệp PDF, DOCX, TXT, PNG, JPEG và WebP, tối đa 4 tệp mỗi tin nhắn và 10 MB mỗi tệp. Tệp gửi cùng tin nhắn được lưu với hội thoại và chỉ được truy cập theo quyền của hội thoại. Khi tính năng đọc tài liệu bằng AI được bật và hội thoại đủ điều kiện, ảnh hoặc PDF gửi trong lượt đó có thể được Google Gemini xử lý, tối đa 12 MB tổng cộng. Hãy che thông tin nhạy cảm trước khi tải lên."
+      ]
+    ],
+    "de": [
+      [
+        "Diese Datenschutzhinweise betreffen die öffentliche Website Luật Việt Đức einschließlich Informationsseiten, Themenübersicht, Chat-Oberfläche und Kontaktformular. Die Website bietet Gespräche mit dem Fachteam, deren Nachrichten auf dem Server gespeichert werden. Die Google-Anmeldung wartet auf die Einrichtung; KI antwortet bei aktivierter Verbindung anhand veröffentlichter Quellen nach dem Gemini-Hinweis im Chat.",
+        "Diese Datenschutzhinweise betreffen die öffentliche Website Luật Việt Đức einschließlich Informationsseiten, Themenübersicht, Chat-Oberfläche und Kontaktformular. Die Website bietet Gespräche mit dem Fachteam, deren Nachrichten auf dem Server gespeichert werden. Die Google-Anmeldung ist bei aktivierter Verbindung verfügbar; KI antwortet bei aktivierter Verbindung anhand veröffentlichter Quellen nach dem Gemini-Hinweis im Chat."
+      ],
+      [
+        "Beim Aufruf der Website können Hostinganbieter technische Daten wie IP-Adresse, Browserangaben, Zeitstempel und angeforderte Ressourcen in Serverprotokollen verarbeiten. Noch nicht gesendete Eingaben bleiben vorübergehend im Browser. Gesendete Gesprächsnachrichten werden auf dem Server gespeichert und können von berechtigten Fachpersonen bearbeitet werden. Mitarbeiterkonten werden authentifiziert; die Google-Anmeldung für Besucher wartet auf die Einrichtung. Eine Upload-Funktion für Ausweisdokumente wird nicht angeboten.",
+        "Beim Aufruf der Website können Hostinganbieter technische Daten wie IP-Adresse, Browserangaben, Zeitstempel und angeforderte Ressourcen in Serverprotokollen verarbeiten. Noch nicht gesendete Eingaben bleiben vorübergehend im Browser. Gesendete Gesprächsnachrichten werden auf dem Server gespeichert und können von berechtigten Fachpersonen bearbeitet werden. Mitarbeiterkonten werden authentifiziert; die Google-Anmeldung für Besucher ist bei aktivierter Verbindung verfügbar. Im Chat können Sie PDF-, DOCX-, TXT-, PNG-, JPEG- und WebP-Dateien anhängen, bis zu vier Dateien pro Nachricht und 10 MB je Datei. Mitgesendete Dateien werden mit dem Gespräch gespeichert. Der Zugriff richtet sich nach den Gesprächsberechtigungen. Wenn die KI-Dokumentverarbeitung aktiviert und für das Gespräch verfügbar ist, kann Google Gemini Bilder oder PDFs aus der aktuellen Nachricht bis insgesamt 12 MB verarbeiten. Schwärzen Sie sensible Angaben vor dem Hochladen."
+      ]
+    ]
+  },
+  "terms": {
+    "vi": [],
+    "de": [
+      [
+        "Fragen im Gespräch mit dem Fachteam werden auf dem Server gespeichert und in die Warteschlange berechtigter Fachpersonen gestellt. Eine Nachricht gilt erst als eingegangen, wenn sie im Gesprächsverlauf erscheint. Feste Antwortzeiten sind derzeit nicht bestätigt. Bei aktivierter KI werden veröffentlichte öffentliche Artikel indexiert. Mit dem Senden nach dem Hinweis im Chat wird die Frage an Google Gemini übermittelt; im kostenlosen Tarif können Inhalte zur Produktverbesserung verwendet werden. Zur Klärung kann zusätzlich die unmittelbar vorherige bestätigte Frage verarbeitet werden, jedoch nicht der gesamte Verlauf oder Anhänge. Bitte keine vertraulichen Dokumente senden. Ohne ausreichende Quellen übernimmt das Fachteam; private Gespräche werden nicht automatisch zu öffentlichen Wissensquellen.",
+        "Fragen im Gespräch mit dem Fachteam werden auf dem Server gespeichert und in die Warteschlange berechtigter Fachpersonen gestellt. Eine Nachricht gilt erst als eingegangen, wenn sie im Gesprächsverlauf erscheint. Feste Antwortzeiten sind derzeit nicht bestätigt. Bei aktivierter KI werden veröffentlichte öffentliche Artikel indexiert. Mit dem Senden nach dem Hinweis im Chat wird die Frage an Google Gemini übermittelt; im kostenlosen Tarif können Inhalte zur Produktverbesserung verwendet werden. Zur Klärung kann zusätzlich die unmittelbar vorherige bestätigte Frage verarbeitet werden, jedoch nicht der gesamte Verlauf. Bei aktivierter Dokumentverarbeitung kann Google Gemini auch geeignete Bilder oder PDFs aus der aktuellen Nachricht verarbeiten. Bitte keine vertraulichen Dokumente senden. Ohne ausreichende Quellen übernimmt das Fachteam; private Gespräche werden nicht automatisch zu öffentlichen Wissensquellen."
+      ]
+    ]
+  }
+}

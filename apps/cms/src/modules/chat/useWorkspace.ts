@@ -440,7 +440,7 @@ export function useWorkspace(staff=false,manageList=true){
   const staffAllowed =
     canEnterAdmin(me?.user);
   const startNew=()=>{if(!visible||!current()||reauthorizing||!loaded||selected!==selection.current||operations.current.busy())return false;if(!selected)return true;drafts.current.save(selected,{text,attachments});const draft=drafts.current.get('');changeSelection('');setConversation(null);setMessages([]);setAttachments(draft.attachments);setError('');setConnectionError('');setText(draft.text);setInternal(false);setPreferHuman(false);return true;};
-  async function openAccount(destination:'/tai-khoan'|'/auth/google'='/tai-khoan'){
+  async function openAccount(destination:'/tai-khoan'|'/tai-khoan?mode=signin'|'/auth/google'='/tai-khoan'){
     if(staff||!visible||!current()||reauthorizing||!loaded||selected!==selection.current)return;
     const ticket=operations.current.begin();if(!ticket)return;
     const valid=()=>current()&&operations.current.isCurrent(ticket);
@@ -457,8 +457,8 @@ export function useWorkspace(staff=false,manageList=true){
        saveDraftHandoff(sessionStorage,me?.user?.id||null,id,{text,attachments},Date.now(),documentKey||outbox.current.pendingKey(id,retryDraft),documentKey?DOCUMENT_CONSENT_VERSION:undefined);
       }
       // Persist first. A blocked storage write keeps the draft on screen.
-      const href=destination+(id?'?conversation='+encodeURIComponent(id):'');
-      if(destination==='/tai-khoan')router.push(href);else window.location.assign(href);
+      const href=destination+(id?(destination.includes('?')?'&':'?')+'conversation='+encodeURIComponent(id):'');
+      if(destination.startsWith('/tai-khoan'))router.push(href);else window.location.assign(href);
     }catch(e){if(valid())setError((e as Error).message||'Chưa giữ được bản nháp. Vui lòng thử lại.');}
     finally{if(operations.current.end(ticket)&&current())setBusy(false);}
   }

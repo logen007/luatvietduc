@@ -14,6 +14,16 @@
       "key": "about",
       "href": "/gioi-thieu",
       "label": "Giới thiệu"
+    },
+    {
+      "key": "contact",
+      "href": "/lien-he",
+      "label": "Liên hệ"
+    },
+    {
+      "key": "questions",
+      "href": "/hoi-dap",
+      "label": "Hỏi đáp"
     }
   ],
   "footer": [

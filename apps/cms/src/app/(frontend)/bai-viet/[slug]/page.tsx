@@ -1,3 +1,4 @@
+import {ArticleLanguageNotice} from '../../../../modules/public-site/ArticleLanguageNotice';
 import {headers} from 'next/headers';
 import {cache} from 'react';
 import {canEnterAdmin} from '../../../../modules/identity/permissions';
@@ -80,12 +81,14 @@ export default async function Page({params,searchParams}:PageProps) {
             </header>
             <div className="live-reading-content">
               {featuredArticleImage(a.featuredImage)&&<figure className="live-reading-cover"><ArticlePhoto image={featuredArticleImage(a.featuredImage)} name={photoForArticle(a)} alt={featuredArticleImage(a.featuredImage)?.alt||a.title} loading="eager" decoding="async"/></figure>}
-              {a.showTableOfContents!==false&&headings.length>0&&<details className="live-article-toc" open>
-                <summary>{tocLabel}</summary>
-                <nav aria-label={tocLabel}>
+              <ArticleLanguageNotice articleLanguage={a.language==='de'?'de':'vi'}/>
+              {a.showTableOfContents!==false&&headings.length>0&&<nav className="live-article-toc" aria-label={tocLabel}>
+                <ul>{headings.filter(heading=>heading.level===topLevel).map(heading=><li key={heading.id}><a href={'#'+heading.id}>{heading.label}</a></li>)}</ul>
+                {headings.some(heading=>heading.level>topLevel)&&<details>
+                  <summary>{a.language==='de'?'Alle Abschnitte anzeigen':'Hiện đầy đủ các mục'}</summary>
                   <ul>{headings.map(heading=><li key={heading.id} data-depth={heading.level-topLevel}><a href={'#'+heading.id}>{heading.label}</a></li>)}</ul>
-                </nav>
-              </details>}
+                </details>}
+              </nav>}
               <div id="noi-dung" className="live-body" lang={a.language==='de'?'de':'vi'} dangerouslySetInnerHTML={{__html:html}}/>
               <footer className="live-reading-footer">
                 {a.sourceUrl && (

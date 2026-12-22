@@ -21,7 +21,7 @@ export function CustomerWorkspace({articles=[]}:{articles?:Card[]}){
  const close=()=>dialog.current?.close();
  const choose=(id:string)=>{if(state.setSelected(id))close();};
  const startNew=()=>{if(state.startNew())close();};
- const accountNavigate=(event:React.MouseEvent<HTMLAnchorElement>)=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();void state.openAccount();};
+ const accountNavigate=(event:React.MouseEvent<HTMLAnchorElement>)=>{if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();void state.openAccount(state.me?.user?'/tai-khoan':'/tai-khoan?mode=signin');};
  const empty=!state.selected&&!state.homepageSubmitting,loading=(!state.loaded&&!state.initializationFailed)||state.homepageSubmitting||Boolean(state.selected&&!state.conversation&&!state.connectionError);
  // Reveal the settled entry once, without replaying on polling or new messages.
  useEffect(()=>{if(!loading||state.initializationFailed||state.connectionError)setEntryReady(true);},[loading,state.initializationFailed,state.connectionError]);

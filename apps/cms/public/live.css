@@ -1387,7 +1387,9 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
   background: #f5f5f5;
   color: #191919;
 }
-.live-article-toc summary { display: none; }
+.live-article-toc summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+.live-article-toc:has(details[open]) > ul { display: none; }
+.live-article-language-notice { margin: 0 0 16px; color: #555; }
 .live-article-toc ul { margin: 0; padding: 12px 0; list-style: none; }
 .live-article-toc li[data-depth="1"] { padding-inline-start: 14px; }
 .live-article-toc li[data-depth="2"] { padding-inline-start: 28px; }

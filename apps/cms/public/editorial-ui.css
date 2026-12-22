@@ -1037,6 +1037,11 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
 /* Library hierarchy follows the title and lists ancestors only. */
 .lvd-public-site .catalog-page .page-heading>.breadcrumb{margin:18px 0 0;gap:10px;font-size:13px;line-height:1.5}
 .catalog-page>.pm-fields-grid{display:none}
+
+.lvd-public-site .native-library-articles .press-copy h3{font-size:clamp(18px,1.6vw,23px);line-height:1.25;overflow-wrap:anywhere}
+.lvd-public-site .pagination{flex-wrap:wrap}
+.pagination-number{display:inline-flex;align-items:center;gap:8px}
+.pagination-number [aria-current="page"]{font-weight:700}
 /* Reference interactions use our existing public typography and 4px corners.
    Reuse these values for additions; reference sites do not define our styling. */
 .lvd-redesign{--lvd-public-control-radius:4px;--lvd-public-card-radius:4px;--lvd-public-action-size:14px;--lvd-public-body-size:16px;--lvd-public-card-title-size:24px;--lvd-public-control-min-height:44px}
@@ -1087,6 +1092,13 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
 
 @media(max-width:600px){.lvd-redesign .lvd-service-wheel-row button{padding-left:34px;padding-right:108px;font-size:23px}.lvd-redesign .lvd-service-ask{font-size:14px;padding:10px 12px;border-radius:var(--lvd-public-control-radius)}.lvd-service-active-frame>span{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.lvd-service-wheel-track.is-moving,.lvd-service-wheel-row{transition:none}.lvd-service-wheel-track{will-change:auto}}
+
+.lvd-redesign .lvd-service-tabs button[aria-pressed="true"]{background:#252421;color:#fff}
+.lvd-service-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.lvd-service-choices li{padding:20px;border:1px solid #dedbd5;border-radius:4px}
+.lvd-service-choices a{display:flex;align-items:center;justify-content:space-between;gap:12px;color:inherit;font-weight:600}
+.lvd-service-choices p{margin:8px 0 0}
+@media(max-width:760px){.lvd-service-choices{grid-template-columns:1fr}}
 /* Link/button hit areas stay fixed, even when clicked immediately after scrolling. */
 @media(prefers-reduced-motion:no-preference){
   .lvd-public-site .pm-hero-links{animation:lvd-scroll-reveal .65s cubic-bezier(.22,1,.36,1) backwards}
@@ -1128,12 +1140,13 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
   color:#242321;
 }
 .lvd-redesign .lvd-about-intro {
+  padding-top:clamp(18px,3vw,36px);
   padding-bottom:0;
 }
 .lvd-about-hero {
   display:grid;
-  gap:clamp(24px,4vw,52px);
-  padding:clamp(24px,4vw,64px) 0 0;
+  gap:clamp(18px,3vw,36px);
+  padding:clamp(12px,2vw,24px) 0 0;
 }
 .lvd-about-hero-copy {min-width:0;text-align:center}
 .lvd-about-hero-copy .button-row {justify-content:center}

@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import {useEffect,useId,useRef,useState} from 'react';
+import {useId,useState} from 'react';
 import {Arrow,usePublicCopy} from './ui';
 
 const services=[
@@ -19,22 +19,19 @@ const services=[
 ] as const;
 
 export function HomeServices(){
- const l=usePublicCopy(),id=useId(),root=useRef<HTMLElement>(null),[tab,setTab]=useState(0),[step,setStep]=useState(3),[moving,setMoving]=useState(false),[focused,setFocused]=useState(false),[visible,setVisible]=useState(false),[reduced,setReduced]=useState(true),buttons=useRef<(HTMLButtonElement|null)[]>([]),group=services[tab];
- useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)'),sync=()=>setReduced(media.matches);sync();media.addEventListener('change',sync);const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));if(root.current)observer.observe(root.current);return()=>{media.removeEventListener('change',sync);observer.disconnect();};},[]);
- useEffect(()=>{if(focused||!visible||reduced)return;const timer=window.setInterval(()=>{if(document.hidden)return;setMoving(true);setStep(index=>index+1);},3000);return()=>window.clearInterval(timer);},[focused,visible,reduced,tab,group.items.length]);
- function select(index:number){setTab(index);setStep(3);setMoving(false);}
- useEffect(()=>{if(step>=3&&step<6)return;const timer=window.setTimeout(()=>{setMoving(false);setStep(3+step%3);},800);return()=>window.clearTimeout(timer);},[step]);
- function settle(){if(step<3||step>=6){setMoving(false);setStep(3+step%3);}}
- return <section ref={root} className="container lvd-home-services" aria-labelledby={id+'-title'} onFocusCapture={event=>setFocused((event.target as HTMLElement).matches(':focus-visible')&&Boolean((event.target as HTMLElement).closest('.lvd-service-wheel')))} onBlurCapture={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setFocused(false);}}>
-  <header><h2 id={id+'-title'}>{l('Bạn đang cần hỗ trợ việc gì?','Wobei benötigen Sie Unterstützung?')}</h2>
-   <div className="lvd-service-tab-scroll"><div className="lvd-service-tabs" role="tablist" aria-label={l('Nhu cầu hỗ trợ','Ihr Anliegen')}>{services.map((service,index)=><button ref={el=>{buttons.current[index]=el;}} key={index} id={id+'-tab-'+index} role="tab" type="button" aria-selected={tab===index} aria-controls={id+'-panel'} tabIndex={tab===index?0:-1} onClick={()=>select(index)} onKeyDown={event=>{const next=event.key==='ArrowRight'?(index+1)%services.length:event.key==='ArrowLeft'?(index+services.length-1)%services.length:event.key==='Home'?0:event.key==='End'?services.length-1:null;if(next!==null){event.preventDefault();select(next);buttons.current[next]?.focus();}}}>{l(service.label[0],service.label[1])}</button>)}</div></div>
+ const l=usePublicCopy(),id=useId(),[tab,setTab]=useState(0);
+ return <section className="container lvd-home-services" aria-labelledby={id}>
+  <header><h2 id={id}>{l('Bạn đang cần hỗ trợ việc gì?','Wobei benötigen Sie Unterstützung?')}</h2>
+   <div className="lvd-service-tab-scroll"><div className="lvd-service-tabs">
+    {services.map(({label},index)=><button key={label[0]} type="button" aria-pressed={tab===index} onClick={()=>setTab(index)}>{l(label[0],label[1])}</button>)}
+   </div></div>
   </header>
-  <div id={id+'-panel'} role="tabpanel" aria-labelledby={id+'-tab-'+tab} className="lvd-service-wheel-panel">
-   <div className="lvd-service-wheel" aria-label={l('Chọn nội dung','Thema auswählen')}>
-    <div key={tab} className={'lvd-service-wheel-track'+(moving?' is-moving':'')} style={{transform:`translate3d(0, calc(${2-step} * var(--service-pitch)), 0)`}} onTransitionEnd={event=>{if(event.target===event.currentTarget&&event.propertyName==='transform')settle();}}>{Array.from({length:9},(_,index)=>{const entry=group.items[index%group.items.length],distance=Math.abs(index-step);return <div className="lvd-service-wheel-row" data-distance={distance} key={index} aria-hidden={distance>1} inert={distance>2}><button type="button" tabIndex={index===step?0:-1} onClick={()=>{setMoving(!reduced);setStep(reduced?3+index%3:index);}}><span className="lvd-service-row-label">{l(entry[0],entry[1])}</span></button></div>;})}</div>
-    <div className="lvd-service-active-frame"><span aria-hidden="true">−</span><Link className="button lvd-service-ask" href="/hoi-dap" prefetch={true}>{l('Hỏi ngay','Jetzt fragen')}</Link></div>
-   </div>
-  </div>
+  <ul className="lvd-service-choices">
+   {services[tab].items.map(([vi,de,slug,description,descriptionDe])=><li key={slug}>
+    <Link href={'/chu-de/'+slug}>{l(vi,de)} <Arrow/></Link>
+    <p>{l(description,descriptionDe)}</p>
+   </li>)}
+  </ul>
  </section>;
 }
 

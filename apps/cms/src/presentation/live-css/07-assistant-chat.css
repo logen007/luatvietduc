@@ -256,3 +256,6 @@ body:has(.lvd-chat) :is(.lvd-chat,.chat-history-dialog) .chat-history-search{mar
 .lvd-chat .chat-answer-table table{width:100%;min-width:34rem;border-collapse:collapse;line-height:1.55}
 .lvd-chat .chat-answer-table :is(th,td){padding:10px 12px;vertical-align:top;text-align:start;border:1px solid #8885}
 .lvd-chat .chat-answer-table th{background:#8882;font-weight:600}
+
+.lvd-chat .chat-composer-guidance{margin:8px 0 0;color:#555;font-size:13px;line-height:1.4}
+.lvd-chat .chat-composer-guidance a{color:inherit;text-decoration:underline}

@@ -48,3 +48,10 @@
 
 @media(max-width:600px){.lvd-redesign .lvd-service-wheel-row button{padding-left:34px;padding-right:108px;font-size:23px}.lvd-redesign .lvd-service-ask{font-size:14px;padding:10px 12px;border-radius:var(--lvd-public-control-radius)}.lvd-service-active-frame>span{font-size:30px}}
 @media(prefers-reduced-motion:reduce){.lvd-service-wheel-track.is-moving,.lvd-service-wheel-row{transition:none}.lvd-service-wheel-track{will-change:auto}}
+
+.lvd-redesign .lvd-service-tabs button[aria-pressed="true"]{background:#252421;color:#fff}
+.lvd-service-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.lvd-service-choices li{padding:20px;border:1px solid #dedbd5;border-radius:4px}
+.lvd-service-choices a{display:flex;align-items:center;justify-content:space-between;gap:12px;color:inherit;font-weight:600}
+.lvd-service-choices p{margin:8px 0 0}
+@media(max-width:760px){.lvd-service-choices{grid-template-columns:1fr}}

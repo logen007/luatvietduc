@@ -50,5 +50,13 @@ export function ArticleCards({list,priority=false}:{list:ArticleList;priority?:b
 export function Pagination({page,pages,path,query=''}:{page:number;pages:number;path:string;query?:string}){
  const l=usePublicCopy();if(pages<=1)return null;
  const link=(value:number)=>{const q=new URLSearchParams(query);q.set('trang',String(value));return path+'?'+q;};
- return <nav className="pagination" aria-label={l('Phân trang','Seitennavigation')}>{page>1&&<AppLink href={link(page-1)}>{l('Trước','Zurück')}</AppLink>}<span>{page} / {pages}</span>{page<pages&&<AppLink href={link(page+1)}>{l('Sau','Weiter')}</AppLink>}</nav>;
+ const numbers=[...new Set([1,page-1,page,page+1,pages])].filter(value=>value>=1&&value<=pages).sort((a,b)=>a-b);
+ return <nav className="pagination" aria-label={l('Phân trang','Seitennavigation')}>
+  {page>1&&<AppLink href={link(page-1)} rel="prev">{l('Trước','Zurück')}</AppLink>}
+  {numbers.map((value,index)=><span key={value} className="pagination-number">
+   {index>0&&value-numbers[index-1]>1&&<span aria-hidden="true">…</span>}
+   {value===page?<span aria-current="page">{value}</span>:<AppLink href={link(value)} aria-label={l('Trang '+value,'Seite '+value)}>{value}</AppLink>}
+  </span>)}
+  {page<pages&&<AppLink href={link(page+1)} rel="next">{l('Sau','Weiter')}</AppLink>}
+ </nav>;
 }

@@ -43,6 +43,11 @@ export function AccountForm({google,conversation,recoveryLink,onRecoveryLink}:{g
    <button className="button" type="submit" disabled={busy}>{t(busy?'Đang xử lý…':mode==='register'?'Tạo tài khoản':mode==='signin'?'Đăng nhập':mode==='forgot'?'Gửi liên kết đặt lại mật khẩu':'Lưu mật khẩu mới')}</button>
   </form>}
   {regular&&<><div className="live-auth-divider"><span>{t('hoặc')}</span></div>{google?<a className="button live-google" href={'/auth/google'+(conversation?'?conversation='+encodeURIComponent(conversation):'')}><GoogleMark/>{t('Tiếp tục bằng Google')}</a>:<button className="button live-google" disabled><GoogleMark/>{t('Tiếp tục bằng Google')}</button>}</>}
+  {mode==='register'&&<p className="live-auth-note">
+   {language==='de'?'Informationen zur Registrierung: ':'Thông tin về việc đăng ký: '}
+   <a href="/dieu-khoan">{language==='de'?'Nutzungsbedingungen':'Điều khoản sử dụng'}</a>{' · '}
+   <a href="/quyen-rieng-tu">{language==='de'?'Datenschutz':'Quyền riêng tư'}</a>
+  </p>}
   {mode==='verify'&&<><p className="live-auth-note">{t('Xác nhận email để kích hoạt tài khoản.')}</p><button className="button" type="button" disabled={busy||!token} onClick={()=>void request('verify')}>{t(busy?'Đang xử lý…':'Xác nhận email')}</button></>}
   {mode==='verification-email'&&<><p className="live-auth-note">{t('Nếu email có thể đăng ký, bạn sẽ nhận được liên kết kích hoạt. Đã có tài khoản? Hãy đăng nhập.')}</p><button type="button" className="live-auth-text-button" disabled={busy||!email} onClick={()=>void request('resend')}>{t(busy?'Đang xử lý…':'Gửi lại email xác nhận')}</button></>}
   {mode==='reset-email'&&<p className="live-auth-note">{t('Nếu tài khoản tồn tại, bạn sẽ nhận được liên kết đặt lại mật khẩu.')}</p>}

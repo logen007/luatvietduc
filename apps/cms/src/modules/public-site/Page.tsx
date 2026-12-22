@@ -5,12 +5,24 @@ import {getPresentationVersion} from '../shared/presentation-version.mjs';
 import {homeBenefitPhotos} from '../shared/public-media.mjs';
 import {resolvePublicRoute,positivePage,legacyKeyword,groupAliases} from './routes';
 import {content,publicArticle,publicArticleList,publicSiteSettings,publicLegacyNews,publicNewsList,publicCategories} from './server';
+import policyUpdates from './policy-updates.json';
 import {catalogueTopics} from './search';
 import {publicMetadata,canonicalPage,filteredPage,pageSchema,articleSchema} from './seo';
 import {StructuredData} from './StructuredData';
 import {photo} from './photos';
 import {PublicFrame} from './Frame';
 import {Home,Library,TopicPage,News,LegacyStory,About,Policy,Help,Contact} from './views';
+function currentPolicy(kind:'privacy'|'terms'){
+ const original=content.policies[kind];
+ return {
+  vi:policyUpdates[kind].vi.reduce((html,[before,after])=>html.replace(before,after),original.vi),
+  de:policyUpdates[kind].de.reduce((html,[before,after])=>html.replace(before,after),original.de),
+ };
+}
+const topicRelatedSlugs:Record<string,string>={
+ 'thue-01':'dang-ky-ma-so-thue-khi-o-duc-ho-so-thu-tuc-va-cap-nhat-thong-tin',
+ 'quoc-tich-01':'xac-dinh-con-quoc-tich-viet-nam-hay-khong-khi-da-song-lau-nam-o-duc',
+};
 const model=cache(async(pathname:string,queryString:string)=>{
  const route=resolvePublicRoute(pathname);if(!route)notFound();
  const query=new URLSearchParams(queryString),page=positivePage(query.get('trang')),keyword=legacyKeyword(query),group=content.groups.find(group=>group.id===route.group);
@@ -22,10 +34,13 @@ const model=cache(async(pathname:string,queryString:string)=>{
   story=(await publicLegacyNews()).find(story=>story.id===route.slug)||null;if(!story)notFound();
  }
  let topic=null;
+ let relatedArticle:null|{slug:string;title:string}=null;
  if(route.kind==='topic'){
   if(!group||route.country==='DE'||!route.topic||route.topic>group.count)notFound();
   topic={id:group.id+'-'+String(route.topic).padStart(2,'0'),slug:group.slugs[route.topic-1],title:group.titles[route.topic-1],groupId:group.id,index:route.topic};
   if(await publicArticle(topic.slug))permanentRedirect('/bai-viet/'+topic.slug);
+  const relatedSlug=topicRelatedSlugs[topic.id];
+  if(relatedSlug){const article=await publicArticle(relatedSlug);if(article)relatedArticle={slug:article.slug,title:article.title};}
  }
  const newsGroup=query.get('nhom')||'';
  const filter=query.get('linh-vuc')||'',topicGroup=route.group||groupAliases[filter]||filter;
@@ -37,7 +52,7 @@ const model=cache(async(pathname:string,queryString:string)=>{
   const last=Math.max(1,articleList?.totalPages||1,showTopics?Math.ceil(topics.length/20):1);
   if(page>last){query.set('trang',String(last));permanentRedirect(pathname+'?'+query);}
  }
- return {route,settings,group,topic,articleList,topics,page,keyword,story,selectedCategory};
+ return {route,settings,group,topic,articleList,topics,page,keyword,story,selectedCategory,relatedArticle};
 });
 const descriptions:Record<string,string>={
  home:'Giải đáp pháp luật Việt Nam và Đức. Tìm thông tin về cư trú, quốc tịch, gia đình, tài sản và công việc; trao đổi với chuyên viên về vấn đề của bạn.',
@@ -67,12 +82,12 @@ export async function PublicPage({path:pathname,query}:{path:string;query:URLSea
  return <><StructuredData value={schema}/><PublicFrame revision={revision} scriptRevision={scriptRevision} home={route.kind==='home'} articleHero={route.kind==='legacy-news'} section={section}>
   {route.kind==='home'&&articleList&&<Home banner={data.settings.heroBanner} groups={groups} partners={content.partners} news={articleList} revision={getPresentationVersion(publicDirectory,['customer-chat.css'])} benefitPhotos={homeBenefitPhotos(path.join(process.cwd(),'public'))}/>}
   {route.kind==='library'&&articleList&&<Library key={pathname+'?'+displayQuery.toString()} selectedCategory={data.selectedCategory?{id:data.selectedCategory.slug,title:data.selectedCategory.name}:undefined} groups={groups} group={groupView} country={route.country} topics={topics.slice((page-1)*20,page*20)} total={topics.length} page={page} path={pathname} query={displayQuery.toString()} articles={articleList}/>}
-  {route.kind==='topic'&&groupView&&topic&&<TopicPage group={groupView} topic={topic}/>}
+  {route.kind==='topic'&&groupView&&topic&&<TopicPage group={groupView} topic={topic} relatedArticle={data.relatedArticle}/>}
   {route.kind==='news'&&articleList&&<News key={query.toString()} articles={articleList} query={query.toString()} categories={content.newsCategories}/>}
   {route.kind==='legacy-news'&&data.story&&<LegacyStory story={data.story}/>}
   {route.kind==='about'&&<About/>}
-  {route.kind==='privacy'&&<Policy copy={content.policies.privacy} extra={data.settings.privacyText||''}/>}
-  {route.kind==='terms'&&<Policy copy={content.policies.terms}/>}
+  {route.kind==='privacy'&&<Policy copy={currentPolicy('privacy')} extra={data.settings.privacyText||''}/>}
+  {route.kind==='terms'&&<Policy copy={currentPolicy('terms')}/>}
   {route.kind==='contact'&&<Contact/>}
   {route.kind==='help'&&<Help/>}
  </PublicFrame></>;

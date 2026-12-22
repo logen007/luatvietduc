@@ -19,6 +19,7 @@ export function Header({publicMode=false,activeSection='',onAccountNavigate}:{pu
   const [loggingOut,setLoggingOut]=useState(false),[logoutError,setLogoutError]=useState('');
   const dialog = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
+  const currentSection=activeSection||(pathname==='/hoi-dap'?'questions':pathname==='/lien-he'?'contact':'');
   const closeMenu = () => dialog.current?.close();
   const signOut=async()=>{
     if(loggingOut)return;
@@ -34,7 +35,7 @@ export function Header({publicMode=false,activeSection='',onAccountNavigate}:{pu
             {shell.logo?<img className="public-brand-logo" src={shell.logo} alt={name} style={{height:shell.headerLogoHeight}}/>:<span className="brand-name">{name}</span>}
           </AppLink>
           <nav className={'live-nav'+(publicMode?' desktop-nav':'')} aria-label={t("Điều hướng chính")}>
-            {publicLinks.map((link) => <AppLink key={link.href} href={link.href} aria-current={link.key===activeSection?'location':undefined}>{t(link.label)}</AppLink>)}
+            {publicLinks.map((link) => <AppLink key={link.href} href={link.href} aria-current={link.key===currentSection?'location':undefined}>{t(link.label)}</AppLink>)}
           </nav>
           <div className={'live-header-actions'+(publicMode?' header-tools':'')}>
             {session.user?.rolePreview&&<RolePreviewControl compact/>}
@@ -52,7 +53,7 @@ export function Header({publicMode=false,activeSection='',onAccountNavigate}:{pu
           <button type="button" onClick={closeMenu} aria-label={t("Đóng menu")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg></button>
         </div>
         <nav aria-label={t("Menu")}>
-          {publicLinks.map((link) => <AppLink key={link.href} href={link.href} onClick={closeMenu} aria-current={link.key===activeSection?'location':undefined}>{t(link.label)}{arrow}</AppLink>)}
+          {publicLinks.map((link) => <AppLink key={link.href} href={link.href} onClick={closeMenu} aria-current={link.key===currentSection?'location':undefined}>{t(link.label)}{arrow}</AppLink>)}
           {!publicLinks.some(link=>link.href==='/lien-he')&&<AppLink href="/lien-he" onClick={closeMenu}>{t("Liên hệ")} {arrow}</AppLink>}
           <AppLink href={account.href} aria-current={pathname === "/tai-khoan" ? "page" : undefined} onClick={event=>{closeMenu();onAccountNavigate?.(event);}}>{account.label} {arrow}</AppLink>
           {account.management&&<AppLink href={account.management.href} onClick={closeMenu}>{account.management.label} {arrow}</AppLink>}

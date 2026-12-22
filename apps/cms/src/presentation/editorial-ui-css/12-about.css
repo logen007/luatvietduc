@@ -3,12 +3,13 @@
   color:#242321;
 }
 .lvd-redesign .lvd-about-intro {
+  padding-top:clamp(18px,3vw,36px);
   padding-bottom:0;
 }
 .lvd-about-hero {
   display:grid;
-  gap:clamp(24px,4vw,52px);
-  padding:clamp(24px,4vw,64px) 0 0;
+  gap:clamp(18px,3vw,36px);
+  padding:clamp(12px,2vw,24px) 0 0;
 }
 .lvd-about-hero-copy {min-width:0;text-align:center}
 .lvd-about-hero-copy .button-row {justify-content:center}

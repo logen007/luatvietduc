@@ -40,7 +40,7 @@ export const publicLegacyNews=cache(async():Promise<LegacyNews[]>=>{
 async function publicSearchIds(query:string){
  // Retrieve identifiers only. Native Payload filters below remain the final
  // authority for public access, taxonomy, country, ordering and pagination.
- const pattern='%'+query.replace(/[!%_]/g,'!$&')+'%';
+ const pattern='%'+normalize(query).replace(/[!%_]/g,'!$&')+'%';
  const result=await pool.query<{id:number}>(`WITH public_bodies AS (
   SELECT id,title,body LIKE $2 AS rich,
    CASE WHEN body LIKE $2 THEN regexp_replace(regexp_replace(body,$3,' ','gi'),'<[^>]*>','','g') ELSE body END AS body_text
@@ -59,10 +59,10 @@ async function publicSearchIds(query:string){
      '&(apos|#0*39|#x0*27);',chr(39),'gi'),
     '&(amp|#0*38|#x0*26);','&','gi')
    ELSE body_text END AS body_text FROM public_bodies
- ) SELECT id FROM decoded WHERE title ILIKE $1 ESCAPE '!'
-  OR (CASE WHEN rich THEN regexp_replace(replace(body_text,chr(160),' '),'[[:space:]]+',' ','g') ELSE body_text END) ILIKE $1 ESCAPE '!'`,[
+ ) SELECT id FROM decoded WHERE lower(translate(regexp_replace(normalize(title, NFD), '[\u0300-\u036f]', '', 'g'), 'đĐ', 'dD')) LIKE $1 ESCAPE '!'
+  OR lower(translate(regexp_replace(normalize(regexp_replace(replace(body_text,chr(160),' '),'[[:space:]]+',' ','g'), NFD), '[\u0300-\u036f]', '', 'g'), 'đĐ', 'dD')) LIKE $1 ESCAPE '!'`,[
    pattern,'<div data-lvd-richtext="1">%',
-   '<[[:space:]]*/?[[:space:]]*(p|h[2-4]|div|blockquote|ul|ol|li|hr|br|table|thead|tbody|tr|th|td)([[:space:]][^>]*)?/?>',
+   '<[[:space:]]*/?[[:space:]]*(p|h[2-6]|div|blockquote|ul|ol|li|hr|br|table|thead|tbody|tr|th|td)([[:space:]][^>]*)?/?>',
   ]);
  return result.rows.map(row=>row.id);
 }
@@ -85,7 +85,8 @@ export async function publicArticleList({kind='legal',query='',group='',country=
  if(keyword){const ids=await publicSearchIds(keyword);if(!ids.length)return {docs:[],totalDocs:0,totalPages:1,page};where.push({id:{in:ids}});}
  if(kind==='news'&&editorialType==='guide')where.push({kind:{not_equals:'news'}});
  if(kind==='news'&&editorialType==='news')where.push({kind:{equals:'news'}});
- if(country)where.push({jurisdiction:{in:[country,'BOTH']}});
+ if(country==='DE')where.push({jurisdiction:{equals:'DE'}});
+ else if(country)where.push({jurisdiction:{in:[country,'BOTH']}});
  if(group){const category=(await publicCategories()).find(category=>category.slug===group);if(!category)return {docs:[],totalDocs:0,totalPages:1,page};where.push({categories:{in:[category.id]}});}
  const [result,categories]=await Promise.all([
   publicPayload().then(payload=>payload.find({

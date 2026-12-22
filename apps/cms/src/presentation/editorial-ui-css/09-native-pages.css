@@ -76,3 +76,8 @@
 /* Library hierarchy follows the title and lists ancestors only. */
 .lvd-public-site .catalog-page .page-heading>.breadcrumb{margin:18px 0 0;gap:10px;font-size:13px;line-height:1.5}
 .catalog-page>.pm-fields-grid{display:none}
+
+.lvd-public-site .native-library-articles .press-copy h3{font-size:clamp(18px,1.6vw,23px);line-height:1.25;overflow-wrap:anywhere}
+.lvd-public-site .pagination{flex-wrap:wrap}
+.pagination-number{display:inline-flex;align-items:center;gap:8px}
+.pagination-number [aria-current="page"]{font-weight:700}
