@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {randomBytes,randomUUID} from 'node:crypto';
 import type {Payload} from 'payload';
 import type {User} from '../src/payload-types';
+import {ACCOUNT_TERMS_VERSION} from '../src/modules/identity/account-terms';
 import {POST} from '../src/app/service/auth/[action]/route';
 import {pool,hash} from '../src/modules/shared/db';
 import {seal} from '../src/modules/integrations/crypto';
@@ -18,9 +19,9 @@ export async function testEmailAccounts(payload:Payload,owner:User){
  const call=(action:string,data:Record<string,unknown>,options:{origin?:string;cookie?:string}={})=>POST(new Request(origin+'/service/auth/'+action,{method:'POST',headers:{origin:options.origin||origin,'content-type':'application/json','cf-connecting-ip':'192.0.2.19',cookie:options.cookie||'lvd-guest='+guest},body:JSON.stringify(data)}),{params:Promise.resolve({action})});
  try{
   await pool.query("INSERT INTO lvd_integrations(provider,encrypted_values,enabled,version,check_state,updated_by) VALUES('email',$1,true,1,'passed',$2)",[seal('email',{apiKey:'synthetic-no-provider-key',fromName:'Synthetic account check',fromAddress:'no-reply@example.invalid'}),owner.id]);
-  assert.equal((await call('register',{email,password},{origin:'https://attacker.invalid'})).status,403);
+  assert.equal((await call('register',{email,password,termsVersion:ACCOUNT_TERMS_VERSION},{origin:'https://attacker.invalid'})).status,403);
   const anonymous={user:null,guestHash:await hash(guest)},conversation=await chat.createConversation(anonymous,{consent:true});
-  const registration=await call('register',{email,password,role:'owner',_verified:true,conversation:conversation.id});assert.equal(registration.status,202);assert.deepEqual(await registration.json(),{ok:true,state:'verification-email'});
+  const registration=await call('register',{email,password,termsVersion:ACCOUNT_TERMS_VERSION,role:'owner',_verified:true,conversation:conversation.id});assert.equal(registration.status,202);assert.deepEqual(await registration.json(),{ok:true,state:'verification-email'});
   const user=(await payload.find({collection:'users',where:{email:{equals:email}},limit:1,showHiddenFields:true,overrideAccess:true})).docs[0];userId=user.id;assert.equal(user.role,'member');assert.equal(user._verified,false);
   const stored=(await pool.query('SELECT hash,salt FROM users WHERE id=$1',[userId])).rows[0];assert.ok(stored.hash&&stored.salt);assert.notEqual(stored.hash,password);
   assert.equal((await call('login',{email,password})).status,401,'Pending email cannot sign in');
@@ -48,7 +49,7 @@ export async function testEmailAccounts(payload:Payload,owner:User){
   assert.equal((await payload.findByID({collection:'users',id:userId,overrideAccess:true}))._verified,true,'Reset proves pending email ownership atomically');
   assert.equal((await pool.query('SELECT user_id FROM lvd_sessions WHERE user_id=$1',[userId])).rowCount,0,'Password reset revokes app sessions');
   assert.equal((await call('login',{email,password})).status,401);assert.equal((await call('login',{email,password:updated})).status,200);
-  const duplicate=await call('register',{email,password});assert.equal(duplicate.status,202);assert.deepEqual(await duplicate.json(),{ok:true,state:'verification-email'});assert.equal((await payload.find({collection:'users',where:{email:{equals:email}},limit:2,overrideAccess:true})).totalDocs,1);
+  const duplicate=await call('register',{email,password,termsVersion:ACCOUNT_TERMS_VERSION});assert.equal(duplicate.status,202);assert.deepEqual(await duplicate.json(),{ok:true,state:'verification-email'});assert.equal((await payload.find({collection:'users',where:{email:{equals:email}},limit:2,overrideAccess:true})).totalDocs,1);
   await testAccountVerification(payload,owner);
   console.log('Email account checks passed: verified member-only signup, cookie login, scoped guest linking, CSRF, atomic pending-signup password reset/rollback/retry and token reuse denial; no provider request.');
  }finally{
