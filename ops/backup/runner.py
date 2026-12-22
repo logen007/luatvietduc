@@ -2,9 +2,17 @@
 """Narrow host worker: app-only capture, encrypted Drive upload, isolated restore drill."""
 import configparser, datetime, fcntl, hashlib, json, os, pathlib, re, shutil, subprocess, tarfile, tempfile, time, uuid, threading, sys
 from contextlib import contextmanager
+from zoneinfo import ZoneInfo
+import argparse
+import shlex
+import secrets
 import urllib.error, urllib.parse, urllib.request
+MAX_BUNDLE_BYTES=20*1024**3
 BASE=pathlib.Path('/var/lib/luatvietduc-backup')
 PROJECT='luatvietduc'
+BACKUP_TIMEZONE=ZoneInfo('Asia/Ho_Chi_Minh')
+DAILY_RETENTION_DAYS=15
+MONTHLY_RETENTION_POINTS=5
 REASONS={
     'oauth-grant':'Google đã từ chối quyền đăng nhập đã lưu',
     'oauth-client':'cấu hình ứng dụng Google chưa hợp lệ',
@@ -67,7 +75,7 @@ STAGES={
     'worker':'chuẩn bị tác vụ','application':'tìm ứng dụng','claim':'nhận tác vụ',
     'database':'tìm cơ sở dữ liệu','workspace':'thư mục làm việc riêng','configuration':'cấu hình công cụ sao lưu','drive-token':'lấy quyền truy cập Drive',
     'media-lock':'khóa ghi tệp','inventory':'đọc danh sách tệp','database-dump':'xuất cơ sở dữ liệu',
-    'database-check':'kiểm tra bản xuất','recovery-config':'đọc cấu hình khôi phục',
+    'recovery-image':'lưu bản chạy ứng dụng và PostgreSQL','database-check':'kiểm tra bản xuất','recovery-config':'đọc cấu hình khôi phục',
     'media-copy':'sao chép tệp R2','media-check':'đối chiếu tệp','archive':'đóng gói và lập danh sách kiểm tra',
     'encryption':'mã hóa bản sao','media-unlock':'mở khóa ghi tệp','checksum':'tính mã kiểm tra',
     'daily-upload':'gửi bản hằng ngày lên Drive','daily-check':'xác minh bản hằng ngày trên Drive',
@@ -119,11 +127,16 @@ def remote_path(value):
     if not re.fullmatch(r'(daily|monthly)/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.tar\.gz\.age',value): raise BackupFailure('Invalid backup path')
     return 'drive:'+value
 
-def retention_plan(history, new_monthly):
-    # Called only after the new daily object passed download checksum verification.
-    daily=[h for h in history if not h.get('daily_trashed')]
-    monthly=[h for h in history if h.get('monthly_path')]
-    return daily[6:], monthly if new_monthly else monthly[1:]
+def backup_date(snapshot):
+    return datetime.datetime.fromisoformat(snapshot['created_at'].replace('Z','+00:00')).astimezone(BACKUP_TIMEZONE).date()
+
+def retention_plan(history, new_monthly, now):
+    # The current daily object has already passed download checksum verification.
+    today=now.astimezone(BACKUP_TIMEZONE).date()
+    cutoff=today-datetime.timedelta(days=DAILY_RETENTION_DAYS-1)
+    daily=[h for h in history if not h.get('daily_trashed') and backup_date(h)<cutoff]
+    monthly=sorted((h for h in history if h.get('monthly_path')),key=backup_date,reverse=True)
+    return daily, monthly[MONTHLY_RETENTION_POINTS-int(bool(new_monthly)):]
 
 def clean_private_work(root):
     # Caller holds the process-wide worker lock. Remaining job directories are from a crash.
@@ -183,7 +196,7 @@ def verify_remote(cmd,path,expected):
     try:
         for block in iter(lambda:p.stdout.read(1024*1024),b''):
             size+=len(block)
-            if size>20*1024**3: raise BackupFailure('Archive size limit')
+            if size>MAX_BUNDLE_BYTES: raise BackupFailure('Archive size limit')
             h.update(block)
         if p.wait(timeout=60)!=0 or h.hexdigest()!=expected: raise BackupFailure('Drive checksum mismatch')
     finally:
@@ -196,7 +209,7 @@ def extract_safe(archive,destination):
             name=pathlib.PurePosixPath(member.name)
             if name.is_absolute() or '..' in name.parts or member.issym() or member.islnk() or not (member.isfile() or member.isdir()): raise BackupFailure('Unsafe archive member')
             count+=1;total+=member.size
-            if count>200000 or total>20*1024**3: raise BackupFailure('Extract size limit')
+            if count>200000 or total>MAX_BUNDLE_BYTES: raise BackupFailure('Extract size limit')
             target=destination.joinpath(*name.parts)
             if member.isdir(): target.mkdir(parents=True,exist_ok=True);continue
             target.parent.mkdir(parents=True,exist_ok=True)
@@ -230,19 +243,128 @@ def capture(web,db,config,root,rc):
                 parts=[str(item.get(k) or '').strip('/') for k in ['prefix','_object_key','filename']]
                 key=pathlib.PurePosixPath('/'.join(x for x in parts if x))
                 if key.is_absolute() or '..' in key.parts or not (bundle/'media').joinpath(*key.parts).is_file(): raise BackupFailure('Referenced media missing')
+        with stage('recovery-image'):
+            images={service:run(['docker','inspect','--format','{{.Image}}',container_id]).decode().strip()
+                    for service,container_id in [('web',web),('database',db)]}
+            with (bundle/'images.tar').open('xb') as out:
+                run(['docker','image','save',*images.values()],output=out,timeout=600)
+            run(['docker','cp','-L',web+':/app/public/.',str(bundle/'public')],timeout=180)
+            public_release=json.loads((bundle/'public/release.json').read_text())
+            if any(public_release.get(key)!=config['release'].get(key) for key in ('commit','backend_commit')):
+                raise BackupFailure('Application release changed during backup')
+            if any(item.is_symlink() for item in bundle.rglob('*')):
+                raise BackupFailure('Recovery archive contains a symbolic link')
+            shutil.copyfile(__file__,bundle/'recovery.py')
+            if config.get('r2'):
+                (bundle/'r2.json').write_text(json.dumps(config['r2']))
         with stage('archive'):
-            files={str(p.relative_to(bundle)):sha(p) for p in bundle.rglob('*') if p.is_file()}
-            manifest={'format':1,'application':'luatvietduc','commit':config['release']['commit'],'created_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'media_count':len(inventory),'files':files}
-            (bundle/'manifest.json').write_text(json.dumps(manifest))
+            members=list(bundle.rglob('*'))
+            byte_count=sum(p.stat().st_size for p in members if p.is_file())
+            if len(members)>=200000 or byte_count>=MAX_BUNDLE_BYTES:
+                raise BackupFailure('Bundle exceeds recovery archive limits')
+            files={str(p.relative_to(bundle)):sha(p) for p in members if p.is_file()}
+            manifest={'format':2,'application':'luatvietduc','commit':config['release']['commit'],'images':images,'created_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'media_count':len(inventory),'files':files}
+            encoded_manifest=json.dumps(manifest).encode()
+            if byte_count+len(encoded_manifest)>MAX_BUNDLE_BYTES:raise BackupFailure('Bundle exceeds recovery archive limits')
+            (bundle/'manifest.json').write_bytes(encoded_manifest)
             tarpath=root/'bundle.tar.gz'
             with tarfile.open(tarpath,'w:gz') as tar:
                 for child in bundle.iterdir(): tar.add(child,arcname=child.name,recursive=True)
         with stage('encryption'):
             encrypted=root/'bundle.tar.gz.age'
             run(['age','--encrypt','-r',config['drive']['ageRecipient'],'-o',str(encrypted),str(tarpath)],timeout=600)
+            if encrypted.stat().st_size>MAX_BUNDLE_BYTES:raise BackupFailure('Encrypted bundle exceeds recovery archive limits')
         return encrypted,manifest
     finally:
         with stage('media-unlock'):bridge(web,'unlock')
+
+def verify_bundle(bundle):
+    manifest=json.loads((bundle/'manifest.json').read_text())
+    if manifest.get('application')!='luatvietduc' or manifest.get('format') not in (1,2):
+        raise BackupFailure('Wrong application or backup format')
+    files={str(p.relative_to(bundle)):sha(p) for p in bundle.rglob('*') if p.is_file() and p!=bundle/'manifest.json'}
+    required={'app.env','database.dump'}
+    if manifest['format']==2:required.update({'images.tar','public/release.json'})
+    if not required.issubset(files) or files!=manifest.get('files'):
+        raise BackupFailure('Restore file checksum mismatch')
+    return manifest
+
+def restore_fresh(archive, identity, target, url, port):
+    origin=urllib.parse.urlsplit(url)
+    if origin.scheme!='https' or not origin.hostname or origin.username or origin.password or origin.path not in ('','/') or origin.query or origin.fragment:
+        raise BackupFailure('Enter the public HTTPS origin')
+    if not 1024<=port<=65535 or target.exists() or target.is_symlink():
+        raise BackupFailure('Choose a valid port and a new destination directory')
+    run(['docker','compose','version'],timeout=10)
+    os.umask(0o077)
+    target.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix='lvd-disaster-',dir=target.parent) as temp:
+        work=pathlib.Path(temp);decrypted=work/'backup.tar.gz';bundle=work/'bundle';bundle.mkdir()
+        run(['age','--decrypt','-i',str(identity),'-o',str(decrypted),str(archive)],timeout=1200)
+        extract_safe(decrypted,bundle);decrypted.unlink()
+        manifest=verify_bundle(bundle)
+        if manifest['format']!=2:raise BackupFailure('This older backup has no application image; recover it with the original release package')
+        images=manifest.get('images',{})
+        if set(images)!= {'web','database'} or not all(re.fullmatch(r'sha256:[a-f0-9]{64}',v) for v in images.values()):
+            raise BackupFailure('Invalid recovery images')
+        release=json.loads((bundle/'public/release.json').read_text())
+        if release.get('commit')!=manifest['commit']:raise BackupFailure('Wrong recovered presentation revision')
+        run(['docker','image','load','-i',str(bundle/'images.tar')],timeout=1200)
+        project='lvd-recovered-'+uuid.uuid4().hex[:12]
+        for service,image in images.items():
+            run(['docker','image','tag',image,project+'-'+service+':backup'])
+        target.mkdir(mode=0o700)
+        shutil.move(str(bundle/'public'),target/'public')
+        for item in (target/'public').rglob('*'):
+            item.chmod(0o755 if item.is_dir() else 0o644)
+        (target/'public').chmod(0o755)
+        shutil.copyfile(bundle/'app.env',target/'app.env')
+        password=secrets.token_hex(32)
+        compose={
+            'name':project,
+            'services':{
+                'database':{'image':project+'-database:backup','pull_policy':'never','restart':'unless-stopped',
+                    'environment':{'POSTGRES_DB':'luatvietduc','POSTGRES_USER':'lvd','POSTGRES_PASSWORD':password},
+                    'volumes':['database:/var/lib/postgresql/data'],'networks':['private'],
+                    'healthcheck':{'test':['CMD','pg_isready','-U','lvd','-d','luatvietduc'],'interval':'3s','timeout':'3s','retries':30}},
+                'web':{'image':project+'-web:backup','pull_policy':'never','restart':'unless-stopped',
+                    'command':['npx','next','start','--hostname','0.0.0.0'],
+                    'env_file':[{'path':'app.env','format':'raw'}],
+                    'environment':{'APP_URL':url.rstrip('/'),'DATABASE_URL':f'postgresql://lvd:{password}@database:5432/luatvietduc'},
+                    'depends_on':{'database':{'condition':'service_healthy'}},'ports':[f'127.0.0.1:{port}:3000'],
+                    'volumes':['./public:/app/presentation-releases/base:ro'],'networks':['private','outbound']}},
+            'networks':{'private':{'internal':True},'outbound':{}},'volumes':{'database':{}}}
+        staged=target/'compose.recovery.json'
+        staged.write_text(json.dumps(compose,indent=2))
+        cmd=['docker','compose','--project-directory',str(target),'-f',str(staged)]
+        try:
+            run(cmd+['up','-d','--wait','database'],timeout=180)
+            with (bundle/'database.dump').open('rb') as source:
+                restored=subprocess.run(cmd+['exec','-T','database','pg_restore','--exit-on-error','--single-transaction','--no-owner','--no-acl','-U','lvd','-d','luatvietduc'],
+                    stdin=source,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=900)
+            if restored.returncode:raise BackupFailure('Database restore failed')
+            run(cmd+['exec','-T','database','psql','-U','lvd','-d','luatvietduc','-v','ON_ERROR_STOP=1','-Atc',
+                'SELECT count(*) FROM users; SELECT count(*) FROM articles;'],timeout=30)
+            if (bundle/'r2.json').is_file():
+                r2=json.loads((bundle/'r2.json').read_text())
+                cp=configparser.ConfigParser(interpolation=None)
+                cp['media']={'type':'s3','provider':'Cloudflare','access_key_id':r2['accessKeyId'],'secret_access_key':r2['secretAccessKey'],'endpoint':r2['endpoint'],'region':'auto','acl':'private'}
+                settings=work/'media.conf'
+                with settings.open('x') as out:cp.write(out)
+                media=['rclone','--config',str(settings)]
+                remote='media:'+r2['bucket']
+                run(media+['copy','--immutable',str(bundle/'media'),remote],timeout=1200)
+                run(media+['check','--one-way','--download',str(bundle/'media'),remote],timeout=1200)
+            elif manifest['media_count']:
+                raise BackupFailure('Missing recovery media configuration')
+            (target/'RECOVERY-READY').write_text(manifest['commit']+'\n')
+            staged.rename(target/'compose.json')
+        except Exception:
+            # Keep the new database for diagnosis, but make an accidental compose up fail.
+            staged.rename(target/'compose.failed.json')
+            raise
+    print('Database and media restored. Web is stopped. After setting up HTTPS and stopping the old site, run:')
+    print(shlex.join(['docker','compose','-f',str(target/'compose.json'),'up','-d']))
 
 def restore_drill(db,config,root,rc):
     snapshot=config['snapshot']
@@ -252,11 +374,8 @@ def restore_drill(db,config,root,rc):
     key=root/'identity';key.write_text(config['identity']+'\n');key.chmod(0o600)
     archive=root/'restore.tar.gz';run(['age','--decrypt','-i',str(key),'-o',str(archive),str(encrypted)],timeout=600);key.unlink()
     extracted=root/'restore';extracted.mkdir();extract_safe(archive,extracted)
-    manifest=json.loads((extracted/'manifest.json').read_text())
-    if manifest.get('application')!='luatvietduc' or manifest.get('format')!=1 or manifest.get('commit')!=snapshot['commit_sha']: raise BackupFailure('Wrong application or revision')
-    for name,expected in manifest['files'].items():
-        path=pathlib.PurePosixPath(name)
-        if path.is_absolute() or '..' in path.parts or sha(extracted.joinpath(*path.parts))!=expected: raise BackupFailure('Restore file checksum mismatch')
+    manifest=verify_bundle(extracted)
+    if manifest['commit']!=snapshot['commit_sha']:raise BackupFailure('Wrong application revision')
     # A separate no-network, no-host-volume PostgreSQL container prevents restored SQL touching the live cluster.
     name='lvd-restore-'+uuid.uuid4().hex[:16]
     image=run(['docker','inspect','--format','{{.Config.Image}}',db]).decode().strip()
@@ -313,16 +432,16 @@ def once():
                     with stage('checksum'):checksum=sha(encrypted);path='daily/'+job['id']+'.tar.gz.age'
                     with stage('daily-upload'):run(rc+['copyto',str(encrypted),remote_path(path)],timeout=600)
                     with stage('daily-check'):verify_remote(rc,path,checksum)
-                    monthly=None;now=datetime.datetime.now(datetime.timezone.utc)
+                    monthly=None;now=datetime.datetime.now(BACKUP_TIMEZONE)
                     result.update(ok=True,snapshot={'path':path,'monthly':None,'sha256':checksum,'bytes':encrypted.stat().st_size,'commit':manifest['commit'],'media':bool(config.get('r2'))},message='Bản hằng ngày đã được xác minh. Bản tháng hoặc dọn bản cũ chưa hoàn tất; các bản cũ được giữ lại.')
                     with stage('monthly'):
-                        if not any(h.get('monthly_path') and str(h['created_at'])[:7]==now.strftime('%Y-%m') for h in config['history']):
+                        if not any(h.get('monthly_path') and backup_date(h).strftime('%Y-%m')==now.strftime('%Y-%m') for h in config['history']):
                             monthly='monthly/'+job['id']+'.tar.gz.age';run(rc+['copyto',str(encrypted),remote_path(monthly)],timeout=600);verify_remote(rc,monthly,checksum)
                     result.update(ok=True,snapshot={'path':path,'monthly':monthly,'sha256':checksum,'bytes':encrypted.stat().st_size,'commit':manifest['commit'],'media':bool(config.get('r2'))},message='Đã mã hóa, gửi lên Drive và đối chiếu SHA-256 của bản tải xuống.')
                     daily_trashed=[];monthly_trashed=[]
                     result.update(dailyTrashed=daily_trashed,monthlyTrashed=monthly_trashed,message='Bản sao mới đã được xác minh. Chưa dọn hết bản cũ; sẽ thử lại trong lượt sao lưu sau.')
                     with stage('retention'):
-                        old_daily,old_monthly=retention_plan(config['history'],monthly)
+                        old_daily,old_monthly=retention_plan(config['history'],monthly,now)
                         for old in old_daily:
                             run(rc+['deletefile',remote_path(old['remote_path'])],timeout=120);daily_trashed.append(old['id'])
                         for old in old_monthly:
@@ -337,6 +456,18 @@ def once():
 if __name__=='__main__':
     try:
         if sys.argv[1:]==['--schedule']:schedule()
+        elif sys.argv[1:2]==['--restore-fresh']:
+            parser=argparse.ArgumentParser()
+            parser.add_argument('--restore-fresh',type=pathlib.Path,required=True,metavar='ARCHIVE')
+            parser.add_argument('--identity',type=pathlib.Path,required=True)
+            parser.add_argument('--dir',type=pathlib.Path,required=True)
+            parser.add_argument('--url',required=True)
+            parser.add_argument('--port',type=int,default=3049)
+            args=parser.parse_args()
+            try:restore_fresh(args.restore_fresh,args.identity,args.dir.resolve(),args.url,args.port)
+            except BackupFailure as error:raise SystemExit(str(error) or 'Fresh recovery failed') from None
+            except Exception:raise SystemExit('Fresh recovery failed; the web service was left stopped.') from None
+            sys.exit(0)
         elif sys.argv[1:]:raise BackupFailure('Unsupported worker argument')
         once()
     except Exception as error:raise SystemExit(failure_message('Chưa khởi động được tác vụ sao lưu.',error)) from None

@@ -46,12 +46,18 @@ class BackupBoundaryTests(unittest.TestCase):
         self.assertEqual(runner.remote_path('daily/'+identifier+'.tar.gz.age'),'drive:daily/'+identifier+'.tar.gz.age')
         for path in ['drive:other','daily/../file','other/'+identifier+'.tar.gz.age','daily/'+'-'*36+'.tar.gz.age']:
             with self.assertRaises(runner.BackupFailure):runner.remote_path(path)
-    def test_retention_preserves_seven_daily_and_monthly_independently(self):
-        history=[{'id':str(i),'monthly_path':'monthly/file' if i in [2,7] else None,'daily_trashed':i==7} for i in range(10)]
-        daily,monthly=runner.retention_plan(history,False)
-        self.assertEqual([h['id'] for h in daily],['6','8','9'])
-        self.assertEqual([h['id'] for h in monthly],['7'])
-        self.assertEqual([h['id'] for h in runner.retention_plan(history,True)[1]],['2','7'])
+    def test_retention_uses_vietnam_calendar_and_preserves_five_monthly_points(self):
+        now=runner.datetime.datetime.fromisoformat('2026-12-21T20:00:00+00:00')
+        history=[
+            {'id':'recent','created_at':'2026-12-07T17:00:00Z'},
+            {'id':'expired','created_at':'2026-12-07T16:59:59Z'},
+            *[{'id':str(month),'created_at':f'2026-{month:02d}-01T00:00:00Z','monthly_path':'monthly/file','daily_trashed':True}
+              for month in range(6,12)],
+        ]
+        daily,monthly=runner.retention_plan(history,False,now)
+        self.assertEqual([h['id'] for h in daily],['expired'])
+        self.assertEqual([h['id'] for h in monthly],['6'])
+        self.assertEqual([h['id'] for h in runner.retention_plan(history,True,now)[1]],['7','6'])
     def test_crash_cleanup_removes_only_private_job_directories(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=pathlib.Path(tmp);base=root/'worker';base.mkdir();outside=root/'outside';outside.mkdir();(outside/'keep').write_text('keep')

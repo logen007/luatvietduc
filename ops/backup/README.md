@@ -9,7 +9,7 @@ This is a separate, app-only worker. It does not change the existing automatic r
 - Generate an age identity **outside the VPS** using the official [age tool](https://github.com/FiloSottile/age). Keep the private identity offline. Put only the `age1…` public recipient in admin. Losing the identity makes the backup unreadable.
 - Save the client and public recipient, then connect the selected Google account. OAuth requests only `drive.file`, creates a private app folder, and stores the refresh token in the existing encrypted vault. It does not request access to all existing Drive documents.
 - Refresh the page, check the connection, then enable. Saving changed connection settings removes the old app-side token and requires reconnecting. Disconnecting within Google revokes the provider-side authorization.
-- Automatic schedule: 03:00 every day in Asia/Ho_Chi_Minh, seven verified daily copies plus one independent monthly copy. Cleanup uses Google Drive Trash. A manual job is available in admin. The daily schedule is independent of the minute queue worker. Deployments and queue polling never enqueue an automatic backup. Missed calendar events do not run at a different time after boot.
+- Automatic schedule: 03:00 every day in Asia/Ho_Chi_Minh, verified daily copies from the latest 15 Vietnam calendar days plus five independent monthly points, each taken from the first verified backup of its month. Cleanup uses Google Drive Trash. A manual job is available in admin. The daily schedule is independent of the minute queue worker. Deployments and queue polling never enqueue an automatic backup. Missed calendar events do not run at a different time after boot.
 
 ## One-time host installation
 
@@ -34,3 +34,39 @@ The database includes user accounts and private conversations, so all copies sta
 Synthetic archive tests run through the existing CMS test step, and CI database tests cover the one-active-job constraint, vault redaction, authorization invalidation and media write guard. The unchanged pipeline also migrates a new isolated CI database and builds the app. Real Drive, age decryption, R2 transfer and PostgreSQL restore must still be confirmed in a real authorized end-to-end drill.
 
 App publishing during a running backup may interrupt a CLI bridge process; failed jobs expire and the three-minute renewable media lease releases after a worker crash. Whole-host disk loss recovery requires the external age identity and a separately accessible encrypted backup. Docker access makes the host worker privileged, so it accepts no arbitrary commands, paths, remote names or restore destinations from HTTP callers.
+
+
+## Mất VPS và khôi phục từ tệp tải về
+
+Bản sao định dạng 2 chứa bản chạy Docker của web và PostgreSQL, giao diện đang
+phục vụ, dữ liệu PostgreSQL, cấu hình, bí mật cần để mở kho kết nối và bản sao
+tệp R2. Nội dung chỉ nằm trong gói đã mã hóa. Bản sao định dạng 1 vẫn dùng được
+cho kiểm tra PostgreSQL và cần gói ứng dụng đúng phiên bản nếu chuyển máy.
+
+Giữ tệp `.tar.gz.age` ngoài VPS cùng bản sao công cụ `runner.py` hoặc tải công
+cụ từ kho mã nguồn. Gói cũng có bản công cụ cùng phiên bản trong tệp \`recovery.py\` sau khi giải mã. **Giữ khóa age bí mật riêng**, có ít nhất một bản ngoài
+VPS và ngoài thư mục chứa tệp sao lưu. Tệp mã hóa không chứa khóa giải mã.
+
+Trên VPS Linux mới cùng kiến trúc CPU, cài Docker Engine với Compose v2.30+
+và `age`. Cài thêm `rclone` nếu bản sao có R2. Cần đủ đĩa cho gói giải mã,
+image và database. Chạy:
+
+```sh
+python3 runner.py --restore-fresh /recovery/site.tar.gz.age \
+  --identity /recovery/recovery.key --dir /srv/lvd-recovered \
+  --url https://luatvietduc.com --port 3049
+```
+
+Công cụ chỉ chấp nhận thư mục đích mới, xác minh checksum, khởi tạo database
+riêng và kiểm tra dữ liệu nhập. Với R2, công cụ dùng thông tin kết nối trong
+gói mã hóa để bổ sung tệp còn thiếu và kiểm nội dung tải xuống. Bucket phải
+tồn tại và thông tin truy cập còn hiệu lực. Tệp xung đột không bị ghi đè.
+Việc khôi phục Hỏi đáp, gửi email và Drive sau khi chuyển máy còn phụ thuộc
+vào trạng thái của các dịch vụ đó.
+
+Khi lệnh hoàn tất, web vẫn dừng. Kiểm tra `RECOVERY-READY`, cấu hình reverse
+proxy HTTPS tới `127.0.0.1:3049`, tắt bản cũ nếu nó vẫn còn chạy, rồi dùng
+lệnh Docker Compose được in ra để bật web. Kiểm tra trang chủ, đăng nhập và
+một tệp đính kèm trước khi chuyển DNS. Cài lại bộ chạy sao lưu sau khi xác
+nhận site mới hoạt động. Nếu phục hồi thất bại, chọn thư mục đích mới cho
+lần thử lại và giữ thư mục lỗi để kiểm tra.
