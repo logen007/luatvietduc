@@ -13,7 +13,7 @@ function accountMarkup(language='vi'){
  const source=fs.readFileSync(new URL('../src/modules/identity/AccountForm.tsx',import.meta.url),'utf8');
  const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
  const exports={};
- vm.runInNewContext(compiled,{exports,URLSearchParams,require:name=>({react:React,'react/jsx-runtime':jsxRuntime,'../shared/locale':{useLocale:()=>({language,t:text=>translate(text,language)})},'../shared/session-client':{invalidatePublicSession:()=>assert.fail('Rendering must not change the session')},'./account-response':{isAccountSuccess}}[name]||assert.fail(name))});
+ vm.runInNewContext(compiled,{exports,URLSearchParams,require:name=>({react:React,'react/jsx-runtime':jsxRuntime,'../shared/locale':{useLocale:()=>({language,t:text=>translate(text,language)})},'../shared/session-client':{invalidatePublicSession:()=>assert.fail('Rendering must not change the session')},'./account-response':{isAccountSuccess},'./account-terms':{ACCOUNT_TERMS_VERSION:'synthetic-version'}}[name]||assert.fail(name))});
  return renderToStaticMarkup(React.createElement(exports.AccountForm,{google:true,conversation:''}));
 }
 
@@ -29,6 +29,8 @@ test('the actual registration form renders translated labels and non-privileged 
   const html=accountMarkup(language);
   for(const label of ['Tạo tài khoản','Địa chỉ email','Mật khẩu','Tiếp tục bằng Google','Bạn đã có tài khoản?'])assert.ok(html.includes(translate(label,language)),label+' '+language);
   assert.match(html,/href="\/tai-khoan\?mode=signin"/);assert.ok(!/name="(?:role|jurisdictions|_verified)"/.test(html));
+  assert.match(html,/<input[^>]*type="checkbox"[^>]*required/);
+  assert.match(html,/<form[^>]*action="\/auth\/google"[^>]*method="post"/);
   assert.match(html,/autocomplete="new-password"/i);assert.match(html,/minLength="12"/i);assert.match(html,/maxLength="128"/i);
  }
 });

@@ -1,3 +1,5 @@
+import {ACCOUNT_TERMS_VERSION} from '../../../../modules/identity/account-terms';
+import {registerAccount} from '../../../../modules/identity/register-account';
 import {linkGuestConversations} from '../../../../modules/chat/guest-account';
 import { activeValues } from "../../../../modules/integrations/store";
 import { NextResponse } from "next/server";
@@ -16,9 +18,9 @@ const keys = createRemoteJWKSet(
 );
 export async function GET(req: Request) {
   const origin = process.env.APP_URL || "http://localhost:3000";
-  const fail = () => {
+  const fail = (query = new URLSearchParams({error:"google-login-failed"})) => {
     const r = NextResponse.redirect(
-      origin + "/tai-khoan?error=google-login-failed",
+      origin + "/tai-khoan?" + query,
     );
     r.cookies.delete({ name: "lvd-oauth", path: "/auth/google" });
     return r;
@@ -77,6 +79,11 @@ export async function GET(req: Request) {
         overrideAccess: true,
         limit: 1,
       });
+      if(!users.docs.length&&flow.termsVersion!==ACCOUNT_TERMS_VERSION){
+        const query=new URLSearchParams({error:'terms-required'});
+        if(typeof flow.conversationId==='string')query.set('conversation',flow.conversationId);
+        return fail(query);
+      }
       // An unverified password signup must not retain a password chosen before
       // the verified Google owner first signs in with this email address.
       if(users.docs[0]&&(users.docs[0] as { _verified?:boolean })._verified===false){
@@ -84,16 +91,9 @@ export async function GET(req: Request) {
       }
       const user =
         users.docs[0] ||
-        (await payload.create({
-          collection: "users",
-          overrideAccess: true,
-          context: { googleMember: true },
-          data: {
-            name: String(identity.name || email).slice(0, 100),
-            email,
-            password: randomBytes(48).toString("base64url"),
-            role: "member",
-          },
+        (await registerAccount(payload,{
+          method:'google',termsVersion:flow.termsVersion,
+          credentials:{name:String(identity.name||email).slice(0,100),email,password:randomBytes(48).toString('base64url')},
         }));
       const linked = await pool.query(
         "INSERT INTO lvd_google_identities(subject,user_id) VALUES($1,$2) ON CONFLICT(subject) DO UPDATE SET subject=EXCLUDED.subject RETURNING user_id",

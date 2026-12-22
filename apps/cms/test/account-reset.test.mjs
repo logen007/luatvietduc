@@ -19,6 +19,7 @@ function route(payload,verifyAccountEmail=()=>assert.fail('Unexpected verificati
  return load('../src/app/service/auth/[action]/route.ts',{
   'next/server':{NextResponse:{json:(body,options)=>Response.json(body,options)}},
   payload:{getPayload:async()=>payload,APIError:NativeAPIError},'@payload-config':{},
+  [prefix+'identity/account-terms']:{},[prefix+'identity/register-account']:{},
   [prefix+'identity/account-input']:{accountActions,accountInput},[prefix+'identity/account-email']:{},
   [prefix+'http/request']:{readJsonRequest},[prefix+'http/errors']:{HttpError},
   [prefix+'identity/session']:{},[prefix+'chat/guest-account']:{},[prefix+'chat/service']:{rateLimit:async()=>{}},

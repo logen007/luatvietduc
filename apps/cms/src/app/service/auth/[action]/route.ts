@@ -2,6 +2,8 @@ import {NextResponse} from 'next/server';
 import {getPayload,APIError} from 'payload';
 import config from '@payload-config';
 import {accountActions,accountInput,type AccountAction} from '../../../../modules/identity/account-input';
+import {ACCOUNT_TERMS_VERSION} from '../../../../modules/identity/account-terms';
+import {registerAccount} from '../../../../modules/identity/register-account';
 import {accountEmail} from '../../../../modules/identity/account-email';
 import {readJsonRequest} from '../../../../modules/http/request';
 import {HttpError} from '../../../../modules/http/errors';
@@ -31,7 +33,7 @@ export async function POST(req:Request,context:{params:Promise<{action:string}>}
    if(action==='forgot')await payload.forgotPassword({collection:'users',data:{email:data.email},context:accountContext});
    else{
     const found=await payload.find({collection:'users',where:{email:{equals:data.email}},limit:1,depth:0,overrideAccess:true,showHiddenFields:true});
-    if(!found.docs.length&&action==='register')await payload.create({collection:'users',overrideAccess:true,context:{...accountContext,publicMember:true},data:{name:data.name,email:data.email,password:data.password,role:'member'}});
+    if(!found.docs.length&&action==='register')await registerAccount(payload,{method:'email',termsVersion:ACCOUNT_TERMS_VERSION,context:accountContext,credentials:{name:data.name,email:data.email,password:data.password}});
     else if(found.docs[0]){
      const user=found.docs[0] as typeof found.docs[0]&{_verified?:boolean;_verificationToken?:string};
      if(user._verified===false&&user._verificationToken){const mail=accountEmail('verify',user._verificationToken,accountContext);await payload.sendEmail({to:data.email,...mail});}
