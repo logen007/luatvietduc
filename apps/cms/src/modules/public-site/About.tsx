@@ -25,8 +25,9 @@ export function About(){
    <Breadcrumb title={t('Giới thiệu')}/>
    <header className="lvd-about-hero">
     <div className="lvd-about-hero-copy"><span className="lvd-about-eyebrow">{text('about.label')}</span><h1>{text('about.title')}</h1><p className="lvd-about-tagline">{text('about.tagline')}</p><div className="button-row"><AppLink className="button" href="/hoi-dap">{t('Mở trò chuyện')} <Arrow/></AppLink><AppLink className="lvd-about-text-link" href="/thu-vien">{t('Khám phá thư viện')} <Arrow/></AppLink></div></div>
-    <figure className="lvd-about-hero-photo"><img src="/media/about/frankfurt-riverfront.webp" width={1440} height={960} alt={text('about.hero.photo')} decoding="async"/></figure>
    </header>
+   <div className="lvd-about-opening"><div><p>{language==='de'?'Công ty Luật TNHH Bizlawyer & Partners betreibt Luật Việt Đức für die vietnamesische Gemeinschaft in Deutschland.':'Công ty Luật TNHH Bizlawyer & Partners vận hành Luật Việt Đức để giúp cộng đồng người Việt tại Đức tìm hiểu pháp luật Việt Nam và Đức.'}</p></div></div>
+   <figure className="lvd-about-hero-photo"><img src="/media/about/frankfurt-riverfront.webp" width={1440} height={960} alt={text('about.hero.photo')} decoding="async"/></figure>
    <div className="lvd-about-opening">
     <div>{paragraphs(['about.intro.1','about.intro.2','about.intro.3'])}</div>
    </div>

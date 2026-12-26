@@ -13,8 +13,14 @@ import {CustomerProfile} from '../../../modules/identity/CustomerProfile';
 export default function Page() {
  const {t}=useLocale(),searchParams=useSearchParams();
  // Account entry starts at the form, rather than retaining the chat scroll offset.
- useLayoutEffect(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});},[]);
   const session=usePublicSession(),data=session.data;
+ const mode=searchParams.get('mode');
+ useLayoutEffect(()=>{
+  const reset=()=>window.scrollTo({top:0,left:0,behavior:'instant'});
+  reset();
+  const frame=requestAnimationFrame(reset);
+  return ()=>cancelAnimationFrame(frame);
+ },[mode,session.status]);
   const recoveryLink=useRef<AccountRecoveryLink|null>(null);
   useEffect(()=>{if(data?.user)recoveryLink.current=null;},[data?.user]);
   const [error,setError]=useState('');

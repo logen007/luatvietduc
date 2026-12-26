@@ -726,52 +726,52 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
   cursor: pointer;
 }
 
-/* Account forms: one dark panel, two credential fields, clear primary action. */
-.live-auth-panel{background:#0b0b0b;color:#f5f5f5;color-scheme:dark}
-.live-auth-panel h1,.live-auth-panel .live-account-form-view>h1{color:#f5f5f5;font-size:clamp(32px,3.2vw,48px);line-height:1.12;margin:0 0 32px}
+/* Account forms: one light panel, two credential fields, clear primary action. */
+.live-auth-panel{background:#fff;color:#171717;color-scheme:light}
+.live-auth-panel h1,.live-auth-panel .live-account-form-view>h1{color:#171717;font-size:clamp(32px,3.2vw,48px);line-height:1.12;margin:0 0 32px}
 .live-auth-panel .live-account-form-view{width:100%;max-width:440px;margin-inline:auto}
-.live-auth-panel .button{width:100%;min-height:50px;border-color:#f5f5f5;background:#f5f5f5;color:#111}
-.live-auth-panel .button:hover{background:#ddd;border-color:#ddd}
-.live-auth-panel .live-google{background:#171717;border-color:#3a3a3a;color:#f5f5f5}
-.live-auth-panel .live-google:hover{background:#242424;border-color:#666}
-.live-auth-panel .live-google:disabled{background:#171717;color:#888}
-.live-auth-panel .live-auth-divider{margin:24px 0;color:#999;font-size:13px}
-.live-auth-panel .live-auth-divider::before{background:#303030}
-.live-auth-panel .live-auth-divider span{background:#0b0b0b}
+.live-auth-panel .button{width:100%;min-height:50px;border-color:#191919;background:#191919;color:#fff}
+.live-auth-panel .button:hover{background:#333;border-color:#333}
+.live-auth-panel .live-google{background:#fff;border-color:#a1a4a8;color:#171717}
+.live-auth-panel .live-google:hover{background:#f3f4f5;border-color:#666}
+.live-auth-panel .live-google:disabled{background:#f5f5f5;color:#606060;opacity:1;cursor:not-allowed}
+.live-auth-panel .live-auth-divider{margin:24px 0;color:#595959;font-size:13px}
+.live-auth-panel .live-auth-divider::before{background:#ddd}
+.live-auth-panel .live-auth-divider span{background:#fff}
 .live-credentials-form{display:grid;gap:18px}
 .live-credential-field{display:grid;gap:8px}
-.live-credentials-form input{width:100%;min-width:0;min-height:50px;padding:12px 14px;border:1px solid #3a3a3a;border-radius:5px;background:#171717;color:#fff;font:400 16px/24px var(--lvd-font);box-shadow:none}
-.live-credentials-form input:focus{outline:2px solid #ddd;outline-offset:2px}
+.live-credentials-form input{width:100%;min-width:0;min-height:50px;padding:12px 14px;border:1px solid #a1a4a8;border-radius:5px;background:#fff;color:#202020;font:400 16px/24px var(--lvd-font);box-shadow:none}
+.live-credentials-form input:focus{outline:2px solid #245688;outline-offset:2px}
 .live-credentials-form input:disabled{opacity:.65}
-.live-credentials-form small{font-size:12px;line-height:1.4;color:#aaa}
+.live-credentials-form small{font-size:12px;line-height:1.4;color:#555}
 .live-password-input{display:block;position:relative}
 .live-password-input input{padding-right:52px}
-.live-password-input button{position:absolute;inset:3px 3px 3px auto;width:44px;display:grid;place-items:center;border:0;border-radius:4px;background:none;color:#bbb;cursor:pointer}
+.live-password-input button{position:absolute;inset:3px 3px 3px auto;width:44px;display:grid;place-items:center;border:0;border-radius:4px;background:none;color:#555;cursor:pointer}
 .live-password-input svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5}
-.live-forgot-password{justify-self:end;color:#ccc;font-size:13px}
-.live-auth-panel .live-auth-switch{margin:24px 0 0;text-align:center;color:#aaa;font-size:14px;line-height:1.5}
-.live-auth-switch a{font-weight:600;color:#fff}
-.live-auth-panel .live-auth-guest{display:block;width:fit-content;margin:20px auto 0;color:#aaa;font-size:13px}
-.live-auth-panel .live-auth-note{font-size:14px;line-height:1.6;color:#bbb;margin:0 0 24px;max-width:none}
-.live-auth-panel .live-auth-success{font-size:14px;line-height:1.5;color:#ddd;margin-top:20px}
-.live-auth-panel .live-error{color:#ffb9b9;background:#251515;border:1px solid #5b3030;border-radius:5px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:20px}
-.live-auth-text-button{padding:0;min-height:44px;background:none;border:0;color:#eee;font:500 14px/1.5 var(--lvd-font);cursor:pointer}
-.live-auth-panel :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:4px}
-.live-auth-panel .live-account-link{color:#eee;border-color:#303030}
-.live-auth-panel .live-account-link:hover{color:#fff}
-.live-auth-panel .live-signout{color:#bbb;min-height:44px}
+.live-forgot-password{justify-self:end;color:#444;font-size:13px}
+.live-auth-panel .live-auth-switch{margin:24px 0 0;text-align:center;color:#555;font-size:14px;line-height:1.5}
+.live-auth-switch a{font-weight:600;color:#202020}
+.live-auth-panel .live-auth-guest{display:block;width:fit-content;margin:20px auto 0;color:#555;font-size:13px}
+.live-auth-panel .live-auth-note{font-size:14px;line-height:1.6;color:#555;margin:0 0 24px;max-width:none}
+.live-auth-panel .live-auth-success{font-size:14px;line-height:1.5;color:#245688;margin-top:20px}
+.live-auth-panel .live-error{color:#942020;background:#fff4f4;border:1px solid #e7bcbc;border-radius:5px;padding:12px 14px;font-size:14px;line-height:1.5;margin-top:20px}
+.live-auth-text-button{padding:0;min-height:44px;background:none;border:0;color:#252525;font:500 14px/1.5 var(--lvd-font);cursor:pointer}
+.live-auth-panel :is(a,button):focus-visible{outline:2px solid #202020;outline-offset:4px}
+.live-auth-panel .live-account-link{color:#252525;border-color:#ddd}
+.live-auth-panel .live-account-link:hover{color:#202020}
+.live-auth-panel .live-signout{color:#555;min-height:44px}
 @media(max-width:700px){.live-auth-panel{padding:32px 24px}.live-auth-panel h1{margin-bottom:28px}}
 /* Mobile panels follow their contents, including short recovery confirmations. */
 @media(max-width:700px){.live-auth-page .live-auth-layout,.live-auth-page .live-auth-panel{min-height:0}.live-auth-page .live-auth-panel{justify-content:flex-start}}
 
-.live-auth-panel .live-loading p{color:#bbb}
-.live-auth-panel .live-text-action{color:#eee}
+.live-auth-panel .live-loading p{color:#555}
+.live-auth-panel .live-text-action{color:#252525}
 .live-auth-panel .live-account-link:hover>span:last-child{color:inherit}
 
-/* Email first; the Google mark is a clean monochrome glyph on the dark form. */
+/* Email first; the Google mark is a clean monochrome glyph on the light form. */
 .live-auth-panel .live-google svg{width:20px;height:20px;fill:currentColor;stroke:none}
 .live-auth-panel .live-google svg path{stroke:none}
-.live-credentials-form input::placeholder{color:#a3a3a3;opacity:1}
+.live-credentials-form input::placeholder{color:#666;opacity:1}
 
 /* Match form geometry without showing a second, inactive sign-in form. */
 .live-account-placeholder{visibility:hidden}
@@ -779,9 +779,9 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
 .live-auth-placeholder-input{box-sizing:border-box;min-height:50px;border:1px solid transparent;padding:12px 14px}
 .live-account-placeholder .live-auth-switch span{font-weight:600}
 @media(max-width:700px){.live-auth-panel .live-auth-placeholder-heading{margin-bottom:28px}}
-.live-account-profile{margin-top:20px;border-top:1px solid #303030;padding-top:16px}.live-account-profile summary{cursor:pointer;color:inherit;font-weight:500}.live-contact-profile{display:grid;gap:14px;margin-top:18px}.live-contact-profile label{display:grid;gap:6px;text-align:left;font-size:14px}.live-auth-panel .live-contact-profile input{width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:10px 12px;background:#161616;color:#eee;border:1px solid #363636;border-radius:4px;font:inherit;font-size:16px}.live-contact-profile input[readonly]{color:#aaa}.live-contact-profile button{min-height:44px;padding:10px 14px;border:1px solid #363636;border-radius:4px;background:#eee;color:#111;font:inherit;cursor:pointer}.live-contact-profile button:disabled{opacity:.5;cursor:default}.live-contact-profile p{margin:0;font-size:14px}
+.live-account-profile{margin-top:20px;border-top:1px solid #ddd;padding-top:16px}.live-account-profile summary{cursor:pointer;color:inherit;font-weight:500}.live-contact-profile{display:grid;gap:14px;margin-top:18px}.live-contact-profile label{display:grid;gap:6px;text-align:left;font-size:14px}.live-auth-panel .live-contact-profile input{width:100%;min-width:0;min-height:44px;box-sizing:border-box;padding:10px 12px;background:#fff;color:#252525;border:1px solid #363636;border-radius:4px;font:inherit;font-size:16px}.live-contact-profile input[readonly]{color:#555}.live-contact-profile button{min-height:44px;padding:10px 14px;border:1px solid #363636;border-radius:4px;background:#191919;color:#fff;font:inherit;cursor:pointer}.live-contact-profile button:disabled{opacity:.5;cursor:default}.live-contact-profile p{margin:0;font-size:14px}
 
-.live-contact-avatar{display:grid;place-items:center;width:72px;height:72px;overflow:hidden;border:1px solid #444;border-radius:50%;background:#303030;color:#ddd;font-size:28px}.live-contact-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.live-contact-avatar{display:grid;place-items:center;width:72px;height:72px;overflow:hidden;border:1px solid #444;border-radius:50%;background:#ddd;color:#245688;font-size:28px}.live-contact-avatar img{display:block;width:100%;height:100%;object-fit:cover}
 
 .live-credentials-form .live-terms-acceptance{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 .35em;font-size:14px}
 .live-credentials-form .live-terms-acceptance input{width:16px;height:16px;min-height:0;margin:0 .3em 0 0;padding:0;align-self:center}
@@ -2011,7 +2011,7 @@ html :is(a,[role="link"],button),html :is(a,[role="link"],button) *{text-decorat
 /* A configured wordmark replaces the text brand and retains its natural ratio. */
 .live-header .public-brand-logo{display:block;width:auto;height:auto;max-width:min(300px,100%);object-fit:contain;flex-shrink:0;transition:filter .3s ease}
 .live-header .public-brand-logo+.brand-name{display:none}
-.pm-home:not(.pm-scrolled) .public-brand-logo,.pm-article-hero:not(.pm-scrolled) .public-brand-logo,body:has(.lvd-chat) .public-brand-logo{filter:brightness(0) invert(1)}
+.pm-home:not(.pm-scrolled) .public-brand-logo,.pm-article-hero:not(.pm-scrolled) .public-brand-logo{filter:brightness(0) invert(1)}
 .live-footer .public-footer-logo{display:block;width:auto;max-width:100%;object-fit:contain;object-position:left center;filter:brightness(0) invert(1)}
 @media(max-width:600px){.live-header .public-brand-logo{max-width:calc(100vw - 160px)}}
 /* Shared native dropdown affordance for public pages and admin tools. */

@@ -46,11 +46,10 @@ export function ChatComposer({state}:{state:WorkspaceState}){
     <button className="chat-submit" type="submit" aria-label={t("Gửi câu hỏi")} disabled={disabled||(!state.text.trim()&&!state.attachments.length)}>{state.busy?<span className="live-spinner"/>:<ChatIcon name="send"/>}</button>
    </div>
   </form>
-  <p className="chat-composer-guidance">
-   {!state.selected&&(language==='de'
-    ?'Wenn verfügbar, antwortet zuerst die KI. Bei Bedarf wird Ihre Frage an das Fachteam weitergeleitet. Es gibt keine feste Antwortzeit. Melden Sie sich an, um das Gespräch zu speichern. '
-    :'Khi khả dụng, AI trả lời trước. Câu hỏi có thể được chuyển cho chuyên viên khi cần. Hiện chưa có thời gian phản hồi cố định. Đăng nhập để lưu hội thoại. ')}
-   {language==='de'?'Schwärzen Sie sensible Angaben vor dem Hochladen. Bei aktivierter KI kann Google Gemini Bilder und PDFs aus der aktuellen Nachricht verarbeiten. ':'Hãy che thông tin nhạy cảm trước khi đính kèm. Khi AI đọc tài liệu được bật, Gemini có thể xử lý ảnh và PDF của lượt gửi này. '}
+  <p className="chat-composer-guidance" aria-live="polite">
+   {state.attachments.length>0&&(language==='de'
+    ?'Bei aktivierter KI-Dokumentverarbeitung kann Gemini Bilder und PDFs dieser Nachricht in der Warteschlange vor der Übernahme durch das Fachteam lesen. Entfernen Sie diese Dateien, wenn Sie das nicht möchten. '
+    :'Khi bật tính năng đọc tài liệu, Gemini có thể đọc ảnh và PDF trong tin nhắn này khi đang chờ chuyên viên tiếp nhận. Nếu không muốn Gemini đọc tệp, hãy gỡ tệp trước khi gửi. ')}
    <AppLink href="/quyen-rieng-tu" target="_blank">{t('Quyền riêng tư')}</AppLink>
   </p>
 
